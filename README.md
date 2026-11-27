@@ -11,18 +11,20 @@
 5. **車架介面標準速查 (`data/standards.js`)**：五通 (BB)、頭碗 SHIS 與全內走線 (ICR)、Flat/Post Mount 碟煞座、貫通軸與 SRAM UDH、座管與輪胎間隙規範。
 6. **工程試算小工具 (`js/calculators-view.js`)**：Trail 拖曳距計算機、齒比/展開距/時速試算、Gates 11 mm 節距皮帶中心距 (RC) 與鏈條目數估算器。
 7. **3D 開模設計檢核清單 (`data/checklist.js`)**：支援依車種篩選、自動記憶勾選進度與直接列印 / 匯出 PDF。
+8. **原廠技術文件圖庫 (`data/tech-docs.js` + `assets/docs/`)**：內嵌 16 張擷取自 Shimano（2026–2027 Compatibility Ver 2.9）、SRAM（© 2026 Frame Fit Specifications / AXS Compatibility Map / UDH Manual）與 Gates Carbon Drive 原廠手冊的高清截圖，支援點擊全螢幕縮放檢視 (Zoom Lightbox) 與原檔連結。
 
 ## 使用方式
 
 - **本機直接開啟**：無需安裝 Node.js 或任何伺服器，直接雙擊 `index.html` 即可於瀏覽器離線使用。
 - **GitHub Pages 部署**：於 GitHub Repository 的 `Settings → Pages` 選擇 `main` 分支根目錄即可發佈給全團隊使用。
-- **快速搜尋**：按 `Ctrl + K`（Mac 為 `Cmd + K`）可即時搜尋任何規格、型號或工程名詞（例如：`Avinox`、`UDH`、`CUES`、`55mm`、`T47`、`Gates`）。
+- **快速搜尋**：按 `Ctrl + K`（Mac 為 `Cmd + K`）可即時搜尋任何規格、型號、官方文件編號或工程名詞（例如：`Avinox`、`UDH`、`C-558`、`C-649`、`CUES`、`55mm`、`T47`、`Gates`）。
 
 ## 如何擴充或更新零件資料
 
-所有工程規格皆獨立於 `data/` 資料夾，更新年度新規格時無需修改 UI 程式碼：
+所有工程規格與圖庫索引皆獨立於 `data/` 與 `assets/docs/`，更新年度新規格時無需修改 UI 程式碼：
 
 ```text
+assets/docs/          # Shimano / SRAM / Gates 官方技術手冊截圖 (16 張)
 data/
 ├── categories.js     # 車種分類定義
 ├── geometry.js       # 車架幾何定義與各車種區間
@@ -30,5 +32,6 @@ data/
 ├── ebike.js          # E-Bike 馬達與電池整合規格
 ├── drive-systems.js  # 皮帶 vs 鏈條與 Chainline 資料
 ├── standards.js      # BB / 頭碗 / 碟煞 / UDH / 座管標準
-└── checklist.js      # 3D Freeze 設計審查檢核項目
+├── checklist.js      # 3D Freeze 設計審查檢核項目
+└── tech-docs.js      # 原廠技術文件圖庫索引與公差摘要
 ```

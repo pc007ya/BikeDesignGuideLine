@@ -6,50 +6,50 @@ window.BIKE_GUIDE_DATA.ebike = {
     {
       id: 'bosch-cx-gen5',
       brand: 'Bosch',
-      model: 'Performance Line CX (Gen 5 / BDU384Y)',
+      model: 'Performance Line CX (Gen 5 / BDU384Y) & CX-R',
       tier: 'Full-Power E-MTB / E-SUV',
       categories: ['emtb', 'etrekking'],
-      weight: '2.80 kg',
-      torque: '85 Nm (2025 韌體開放最高 100 Nm)',
-      peakPower: '600 W (最高 750 W 視 OEM 設定)',
+      weight: '2.80 kg (CX) / 2.70 kg (CX-R)',
+      torque: '85 Nm 標準（2025+ 更新開放至 100 Nm / 400% 助力比）',
+      peakPower: '600 W 標準（最高開放 750 W）',
       nominalPower: '250 W (36V Smart System)',
       qFactor: '~175 mm (視曲柄偏移)',
       chainline: '52 mm / 55 mm (T-Type 友善)',
       mountType: '2-Bolt 簡化直鎖介面 (取代 Gen 4 的 3-Bolt，大幅減輕車架馬達座重量與公差累積)',
-      batteryOptions: 'PowerTube 600 Wh (~3.0 kg) / 800 Wh (~3.9 kg) — 兩者同長度可共用下管模具！另有 PowerMore 250 Wh 增程電池',
-      displayControl: 'Purion 400 / System Controller (上管整合) / Kiox 300 & 500 + Mini Remote (無線)',
-      speedSensor: 'Rim Magnet (氣嘴磁鐵，免後三角走感測線！) 或 碟盤磁鐵',
+      batteryOptions: 'PowerTube 600 Wh (~3.0 kg, 200 Wh/kg) / 800 Wh (~3.9 kg, 205 Wh/kg) — 同長度可共用下管模具！另有 PowerMore 250 Wh (1.6 kg)',
+      displayControl: 'Purion 400 (1.6" 龍頭三角整合) / System Controller (上管整合) / Kiox 300 & 500 + Mini Remote',
+      speedSensor: 'Rim Magnet (氣嘴磁鐵，免後三角走感測線！) 或 碟盤磁鐵；可搭 Bosch eBike ABS Pro',
       frameChecklist: [
         '馬達殼體內部採解耦離合設計，消除舊款下坡異音，馬達座公差對齊較 Gen 4 簡化。',
         'PowerTube 600/800 Wh 採相同長度不同截面高度，設計單一車架平台時建議預留 800 Wh 截面空間。',
         '採用 Rim Magnet 時可省去後下叉速度感測器開孔與線束，但須確認輪框金屬屏蔽不干擾訊號。',
-        '上管 System Controller 開孔須留意碳纖補強與防水膠圈壓合面平整度。'
+        '若規劃搭配 Bosch ABS Pro（Shimano C-2026 亦提供專用 J-kit 煞把），須預留前叉油管與 ABS 主機空間。'
       ],
-      highlight: '2025+ 主流旗艦標竿：2-Bolt 鎖點 + 超靜音下坡 + 600/800Wh 同長電池'
+      highlight: '2025/2026 旗艦標竿：2-Bolt 鎖點 + 100 Nm/750 W + 600/800Wh 同長電池'
     },
     {
       id: 'dji-avinox-m1',
       brand: 'DJI Avinox',
-      model: 'Avinox M1 Drive Unit',
+      model: 'Avinox M1 Drive Unit (含 2026 M2/M2S 演進參考)',
       tier: 'High-Power Light-Weight E-MTB',
       categories: ['emtb', 'etrekking'],
-      weight: '2.52 kg',
-      torque: '105 Nm (Boost 模式達 120 Nm / 30 秒)',
+      weight: '2.52 kg (M1) · 2.59–2.65 kg (M2S/M2)',
+      torque: '105 Nm 持續 / Boost 模式 120 Nm (30 秒) · 800% 助力比',
       peakPower: '850 W (Boost 模式達 1000 W)',
       nominalPower: '250 W (高能量密度 36V 系統)',
       qFactor: '~175 mm',
       chainline: '55 mm (原生對應 SRAM T-Type / Boost)',
-      mountType: '緊湊型鎂合金殼體多點精密鎖附（體積遠小於傳統全功率馬達，易於設計短後下叉與低重心）',
-      batteryOptions: '600 Wh (~2.87 kg) / 800 Wh (~3.74 kg) 內藏式電池 + 12A / 508W GaN 超級快充 (0–75% 僅約 1.5 小時)',
-      displayControl: '上管嵌入式 2 吋 OLED 彩色觸控螢幕（內建 GPS / 4G / 警報）+ 左右無線藍牙控制器',
+      mountType: '緊湊型鎂合金殼體多點精密鎖附（體積遠小於傳統全功率馬達，易於設計短後下叉與低重心；2026 M2 尺寸 173×101×103 mm / IP66）',
+      batteryOptions: '600 Wh (~2.87–2.9 kg, 209 Wh/kg) / 800 Wh (~3.7 kg, 214 Wh/kg) + 12A / 508W GaN 超級快充 (0–75% 約 1.5 hr)',
+      displayControl: '上管嵌入式 2 吋 OLED 彩色觸控螢幕 (AD01A，內建 GPS / 4G / 警報) + 左右無線藍牙控制器',
       speedSensor: '後輪碟盤磁鐵感測器（高頻率取樣，低速防打滑精準）',
       frameChecklist: [
-        '【重量功率比顛覆者】2.52 kg 卻輸出 105–120 Nm，車架後三角與勾爪剛性須按高扭力標準做疲勞驗證（強烈建議搭 UDH + T-Type）。',
-        '上管須預留 2" OLED 主控螢幕專屬安裝座與內走線通道，並注意結構開孔處的層積補強。',
+        '【重量功率比顛覆者】2.52 kg 輸出 105–120 Nm / 800% 助力比，後三角剛性與勾爪須按高扭力標準驗證（強烈建議搭 UDH + T-Type，避開 XX SL 禁用品）。',
+        '上管須預留 2" OLED 主控螢幕專屬安裝座與內走線通道，並注意結構開孔處的碳纖層積補強。',
         '馬達殼體極緊湊，可實現 < 445 mm 短後下叉 (RC) 與更低五通重心，但須預留底部護板散熱風道。',
-        '大電流快充介面須確認充電蓋防水防泥密封性 (IP56+)。'
+        '大電流 12A 快充介面須確認充電蓋防水防泥密封性 (IP56–IP66)。'
       ],
-      highlight: '輕量級體重 (2.52 kg) 搭配怪獸級 105–120 Nm 輸出與 2" OLED 觸控整合'
+      highlight: '2.52 kg 輕量體重 + 105–120 Nm / 800% 助力比 + 上管 2" OLED 觸控整合'
     },
     {
       id: 'bosch-sx',

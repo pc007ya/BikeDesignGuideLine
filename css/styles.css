@@ -1505,6 +1505,182 @@ body {
 }
 
 /* ==========================================================================
+   Official Technical Document Gallery & Zoom Lightbox
+   ========================================================================== */
+
+.doc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.doc-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+.doc-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.doc-thumb-wrap {
+  position: relative;
+  height: 215px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-subtle);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.doc-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+.doc-zoom-pill {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: rgba(16, 22, 32, 0.84);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  opacity: 0.9;
+  transition: opacity var(--transition), background var(--transition);
+}
+
+.doc-card:hover .doc-zoom-pill {
+  background: var(--accent-signal);
+  opacity: 1;
+}
+
+.doc-card-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+}
+
+.doc-card-title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.doc-card-summary {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* Lightbox Modal */
+.lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 13, 20, 0.82);
+  backdrop-filter: blur(4px);
+  z-index: 120;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.lightbox-backdrop.open {
+  display: flex;
+}
+
+.lightbox-dialog {
+  width: 100%;
+  max-width: 1320px;
+  height: 90vh;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 340px;
+}
+
+.lightbox-viewer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: #1a202c;
+}
+
+.lightbox-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #11161f;
+  color: #edf1f7;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.lightbox-stage {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 18px;
+}
+
+.lightbox-img {
+  max-width: 100%;
+  height: auto;
+  background: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  cursor: zoom-in;
+  transition: width 180ms ease;
+}
+
+.lightbox-img.zoomed {
+  max-width: none;
+  width: 170%;
+  cursor: zoom-out;
+}
+
+.lightbox-aside {
+  padding: 20px;
+  overflow-y: auto;
+  border-left: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lightbox-aside h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+/* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
 
@@ -1517,8 +1693,20 @@ body {
   }
 
   .ebike-grid,
-  .module-cards {
+  .module-cards,
+  .doc-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lightbox-dialog {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+  }
+
+  .lightbox-aside {
+    max-height: 36vh;
+    border-left: none;
+    border-top: 1px solid var(--border-subtle);
   }
 }
 
@@ -1551,6 +1739,7 @@ body {
   .grid-3,
   .ebike-grid,
   .module-cards,
+  .doc-grid,
   .form-grid,
   .form-grid-3,
   .calc-results,

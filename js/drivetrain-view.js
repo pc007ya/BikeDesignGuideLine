@@ -154,8 +154,15 @@ window.BIKE_GUIDE_VIEWS.drivetrain = (function () {
             </table>
           </div>
         </div>
+
+        ${window.BIKE_GUIDE_VIEWS.techDocs ? window.BIKE_GUIDE_VIEWS.techDocs.buildInlineSection('drivetrain', '原廠官方相容性技術圖表 (Shimano 2026 Ver 2.9 & SRAM AXS © 2026)') : ''}
       </div>
     `;
+
+    if (window.BIKE_GUIDE_VIEWS.techDocs) {
+      window.BIKE_GUIDE_VIEWS.techDocs.initLightboxEvents();
+      window.BIKE_GUIDE_VIEWS.techDocs.bindDocCards(container);
+    }
 
     container.querySelectorAll('[data-brand]').forEach(btn => {
       btn.addEventListener('click', () => {

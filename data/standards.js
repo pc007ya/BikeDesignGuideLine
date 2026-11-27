@@ -19,13 +19,13 @@ window.BIKE_GUIDE_DATA.standards = {
           notes: '【最推薦】維修最友善、零異音、全球備料充足。現代 Road/Gravel/MTB 強勢回歸的主流。'
         },
         {
-          name: 'T47 Internal (內鎖式)',
-          type: '大徑螺紋 (M47 × 1.0)',
-          width: '85.5 mm / 86.5 mm (Road/Gravel) · 92 mm (MTB)',
-          bore: 'M47 × 1.0 mm (左正 / 右反)',
+          name: 'T47 Internal (內鎖式 · SRAM Spec p.58)',
+          type: '大徑螺紋 (NDS: M47×1-4H RH / DS: M47×1-4H LH)',
+          width: '85.5 mm (±0.5 mm，另有 77-A 非對稱 34/42.75) · MTB 92 mm',
+          bore: '通孔 Ø45.5 mm MIN · 兩側牙深 14 mm MIN',
           spindle: '24 mm / 28.99 mm (DUB) / 30 mm (全軸心通吃！)',
           categories: ['road', 'gravel', 'mtb'],
-          notes: '結合壓入式寬五通剛性（方便全內走線過 BB 下方）與螺紋式防異音優點，高階碳纖車首選。'
+          notes: '結合壓入式寬五通剛性（方便全內走線過 BB 下方）與螺紋式防異音優點，高階碳纖車首選（參照下方官方 CAD 圖）。'
         },
         {
           name: 'T47 External (外鎖式)',
@@ -112,12 +112,12 @@ window.BIKE_GUIDE_DATA.standards = {
       columns: ['標準型式', '螺絲孔距', '原生對應碟盤', '最大建議碟盤', '適用車種與設計要點'],
       rows: [
         {
-          name: 'Flat Mount (平鎖式)',
-          type: '前叉 70 mm (轉接座) / 後下叉 34 mm (穿孔對鎖)',
-          width: '原生 140 mm 或 160 mm',
-          bore: '160 mm (Road) / 180 mm (Gravel 視車架)',
+          name: 'Flat Mount (平鎖式 · SRAM Spec p.85)',
+          type: '前叉 70 mm / 後下叉 34 mm (穿孔寬 5.2±0.1 mm，Boss ≥ Ø14 mm)',
+          width: '原生 140 mm (A=16/B=36.5) 或 160 mm (A=21/B=45.0)',
+          bore: '160 mm (Road) / 180 mm (Gravel) · C=7.05 mm (142/148/157)',
           categories: ['road', 'gravel', 'urban'],
-          notes: '公路與礫石車絕對標準。注意後下叉 Flat Mount 鎖固區厚度（常見 25 mm / 30 mm / 35 mm），直接決定組裝螺絲長度（螺絲過長會頂壞卡鉗牙紋！）。'
+          notes: '【官方 CAD 公差】後下叉厚度須為 10/15/20/25/30/35/40 ±0.5 mm、上下平面平行度 ≤ 0.15 mm、安裝面嚴禁上漆！'
         },
         {
           name: 'Post Mount 160 (PM6)',
@@ -178,10 +178,10 @@ window.BIKE_GUIDE_DATA.standards = {
         {
           name: '後輪 MTB / E-MTB (Boost 148 + UDH)',
           type: '148 mm',
-          width: 'Ø12 mm × P1.0 (SRAM UDH 規定牙距)',
-          bore: 'SRAM UDH (Universal Derailleur Hanger)',
+          width: 'Ø12 mm × P1.0 (貫通軸正牙) · UDH 固定螺絲左旋反牙 25 N·m',
+          bore: 'SRAM UDH (Universal Derailleur Hanger · Rev H)',
           categories: ['emtb', 'mtb', 'etrekking'],
-          notes: '【業界唯一主流】UDH 勾爪開孔尺寸、壁厚 (12.5 mm ±0.2 mm) 與防轉凸台皆須嚴格依循 SRAM 官方 UDH CAD 規範，否則 T-Type 後變無法鎖緊或跳檔！'
+          notes: '【SRAM UDH Rev C 官方 NOTICE】UDH 吊耳螺絲為「左旋反牙」須用雙向扭力扳手逆時針鎖至 25 N·m，且「嚴禁」於 UDH 吊耳內牙與螺絲外牙塗抹黃油！'
         },
         {
           name: '後輪 內變速花鼓 (IGH / 皮帶車)',

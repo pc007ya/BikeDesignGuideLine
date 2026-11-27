@@ -111,6 +111,20 @@
       });
     });
 
+    // 7. Official Tech Docs
+    if (D.techDocs && D.techDocs.docs) {
+      D.techDocs.docs.forEach(d => {
+        items.push({
+          section: 'techDocs',
+          focusId: d.id,
+          moduleLabel: `${d.brand} 官方圖`,
+          title: `${d.title}`,
+          snippet: `${d.docCode} · ${d.summary}`,
+          keywords: `${d.brand} ${d.docCode} ${d.title} ${d.summary} ${d.takeaways.join(' ')} 官方 圖表 截圖 cad`.toLowerCase()
+        });
+      });
+    }
+
     return items;
   }
 
@@ -130,56 +144,56 @@
         id: 'drivetrain',
         num: '02 · DRIVETRAIN MAP',
         title: '變速器匹配 Map',
-        desc: 'Shimano (HG+ / CUES LINKGLIDE / GRX / IGH) 與 SRAM (T-Type / Eagle / AXS / XPLR 13s) 完整相容矩陣與混搭禁忌。',
-        tags: ['CUES 禁忌', 'UDH T-Type', 'Micro Spline', 'XD / XDR']
+        desc: 'Shimano (2026 M9250 / CUES LINKGLIDE / GRX) 與 SRAM (T-Type / Eagle / AXS / XPLR 13s) 相容矩陣與官方截圖。',
+        tags: ['C-558 / C-649', 'AXS 2026', 'UDH T-Type', 'Micro Spline']
       },
       {
         id: 'ebike',
         num: '03 · E-BIKE SYSTEMS',
         title: 'E-Bike 電機規格庫',
-        desc: 'Bosch CX Gen 5 / SX、DJI Avinox M1、Shimano EP801/EP6、TQ HPR50、Pinion MGU 並排比較與車架整合要點。',
+        desc: 'Bosch CX Gen 5 / CX-R / SX、DJI Avinox M1、Shimano EP801/EP6、TQ HPR50、Pinion MGU 並排比較與車架整合要點。',
         tags: ['Bosch CX5', 'DJI Avinox', 'EP801/EP6', 'Pinion MGU']
       },
       {
         id: 'driveSystems',
         num: '04 · BELT VS CHAIN',
         title: '皮帶 vs. 鏈條驅動指南',
-        desc: '互動式 Chainline/Beltline 上視剖面圖、Gates CDX/CDN 車架開口設計、後三角剛性與 IGH 花鼓搭配表。',
-        tags: ['Gates CDX', 'Frame Split', 'Beltline ±0.5mm', 'IGH']
+        desc: '互動式 Chainline/Beltline 上視圖 + Gates 原廠手冊截圖（Frame Break / 剛性 X/Y / ±0.3° 對齊 / 張力 Hz 表）。',
+        tags: ['Gates CDX', '±0.3° Alignment', 'X≥5.0 / Y≥26.5', 'Hz 張力表']
       },
       {
         id: 'standards',
         num: '05 · FRAME STANDARDS',
         title: '車架標準介面速查',
-        desc: '五通 (BSA / T47 / BB86)、頭碗 SHIS & ICR 內走線、Flat/Post Mount 碟煞、UDH 貫通軸牙距與座管/輪胎間隙。',
-        tags: ['T47 / BSA', 'SHIS ICR', 'UDH P1.0', 'PM180/FM']
+        desc: '五通 (BSA / T47 CAD)、頭碗 SHIS & ICR、Flat/Post Mount CAD、UDH 左旋 25 N·m 規範與 T-Type 大盤間隙表。',
+        tags: ['T47 CAD', 'Flat Mount CAD', 'UDH 25 N·m', 'L3 齒盤間隙']
       },
       {
-        id: 'calculators',
-        num: '06 · CALCULATORS',
-        title: '工程試算小工具 & 檢核表',
-        desc: '內建 Trail 拖曳距、齒比時速與 Gates 11 mm 皮帶中心距計算機，並附可列印的 3D Freeze 設計檢核清單。',
-        tags: ['Trail 公式', 'Gates RC', '齒比時速', 'Design Checklist']
+        id: 'techDocs',
+        num: '08 · OFFICIAL TECH DOCS',
+        title: '原廠技術文件圖庫 (16 張高清截圖)',
+        desc: '彙整 Shimano 2026 Ver 2.9、SRAM © 2026 Frame Fit / AXS Map 與 Gates 手冊原始截圖，支援點擊全螢幕縮放與原檔連結。',
+        tags: ['Shimano 4張', 'SRAM 7張', 'Gates 5張', 'Zoom Lightbox']
       }
     ];
 
     container.innerHTML = `
       <div class="hero-panel">
         <div>
-          <div class="section-kicker">BICYCLE R&D ENGINEERING HANDBOOK · V1.0</div>
+          <div class="section-kicker">BICYCLE R&D ENGINEERING HANDBOOK · V1.1</div>
           <h1>BikeDesignGuideLine<br>自行車零件規格與車架設計指南</h1>
-          <p>專為自行車 R&D、機構與產品新進工程師打造的純靜態工程速查手冊。涵蓋全車種（<strong>E-MTB / E-Trekking / MTB / Gravel / Road / Urban</strong>）的幾何定義、Shimano / SRAM 變速匹配、Bosch / DJI Avinox 電機整合、皮帶/鏈條驅動與標準介面規範。</p>
+          <p>專為自行車 R&D、機構與產品新進工程師打造的純靜態工程速查手冊。涵蓋全車種（<strong>E-MTB / E-Trekking / MTB / Gravel / Road / Urban</strong>）的幾何定義、Shimano / SRAM 變速匹配、Bosch / DJI Avinox 電機整合、皮帶/鏈條驅動，並內嵌 <strong>16 張原廠技術手冊實測圖面截圖</strong>。</p>
           <div class="hero-quick-actions">
-            <button type="button" class="btn-primary" data-goto="geometry">從車架幾何開始</button>
-            <button type="button" class="btn-secondary" data-goto="drivetrain">查變速器匹配 Map</button>
-            <button type="button" class="btn-secondary" data-goto="ebike">比對 Bosch / Avinox</button>
-            <button type="button" class="btn-secondary" id="hero-open-search">全站搜尋 (Ctrl+K)</button>
+            <button type="button" class="btn-primary" data-goto="techDocs">檢視原廠技術截圖 (16張)</button>
+            <button type="button" class="btn-secondary" data-goto="geometry">車架幾何圖解</button>
+            <button type="button" class="btn-secondary" data-goto="drivetrain">變速器匹配 Map</button>
+            <button type="button" class="btn-secondary" data-goto="calculators">工程計算機</button>
           </div>
         </div>
         <div class="hero-metrics">
           <div class="metric-box">
-            <div class="metric-val">${D.geometry.params.length}</div>
-            <div class="metric-lbl">互動幾何標註參數</div>
+            <div class="metric-val">${D.techDocs ? D.techDocs.docs.length : 16}</div>
+            <div class="metric-lbl">原廠官方技術圖面截圖</div>
           </div>
           <div class="metric-box">
             <div class="metric-val">${D.drivetrain.groupsets.length}</div>
@@ -190,8 +204,8 @@
             <div class="metric-lbl">主力 E-Bike 中置電機</div>
           </div>
           <div class="metric-box">
-            <div class="metric-val">${D.standards.tabs.reduce((sum, t) => sum + t.rows.length, 0)}</div>
-            <div class="metric-lbl">BB / 頭碗 / 碟煞 / UDH 規範</div>
+            <div class="metric-val">${D.geometry.params.length}</div>
+            <div class="metric-lbl">互動幾何標註參數</div>
           </div>
         </div>
       </div>

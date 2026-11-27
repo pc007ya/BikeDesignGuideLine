@@ -98,6 +98,14 @@
             <span class="nav-en">Design Review Checklist</span>
           </span>
         </button>
+
+        <button type="button" class="nav-item" data-section="techDocs" id="nav-techdocs">
+          <span class="nav-num">08</span>
+          <span class="nav-text">
+            <span>原廠技術文件圖庫</span>
+            <span class="nav-en">Shimano / SRAM / Gates</span>
+          </span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -151,6 +159,46 @@
     </div>
   </div>
 
+  <!-- Official Technical Document High-Res Zoom Lightbox -->
+  <div class="lightbox-backdrop" id="doc-lightbox" role="dialog" aria-modal="true" aria-label="原廠技術圖面高清檢視">
+    <div class="lightbox-dialog">
+      <div class="lightbox-viewer">
+        <div class="lightbox-toolbar">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" class="icon-btn" id="lb-prev-btn">← 上一張</button>
+            <span class="mono" id="lb-counter" style="font-size:0.78rem;opacity:0.8;">1 / 16</span>
+            <button type="button" class="icon-btn" id="lb-next-btn">下一張 →</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" class="icon-btn" id="lb-zoom-btn">🔍 放大細節 (170%)</button>
+            <button type="button" class="icon-btn" id="lb-close-btn">✕ 關閉 (ESC)</button>
+          </div>
+        </div>
+        <div class="lightbox-stage" id="lb-stage">
+          <img id="lb-img" class="lightbox-img" src="" alt="" />
+        </div>
+      </div>
+
+      <aside class="lightbox-aside">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span id="lb-brand" class="badge badge-blue">Brand</span>
+          <span id="lb-code" class="mono" style="font-size:0.74rem;color:var(--text-muted);">Code</span>
+        </div>
+        <h3 id="lb-title"></h3>
+        <p id="lb-summary" style="margin:0;font-size:0.83rem;color:var(--text-secondary);"></p>
+        <div class="callout" style="padding:12px;">
+          <div class="callout-title" style="font-size:0.78rem;">本圖核心公差與重點 (Key Callouts)</div>
+          <ul id="lb-takeaways" class="dt-warnings"></ul>
+        </div>
+        <div style="margin-top:auto;padding-top:10px;">
+          <a id="lb-source-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary" style="width:100%;justify-content:center;text-decoration:none;">
+            開啟原廠官方文件 ↗
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+
   <!-- Data Layer (No fetch/CORS needed; works directly via file://) -->
   <script src="data/categories.js"></script>
   <script src="data/geometry.js"></script>
@@ -159,6 +207,7 @@
   <script src="data/drive-systems.js"></script>
   <script src="data/standards.js"></script>
   <script src="data/checklist.js"></script>
+  <script src="data/tech-docs.js"></script>
 
   <!-- Interactive View Controllers -->
   <script src="js/geometry-view.js"></script>
@@ -168,6 +217,7 @@
   <script src="js/standards-view.js"></script>
   <script src="js/calculators-view.js"></script>
   <script src="js/checklist-view.js"></script>
+  <script src="js/docs-view.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

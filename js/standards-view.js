@@ -57,27 +57,36 @@ window.BIKE_GUIDE_VIEWS.standards = (function () {
         </div>
       </div>
 
-      <div class="surface surface-pad">
-        <div class="tabs-bar">${tabsHtml}</div>
+      <div class="stack-md">
+        <div class="surface surface-pad">
+          <div class="tabs-bar">${tabsHtml}</div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
-          <div>
-            <h3 class="sub-heading" style="margin:0;">${activeTab.title}</h3>
-            <div style="font-size:0.83rem;color:var(--text-secondary);margin-top:2px;">${activeTab.subtitle}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+            <div>
+              <h3 class="sub-heading" style="margin:0;">${activeTab.title}</h3>
+              <div style="font-size:0.83rem;color:var(--text-secondary);margin-top:2px;">${activeTab.subtitle}</div>
+            </div>
+            ${activeCat !== 'all' && filteredRows.length === 0
+              ? `<span class="badge badge-warn">此分類無專屬項目，已顯示全部標準供參考</span>`
+              : `<span class="badge badge-blue mono">共 ${rowsToShow.length} 項標準</span>`}
           </div>
-          ${activeCat !== 'all' && filteredRows.length === 0
-            ? `<span class="badge badge-warn">此分類無專屬項目，已顯示全部標準供參考</span>`
-            : `<span class="badge badge-blue mono">共 ${rowsToShow.length} 項標準</span>`}
+
+          <div class="table-scroll">
+            <table class="spec-table">
+              <thead><tr>${headCols}</tr></thead>
+              <tbody>${bodyRows}</tbody>
+            </table>
+          </div>
         </div>
 
-        <div class="table-scroll">
-          <table class="spec-table">
-            <thead><tr>${headCols}</tr></thead>
-            <tbody>${bodyRows}</tbody>
-          </table>
-        </div>
+        ${window.BIKE_GUIDE_VIEWS.techDocs ? window.BIKE_GUIDE_VIEWS.techDocs.buildInlineSection('standards', 'SRAM 原廠 Frame Fit 工程藍圖截圖 (UDH / T-Type 間隙 / T47 五通 / Flat Mount 碟煞)') : ''}
       </div>
     `;
+
+    if (window.BIKE_GUIDE_VIEWS.techDocs) {
+      window.BIKE_GUIDE_VIEWS.techDocs.initLightboxEvents();
+      window.BIKE_GUIDE_VIEWS.techDocs.bindDocCards(container);
+    }
 
     container.querySelectorAll('[data-std-tab]').forEach(btn => {
       btn.addEventListener('click', () => {

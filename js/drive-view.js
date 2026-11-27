@@ -193,7 +193,7 @@ window.BIKE_GUIDE_VIEWS.driveSystems = (function () {
 
         <!-- Chainline Reference Table -->
         <div class="surface surface-pad">
-          <div class="sub-heading">各車種鏈線標準速查表 (Chainline & Rear O.L.D. Standards)</div>
+          <div class="sub-heading">各車種鏈線標準速查表 (Chainline &amp; Rear O.L.D. Standards)</div>
           <div class="table-scroll">
             <table class="spec-table">
               <thead>
@@ -208,8 +208,15 @@ window.BIKE_GUIDE_VIEWS.driveSystems = (function () {
             </table>
           </div>
         </div>
+
+        ${window.BIKE_GUIDE_VIEWS.techDocs ? window.BIKE_GUIDE_VIEWS.techDocs.buildInlineSection('driveSystems', 'Gates Carbon Drive 原廠技術手冊圖解 (Frame Break / 剛性 / ±0.3° 對齊 / 張力 Hz)') : ''}
       </div>
     `;
+
+    if (window.BIKE_GUIDE_VIEWS.techDocs) {
+      window.BIKE_GUIDE_VIEWS.techDocs.initLightboxEvents();
+      window.BIKE_GUIDE_VIEWS.techDocs.bindDocCards(container);
+    }
 
     container.querySelectorAll('[data-cl-preset]').forEach(btn => {
       btn.addEventListener('click', () => {

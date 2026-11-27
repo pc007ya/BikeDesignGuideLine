@@ -10,18 +10,18 @@ window.BIKE_GUIDE_DATA.driveSystems = {
     },
     {
       dimension: '對齊公差 (Alignment Tolerance)',
-      belt: '極嚴格：Beltline 前後偏差建議 ≤ ±1.0 mm（理想 ±0.5 mm），平面平行度偏差 ≤ 0.5°；偏斜會導致異音、偏磨或脫帶。',
+      belt: '【Gates 手冊 p.10】中心線偏移 (1/2 開檔) ≤ ±1.0 mm；五通與後軸之垂直/水平雙平面軸線偏角 ≤ ±0.3°；曲柄徑向跳動 ≤ 0.25 mm、軸向偏擺 ≤ 1.0 mm！',
       chain: '容錯較高：單盤外變速鏈條可容忍大幅斜鏈 (Cross-chaining)，靜態鏈線公差約 ±1.5–2.0 mm。'
     },
     {
-      dimension: '張力調整 (Tensioning)',
-      belt: '必須設計滑動勾爪 (Sliding Dropout)、偏心五通 (Eccentric BB / EBB) 或專用皮帶張力輪 (Snubber / Tensioner)；張力須以頻率計 (Hz) 校準。',
+      dimension: '張力調整 (Tensioning & Hz)',
+      belt: '【Gates 手冊 p.12】須採滑動勾爪 / EBB / 張力輪，並以頻率計 (Hz) 校準：IGH 35–50 Hz (28–40 lbs)、MTB/單速平順 45–60 Hz、重度越野 60–75 Hz；曲柄每轉 1/4 圈量測至少 3 次！',
       chain: '外變速由後變速器導臂自動維持張力；僅單速/內變速車款需要張力調整。'
     },
     {
       dimension: '後三角剛性 (Rear Triangle Stiffness)',
-      belt: '高要求：大扭力踩踏時後三角不可大幅側向變形，否則會造成皮帶跳齒 (Ratcheting)——Gates 原廠有認證剛性測試規範。',
-      chain: '符合一般 ISO 4210 疲勞與剛性標準即可。'
+      belt: '【Gates 手冊 p.9】嚴格送測門檻：MTB/Trekking/Cargo/中置 E-Bike/Rohloff 須達 X ≥ 5.0 kg/mm、Y ≥ 26.5 kg/mm；City/輪轂馬達須達 X ≥ 4.0 kg/mm、Y ≥ 22.0 kg/mm（可送台灣/德國/美國 Gates 中心測試）。',
+      chain: '符合一般 ISO 4210 / EN 15194 疲勞與剛性標準即可。'
     },
     {
       dimension: '搭配變速形式 (Drivetrain Pairing)',
@@ -34,24 +34,24 @@ window.BIKE_GUIDE_DATA.driveSystems = {
       chain: '需定期清潔上油；E-Bike 高扭力下傳統鏈條約 1,500–3,000 km 需更換（LINKGLIDE / T-Type 可延長至 4,000+ km）。'
     },
     {
-      dimension: '齒比微調彈性 (Rear Center Flexibility)',
-      belt: '皮帶節距為 11 mm（長度為離散齒數，如 113T / 115T / 118T），設計車架後下叉長 (RC) 必須反算對應標準皮帶長度！',
-      chain: '鏈條以 1/2" (12.7 mm) 節距自由截短，對後下叉長度幾乎無離散限制。'
+      dimension: '齒比與間隙規範 (Pitch & Clearance)',
+      belt: '皮帶節距為 11 mm（離散齒數，設計 RC 必須反算標準皮帶長）；【Gates 手冊 p.21】齒盤與後下叉最小間隙 ≥ 2.0 mm。',
+      chain: '鏈條以 1/2" (12.7 mm) 節距自由截短；【SRAM 手冊】最小飛輪外側至車架內側間隙須 > 3.2 mm（< 2.7 mm 必干涉）。'
     }
   ],
   beltDetails: {
     tiers: [
       {
-        series: 'Gates CDX',
-        target: 'E-Bike / E-Trekking / E-MTB / 重載通勤',
-        material: '碳纖維拉線 + 聚氨酯本體 + 中央導槽 (CenterTrack) + 不鏽鋼/鋁合金齒輪',
-        notes: '最高階與 E-Bike 必選等級。CDX:EXP / CDX Steel (ST) 齒盤專為 60–100+ Nm 高扭力中置馬達設計。'
+        series: 'Gates CDX / CDX:EXP / CDX:ST',
+        target: 'E-Bike / E-Trekking / E-MTB / 重載通勤 / Pinion',
+        material: '碳纖維拉線 + 聚氨酯本體 + 中央導槽 (CenterTrack) + 不鏽鋼/硬化鋼齒輪',
+        notes: '最高階與 E-Bike 必選等級。CDX:EXP / CDX Steel (ST) 齒盤專為 60–100+ Nm 高扭力中置馬達設計，搭配 XMN-U 45.5 mm (取代舊款 43.7 mm)。'
       },
       {
         series: 'Gates CDN',
-        target: '平價城市車 / 輕度通勤 (純人力或低功率馬達)',
+        target: '平價城市車 / 輕度通勤 (純人力或輪轂馬達)',
         material: '碳纖維拉線 + 複合材料皮帶輪 (Polymer)',
-        notes: '成本較低，但官方「不建議」用於高扭力中置馬達、越野或重載貨運車。'
+        notes: '【Gates 官方明文禁用範圍】CDN 不核准用於 MTB、中置馬達 E-Bike、變速箱 (Pinion)、死飛或長途高里程旅行車！'
       }
     ],
     frameDesigns: [
