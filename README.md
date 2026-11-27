@@ -1,1 +1,34 @@
-# BikeDesignGuideLine
+# BikeDesignGuideLine — 自行車設計工程手冊
+
+純靜態原生 HTML / CSS / JavaScript 打造的自行車 R&D 零件規格與車架設計查詢系統，專為新進工程師快速掌握全車種（**E-MTB / E-Trekking / MTB / Gravel / Road / Urban**）開發規範而建置。
+
+## 功能模組
+
+1. **車架幾何互動圖解 (`data/geometry.js`)**：12 項核心車架幾何參數互動 SVG 標註、量測定義、正負效應與全車種建議區間。
+2. **變速器匹配 Map (`data/drivetrain.js`)**：Shimano（HG+ 12s / CUES LINKGLIDE / Road 12s / GRX 12s / Alfine & Nexus IGH）與 SRAM（Eagle Transmission T-Type / Legacy Eagle / Road & Gravel AXS / XPLR 13s）相容鏈、混搭禁忌與棘輪座總表。
+3. **E-Bike 電機規格庫 (`data/ebike.js`)**：Bosch CX Gen 5 / SX、DJI Avinox M1、Shimano EP801 / EP6、TQ HPR50、Pinion MGU 並排比較與車架整合設計要點。
+4. **皮帶 vs. 鏈條驅動 (`data/drive-systems.js`)**：互動式 Chainline / Beltline 上視剖面圖、Gates CDX / CDN 車架開口結構 (Frame Split)、張力機構與內變速花鼓搭配表。
+5. **車架介面標準速查 (`data/standards.js`)**：五通 (BB)、頭碗 SHIS 與全內走線 (ICR)、Flat/Post Mount 碟煞座、貫通軸與 SRAM UDH、座管與輪胎間隙規範。
+6. **工程試算小工具 (`js/calculators-view.js`)**：Trail 拖曳距計算機、齒比/展開距/時速試算、Gates 11 mm 節距皮帶中心距 (RC) 與鏈條目數估算器。
+7. **3D 開模設計檢核清單 (`data/checklist.js`)**：支援依車種篩選、自動記憶勾選進度與直接列印 / 匯出 PDF。
+
+## 使用方式
+
+- **本機直接開啟**：無需安裝 Node.js 或任何伺服器，直接雙擊 `index.html` 即可於瀏覽器離線使用。
+- **GitHub Pages 部署**：於 GitHub Repository 的 `Settings → Pages` 選擇 `main` 分支根目錄即可發佈給全團隊使用。
+- **快速搜尋**：按 `Ctrl + K`（Mac 為 `Cmd + K`）可即時搜尋任何規格、型號或工程名詞（例如：`Avinox`、`UDH`、`CUES`、`55mm`、`T47`、`Gates`）。
+
+## 如何擴充或更新零件資料
+
+所有工程規格皆獨立於 `data/` 資料夾，更新年度新規格時無需修改 UI 程式碼：
+
+```text
+data/
+├── categories.js     # 車種分類定義
+├── geometry.js       # 車架幾何定義與各車種區間
+├── drivetrain.js     # Shimano / SRAM 相容性資料與棘輪座表
+├── ebike.js          # E-Bike 馬達與電池整合規格
+├── drive-systems.js  # 皮帶 vs 鏈條與 Chainline 資料
+├── standards.js      # BB / 頭碗 / 碟煞 / UDH / 座管標準
+└── checklist.js      # 3D Freeze 設計審查檢核項目
+```
