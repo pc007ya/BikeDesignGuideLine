@@ -80,6 +80,29 @@
         keywords: `${c.category} ${c.rearOld} ${c.chainline} ${c.notes} chainline beltline 鏈線`.toLowerCase()
       });
     });
+    if (D.driveSystems.tensionDesign) {
+      D.driveSystems.tensionDesign.highTorqueAntiSlip.forEach(a => {
+        items.push({
+          section: 'driveSystems',
+          focusId: null,
+          moduleLabel: '高扭力防打滑',
+          title: a.title,
+          snippet: a.body,
+          keywords: `${a.title} ${a.tag} ${a.body} 起步 打滑 跳齒 ratcheting snubber 張力 勾爪`.toLowerCase()
+        });
+      });
+      if (D.driveSystems.tensionDesign.avinoxCaseStudy) {
+        const cs = D.driveSystems.tensionDesign.avinoxCaseStudy;
+        items.push({
+          section: 'driveSystems',
+          focusId: null,
+          moduleLabel: '實戰案例',
+          title: cs.title,
+          snippet: cs.subtitle,
+          keywords: `${cs.title} ${cs.subtitle} avinox 55t 22t 25t 24t 122t 105 120 rohloff enviolo beltline 案例`.toLowerCase()
+        });
+      }
+    }
 
     // 5. Frame Standards
     D.standards.tabs.forEach(t => {
@@ -158,8 +181,8 @@
         id: 'driveSystems',
         num: '04 · BELT VS CHAIN',
         title: '皮帶 vs. 鏈條驅動指南',
-        desc: '互動式 Chainline/Beltline 上視圖 + Gates 原廠手冊截圖（Frame Break / 剛性 X/Y / ±0.3° 對齊 / 張力 Hz 表）。',
-        tags: ['Gates CDX', '±0.3° Alignment', 'X≥5.0 / Y≥26.5', 'Hz 張力表']
+        desc: 'Chainline/Beltline 上視圖、皮帶張力機構、Snubber 1.0–1.5 mm 規範、高扭力 E-Bike 起步防打滑對策與 Gates 原廠截圖。',
+        tags: ['Gates CDX', 'Snubber', '起步防打滑', '±0.3° / Hz']
       },
       {
         id: 'standards',
@@ -171,28 +194,28 @@
       {
         id: 'techDocs',
         num: '08 · OFFICIAL TECH DOCS',
-        title: '原廠技術文件圖庫 (16 張高清截圖)',
+        title: `原廠技術文件圖庫 (${D.techDocs ? D.techDocs.docs.length : 21} 張高清截圖)`,
         desc: '彙整 Shimano 2026 Ver 2.9、SRAM © 2026 Frame Fit / AXS Map 與 Gates 手冊原始截圖，支援點擊全螢幕縮放與原檔連結。',
-        tags: ['Shimano 4張', 'SRAM 7張', 'Gates 5張', 'Zoom Lightbox']
+        tags: ['Shimano 4張', 'SRAM 7張', 'Gates 10張', 'Zoom Lightbox']
       }
     ];
 
     container.innerHTML = `
       <div class="hero-panel">
         <div>
-          <div class="section-kicker">BICYCLE R&D ENGINEERING HANDBOOK · V1.1</div>
+          <div class="section-kicker">BICYCLE R&D ENGINEERING HANDBOOK · V1.2</div>
           <h1>BikeDesignGuideLine<br>自行車零件規格與車架設計指南</h1>
-          <p>專為自行車 R&D、機構與產品新進工程師打造的純靜態工程速查手冊。涵蓋全車種（<strong>E-MTB / E-Trekking / MTB / Gravel / Road / Urban</strong>）的幾何定義、Shimano / SRAM 變速匹配、Bosch / DJI Avinox 電機整合、皮帶/鏈條驅動，並內嵌 <strong>16 張原廠技術手冊實測圖面截圖</strong>。</p>
+          <p>專為自行車 R&D、機構與產品新進工程師打造的純靜態工程速查手冊。涵蓋全車種（<strong>E-MTB / E-Trekking / MTB / Gravel / Road / Urban</strong>）的幾何定義、Shimano / SRAM 變速匹配、Bosch / DJI Avinox 電機整合、皮帶張力與高扭力起步防打滑設計，並內嵌 <strong>${D.techDocs ? D.techDocs.docs.length : 21} 張原廠技術手冊實測圖面截圖</strong>。</p>
           <div class="hero-quick-actions">
-            <button type="button" class="btn-primary" data-goto="techDocs">檢視原廠技術截圖 (16張)</button>
-            <button type="button" class="btn-secondary" data-goto="geometry">車架幾何圖解</button>
+            <button type="button" class="btn-primary" data-goto="techDocs">檢視原廠技術截圖 (${D.techDocs ? D.techDocs.docs.length : 21}張)</button>
+            <button type="button" class="btn-secondary" data-goto="driveSystems">皮帶張力與起步防打滑</button>
             <button type="button" class="btn-secondary" data-goto="drivetrain">變速器匹配 Map</button>
             <button type="button" class="btn-secondary" data-goto="calculators">工程計算機</button>
           </div>
         </div>
         <div class="hero-metrics">
           <div class="metric-box">
-            <div class="metric-val">${D.techDocs ? D.techDocs.docs.length : 16}</div>
+            <div class="metric-val">${D.techDocs ? D.techDocs.docs.length : 21}</div>
             <div class="metric-lbl">原廠官方技術圖面截圖</div>
           </div>
           <div class="metric-box">

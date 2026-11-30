@@ -246,6 +246,79 @@ window.BIKE_GUIDE_DATA.techDocs = {
         'Enviolo CVP 135/142 O.L.D. 標準 Beltline = 45.5 mm；148 O.L.D. (SP/CA) = 48.7 mm。',
         '設計車架前齒盤與後下叉間隙時，Gates 官方規定最小間隙 ≥ 2.0 mm。'
       ]
+    },
+    {
+      id: 'doc-gates-centerdist',
+      brand: 'Gates',
+      module: 'driveSystems',
+      docCode: 'Gates Carbon Drive Technical Manual · p.6',
+      title: 'Gates 中心距調整行程規範 (12 mm = -10 mm 安裝 + 2 mm 張緊)',
+      image: 'assets/docs/gates_center_distance_p6.png',
+      sourceUrl: 'https://kentie.net/article/endeavour8/gates-tech-manual-en.pdf',
+      summary: '定義車架設計皮帶張力調整機構時的最小軸距移動範圍，以及嚴禁張力狀態硬撬皮帶的安裝準則。',
+      takeaways: [
+        '單一齒比至少需 12 mm 中心距移動行程：比名義值短 10 mm（徒手安裝）+ 長 2 mm（拉緊與公差吸收）。',
+        '若需相容多組前後齒數或 Rohloff 系統，建議提供 16–30 mm 調整範圍。',
+        '使用偏心五通 (EBB) 時因調整行程有限，必須極精準反算後下叉長度。'
+      ]
+    },
+    {
+      id: 'doc-gates-dropouts',
+      brand: 'Gates',
+      module: 'driveSystems',
+      docCode: 'Gates Carbon Drive Technical Manual · p.8',
+      title: 'Gates 後勾爪張力機構對照 (Vertical Sliding vs. Horizontal)',
+      image: 'assets/docs/gates_dropouts_p8.png',
+      sourceUrl: 'https://kentie.net/article/endeavour8/gates-tech-manual-en.pdf',
+      summary: '實車對比垂直滑動勾爪與水平勾爪在張力維持、補胎拆輪便利性與承受高扭力鎖固力上的差異。',
+      takeaways: [
+        '垂直滑動勾爪設好張力與對齊後，拆裝後輪完全不需重調，為量產 E-Bike 與通勤車首選。',
+        '水平勾爪被 Gates 明示不理想：每次拆輪須重調，且 5 mm 快拆無法抵抗重載位移，須加正推止退定位。'
+      ]
+    },
+    {
+      id: 'doc-gates-suspension',
+      brand: 'Gates',
+      module: 'driveSystems',
+      docCode: 'Gates Carbon Drive Technical Manual · p.11',
+      title: 'Gates 全避震車架 Chain Growth 與彈簧張力輪設計限制',
+      image: 'assets/docs/gates_suspension_p11.png',
+      sourceUrl: 'https://kentie.net/article/endeavour8/gates-tech-manual-en.pdf',
+      summary: '說明碳纖皮帶不可伸長的特性對全避震連桿幾何的影響，以及彈簧張力輪必須經 Gates 審核的規定。',
+      takeaways: [
+        '皮帶無彈性，即使微小的避震 Chain Growth 也會破壞張力穩定度或折損碳纖拉線。',
+        '未經 Gates 工程審核核可，不可自行加裝彈簧張力輪（正規量產如 Pinion MGU 均為原廠認證張力輪 + Snubber）。'
+      ]
+    },
+    {
+      id: 'doc-gates-snubber',
+      brand: 'Gates',
+      module: 'driveSystems',
+      docCode: 'Gates Rohloff Manual · p.27',
+      title: 'Gates Snubber 防跳齒導輪安裝規範 (1.0–1.5 mm 非接觸間隙)',
+      image: 'assets/docs/gates_snubber_mount_p27.png',
+      sourceUrl: 'https://shop.carbondrive.net/media/57/2b/e7/1643363959/gates-rohloff-manual-en.pdf',
+      summary: '官方 Snubber 裝配詳圖：標示 1.0–1.5 mm 非接觸間隙、M10×1 吊耳鎖固與拆輪專用左右滑移卡槽。',
+      takeaways: [
+        'Snubber 滾輪在正常運轉時「絕不可接觸皮帶」，須調整長槽使滾輪與皮帶背面維持 1.0–1.5 mm 間隙！',
+        '滾輪軸具備左右兩段卡位：左段為防跳齒工作位置，右段供拆裝後輪時退讓皮帶。',
+        '開檔超過 142 mm（如 Boost 148）須搭配 CDESK 墊片組對齊皮帶線。'
+      ]
+    },
+    {
+      id: 'doc-gates-ebike-bosch',
+      brand: 'Gates',
+      module: 'driveSystems',
+      docCode: 'Gates Carbon Drive Technical Manual · p.32',
+      title: 'Gates 高扭力 E-Bike (Bosch CX / Cargo) CDX 齒盤與 Beltline 選型表',
+      image: 'assets/docs/gates_ebike_bosch_p32.png',
+      sourceUrl: 'https://kentie.net/article/endeavour8/gates-tech-manual-en.pdf',
+      summary: '官方 Bosch CX / Cargo 搭配 Shimano Inter-5E / Nexus / Enviolo / Rohloff 的 CDX 齒盤齒數（39T–63T）與 Beltline 對照表。',
+      takeaways: [
+        '高扭力 Bosch CX + Enviolo / Rohloff / Alfine 前齒盤從 46T 起跳（至 63T），放大齒盤半徑直接降低皮帶拉力。',
+        '注意 Beltline 差異：Shimano Di2 IGH 為 41.7 mm、機械 IGH / Enviolo 135-142 為 45.5 mm、Enviolo Boost 148 為 48.7 mm、Rohloff 為 54.7 mm。',
+        '高扭力 E-Bike 僅限使用 CDX 等級（CDC 僅核准 ≤ 50 Nm，CDN 完全禁用）。'
+      ]
     }
   ]
 };

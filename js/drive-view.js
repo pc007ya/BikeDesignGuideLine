@@ -127,11 +127,102 @@ window.BIKE_GUIDE_VIEWS.driveSystems = (function () {
       </tr>
     `).join('');
 
+    const td = data.tensionDesign;
+    const ruleCards = td.adjustmentRules.map(r => `
+      <div class="callout">
+        <div class="callout-title">${r.label}</div>
+        <div class="mono" style="font-weight:700;color:var(--accent-signal);margin-bottom:4px;">${r.value}</div>
+        <div style="font-size:0.82rem;color:var(--text-secondary);">${r.detail}</div>
+      </div>
+    `).join('');
+
+    const mechRows = td.mechanisms.map(m => `
+      <tr>
+        <td><strong>${m.name}</strong></td>
+        <td>${m.bestFor}</td>
+        <td>${m.pros}</td>
+        <td style="color:var(--text-secondary);">${m.cons}</td>
+      </tr>
+    `).join('');
+
+    const antiSlipCards = td.highTorqueAntiSlip.map(a => `
+      <div class="surface surface-pad" style="background:var(--bg-subtle);display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span class="mono" style="font-size:0.74rem;font-weight:700;color:var(--accent-signal);">COUNTERMEASURE ${a.num}</span>
+          <span class="badge badge-blue">${a.tag}</span>
+        </div>
+        <strong style="font-size:0.9rem;line-height:1.35;">${a.title}</strong>
+        <div style="font-size:0.81rem;color:var(--text-secondary);line-height:1.55;">${a.body}</div>
+      </div>
+    `).join('');
+
+    const tensionSvg = `
+      <svg viewBox="0 0 680 195" role="img" aria-label="皮帶中心距調整行程與 Snubber 間隙示意圖">
+        <!-- Rear Sprocket -->
+        <circle cx="155" cy="92" r="34" fill="var(--bg-surface)" stroke="var(--text-primary)" stroke-width="3" />
+        <circle cx="155" cy="92" r="8" fill="var(--accent-primary)" />
+        <text x="95" y="146" font-size="9.5" fill="var(--text-muted)" text-anchor="middle" font-family="var(--font-mono)">REAR SPROCKET</text>
+
+        <!-- Front Sprocket -->
+        <circle cx="535" cy="92" r="56" fill="var(--bg-surface)" stroke="var(--text-primary)" stroke-width="3" />
+        <circle cx="535" cy="92" r="10" fill="var(--text-primary)" />
+        <text x="535" y="168" font-size="10" fill="var(--text-muted)" text-anchor="middle" font-family="var(--font-mono)">FRONT SPROCKET (R = 11×N / 2π)</text>
+
+        <!-- Tight Side (Top) & Slack Side (Bottom) Belt -->
+        <line x1="155" y1="58" x2="535" y2="36" stroke="var(--accent-signal)" stroke-width="4.5" />
+        <text x="415" y="25" font-size="10" fill="var(--accent-signal)" text-anchor="middle" font-family="var(--font-mono)" font-weight="700">TIGHT SIDE (受拉邊：F = T / R · 測張力 Hz 位置)</text>
+        <line x1="155" y1="126" x2="535" y2="148" stroke="var(--accent-primary)" stroke-width="4" stroke-dasharray="7 3" />
+        <text x="355" y="159" font-size="10" fill="var(--accent-primary)" text-anchor="middle" font-family="var(--font-mono)">SLACK SIDE (鬆邊)</text>
+
+        <!-- Sliding Dropout Adjustment Window (-10 mm / +2 mm) -->
+        <rect x="115" y="80" width="90" height="24" rx="12" fill="var(--accent-primary-soft)" stroke="var(--accent-primary)" stroke-width="1.6" />
+        <line x1="142" y1="92" x2="195" y2="92" stroke="var(--accent-signal)" stroke-width="2" />
+        <circle cx="142" cy="92" r="3" fill="var(--accent-signal)" />
+        <circle cx="195" cy="92" r="3" fill="var(--accent-signal)" />
+        <rect x="20" y="16" width="212" height="28" rx="4" fill="var(--bg-surface)" stroke="var(--accent-primary)" stroke-width="1.2" />
+        <text x="126" y="34" font-size="10" fill="var(--accent-primary)" text-anchor="middle" font-family="var(--font-mono)" font-weight="700">SLIDER: -10mm 安裝 / +2mm 張緊</text>
+        <line x1="155" y1="44" x2="155" y2="78" stroke="var(--accent-primary)" stroke-width="1.2" stroke-dasharray="3 2" />
+
+        <!-- Snubber Roller with 1.0 - 1.5 mm gap -->
+        <circle cx="196" cy="144" r="10" fill="var(--bg-surface)" stroke="var(--accent-signal)" stroke-width="2.6" />
+        <circle cx="196" cy="144" r="3" fill="var(--accent-signal)" />
+        <rect x="19" y="162" width="250" height="24" rx="4" fill="var(--bg-surface)" stroke="var(--accent-signal)" stroke-width="1.2" />
+        <text x="144" y="178" font-size="10" fill="var(--accent-signal)" text-anchor="middle" font-family="var(--font-mono)" font-weight="700">SNUBBER 間隙 1.0–1.5 mm (正常不接觸!)</text>
+        <line x1="196" y1="154" x2="196" y2="162" stroke="var(--accent-signal)" stroke-width="1.2" />
+      </svg>
+    `;
+
+    const cs = td.avinoxCaseStudy;
+    const csForceRows = cs.forceReduction.map(r => `
+      <tr style="${r.highlight ? 'background:var(--accent-primary-soft);font-weight:700;' : ''}">
+        <td class="mono">${r.teeth}</td>
+        <td class="mono">${r.radius}</td>
+        <td class="mono">${r.forceN}</td>
+        <td class="mono">${r.forceKgf}</td>
+        <td class="mono" style="color:${r.highlight ? 'var(--status-ok)' : 'var(--text-secondary)'};">${r.delta}</td>
+      </tr>
+    `).join('');
+
+    const csVarRows = cs.variants.map(v => `
+      <tr>
+        <td><strong>${v.metric}</strong></td>
+        <td>${v.v22}</td>
+        <td>${v.v25}</td>
+      </tr>
+    `).join('');
+
+    const csFindings = cs.frameFindings.map(f => `
+      <div class="callout ${f.level === 'danger' ? 'danger' : f.level === 'warn' ? 'warn' : 'ok'}">
+        <div class="callout-title">${f.title}</div>
+        <div style="font-size:0.82rem;">${f.text}</div>
+      </div>
+    `).join('');
+
     container.innerHTML = `
       <div class="section-header">
         <div>
           <div class="section-kicker">MODULE 04 · BELT VS CHAIN DRIVE</div>
-          <h2>皮帶驅動 vs. 鏈條驅動設計指南 (Belt & Chain Drive Engineering)</h2>
+          <h2>皮帶驅動 vs. 鏈條驅動設計指南 (Belt &amp; Chain Drive Engineering)</h2>
           <p class="section-desc">${data.intro}</p>
         </div>
       </div>
@@ -146,6 +237,85 @@ window.BIKE_GUIDE_VIEWS.driveSystems = (function () {
           <div class="cl-controls">${presetBtns}</div>
           <div class="geo-svg-stage">${buildChainlineSVG(preset)}</div>
           <p style="margin:10px 0 0;font-size:0.84rem;color:var(--text-secondary);"><strong>規格說明：</strong>${preset.note}</p>
+        </div>
+
+        <!-- NEW: Belt Tensioning Mechanisms, Snubber & Center Distance Rules -->
+        <div class="surface surface-pad">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+            <div class="sub-heading" style="margin:0;">皮帶張力機構與 Snubber 設計規範 (Tensioning &amp; Snubber Engineering)</div>
+            <span class="badge badge-signal mono">Gates Manual p.6 / p.8 / p.11 &amp; Rohloff p.27</span>
+          </div>
+          <div class="geo-svg-stage" style="margin-bottom:16px;">${tensionSvg}</div>
+          <div class="grid-2" style="margin-bottom:16px;">${ruleCards}</div>
+          <div class="table-scroll">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th style="width:210px;">張力調整機構</th>
+                  <th style="width:180px;">適用車種</th>
+                  <th>工程優點</th>
+                  <th>設計地雷與限制</th>
+                </tr>
+              </thead>
+              <tbody>${mechRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- NEW: High-Torque E-Bike Standing-Start Anti-Ratcheting Playbook -->
+        <div class="surface surface-pad">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+            <div>
+              <div class="sub-heading" style="margin:0;">高扭力電動車（60–120 Nm）起步防打滑 / 防跳齒 6 大工程對策</div>
+              <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:2px;">針對 Bosch CX / DJI Avinox / Shimano EP801 / Pinion MGU 等大扭力中置馬達起步瞬間跳齒 (Ratcheting) 問題</div>
+            </div>
+            <span class="badge badge-warn mono">F = T_total ÷ R_front</span>
+          </div>
+          <div class="grid-3">${antiSlipCards}</div>
+        </div>
+
+        <!-- NEW: Real-World Engineering Case Study (DJI Avinox + 55T + 22T/25T + 122T) -->
+        <div class="surface surface-pad" id="avinox-belt-case">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+            <div>
+              <span class="badge badge-signal mono" style="margin-bottom:6px;">CASE STUDY · DJI AVINOX 105–120 Nm</span>
+              <div class="sub-heading" style="margin:0;">${cs.title}</div>
+              <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:3px;">${cs.subtitle}</div>
+            </div>
+          </div>
+
+          <div class="sub-heading" style="font-size:0.9rem;">1. 為何換上 55T 前齒盤？（220 Nm 起步峰值拉力對比：120 Nm Boost + 100 Nm 站踩）</div>
+          <div class="table-scroll" style="margin-bottom:18px;">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>前齒盤齒數</th>
+                  <th>節圓半徑 R</th>
+                  <th>起步拉力 (N)</th>
+                  <th>起步拉力 (kgf)</th>
+                  <th>相較 39T 拉力降幅</th>
+                </tr>
+              </thead>
+              <tbody>${csForceRows}</tbody>
+            </table>
+          </div>
+
+          <div class="sub-heading" style="font-size:0.9rem;">2. 後輪 22T vs. 25T（搭配 55T 前盤 + 122T 皮帶）完整工程參數對比</div>
+          <div class="table-scroll" style="margin-bottom:18px;">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th style="width:240px;">工程檢核項目</th>
+                  <th>方案 A：55T / 22T / 122T</th>
+                  <th>方案 B：55T / 25T / 122T</th>
+                </tr>
+              </thead>
+              <tbody>${csVarRows}</tbody>
+            </table>
+          </div>
+
+          <div class="sub-heading" style="font-size:0.9rem;">3. 車架整合與 BOM 關鍵檢核結論（滑動勾爪 / Beltline / 55T 間隙）</div>
+          <div class="grid-2">${csFindings}</div>
         </div>
 
         <!-- Side by Side Belt vs Chain Comparison -->
@@ -174,7 +344,7 @@ window.BIKE_GUIDE_VIEWS.driveSystems = (function () {
 
         <!-- IGH / Pinion Pairing -->
         <div class="surface surface-pad">
-          <div class="sub-heading">皮帶驅動常見內變速花鼓與中置變速箱搭配表 (IGH & Gearbox Pairing)</div>
+          <div class="sub-heading">皮帶驅動常見內變速花鼓與中置變速箱搭配表 (IGH &amp; Gearbox Pairing)</div>
           <div class="table-scroll">
             <table class="spec-table">
               <thead>
@@ -209,7 +379,7 @@ window.BIKE_GUIDE_VIEWS.driveSystems = (function () {
           </div>
         </div>
 
-        ${window.BIKE_GUIDE_VIEWS.techDocs ? window.BIKE_GUIDE_VIEWS.techDocs.buildInlineSection('driveSystems', 'Gates Carbon Drive 原廠技術手冊圖解 (Frame Break / 剛性 / ±0.3° 對齊 / 張力 Hz)') : ''}
+        ${window.BIKE_GUIDE_VIEWS.techDocs ? window.BIKE_GUIDE_VIEWS.techDocs.buildInlineSection('driveSystems', 'Gates Carbon Drive 原廠技術手冊圖解 (張力行程 / 勾爪 / Snubber / E-Bike / 剛性與公差)') : ''}
       </div>
     `;
 
