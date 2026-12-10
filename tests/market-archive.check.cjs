@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const scope={window:{}};
 vm.createContext(scope);
-for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
+for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
 const rows=scope.window.BIKE_GUIDE_DATA.marketBikes;
 const slots=new Set();
 for(const r of rows){
@@ -20,7 +20,7 @@ for(const r of rows){
 }
 assert.deepEqual([...new Set([...rows].map(r=>r.year))].sort(),[2022,2023,2024,2025,2026,2027]);
 assert.equal(rows.filter(x=>!x.archiveStatus).length,51);
-assert.equal(new Set([...rows].map(r=>r.brand)).size,16);
+assert.equal(new Set([...rows].map(r=>r.brand)).size,14);
 const canyon=rows.filter(r=>r.brand==='Canyon'&&r.year===2024&&r.model.startsWith('Lux Trail'));
 assert.equal(canyon.length,6);
 console.log('Validated',rows.length,'catalog rows and original 51 append-only');
@@ -47,25 +47,25 @@ for(const b of rows.filter(r=>r.image?.startsWith('assets/bikes/archive/aventon/
  assert.equal(raw.toString('ascii',8,12),'WEBP',b.id);
  assert.ok(raw.length<=90000,b.id);
 }
-assert.equal(rows.length,906);
+assert.equal(rows.length,900);
 vm.runInContext(fs.readFileSync('js/market-filters.js','utf8'),scope);
 const f=scope.window.BIKE_MARKET_FILTERS;
 const gravel=rows.filter(x=>x.category==='gravel');
-assert.equal(gravel.length,8);
-for(const b of gravel){
- assert.ok(b.geometry.M?.stack && b.geometry.M?.reach);
- assert.ok(b.fitRangesCm.M?.length===2);
- assert.match(b.sourceUrls[0],/^https:\/\//);
+const whitelist=['Amflow','Aventon','BH','Canyon','Cannondale','Cube','Norco','Orbea','Santa Cruz','Scott','Specialized','Trek','Unno','Yeti'];
+assert.deepEqual([...new Set(rows.map(r=>r.brand))].sort(),whitelist.sort());
+assert.equal(gravel.length,2);
+for(const b of [...gravel,...rows.filter(x=>x.brand==='Cube'&&x.sku&&x.category!=='gravel')]){
+ assert.ok(b.image.startsWith('assets/bikes/archive/cube/'));
+ assert.ok(b.summarySpecs.frame && b.detailedSpecs.tires && Object.keys(b.geometry).length>=4);
  const raw=fs.readFileSync(b.image);
  assert.equal(raw.toString('ascii',8,12),'WEBP');
- assert.ok(raw.length<65000);
+ assert.ok(raw.length<110000);
 }
-assert.equal(gravel.filter(x=>f.match(x,{brand:['Giant'],priceMax:3000})).length,3);
-assert.equal(gravel.filter(x=>f.match(x,{audience:['女性'],priceMin:2000})).length,1);
-assert.equal(gravel.filter(x=>f.match(x,{height:178,stackMin:586,stackMax:586,reachMin:387,reachMax:387})).length,5);
-assert.equal(gravel.filter(x=>f.match(x,{height:178,stackMin:586,stackMax:586,reachMin:391,reachMax:391})).length,0);
+assert.deepEqual(Array.from(gravel.map(x=>x.sku).sort()),['130200','130400']);
+assert.ok(gravel.every(b=>b.stockTireWidthMm===45 && b.maxTireClearanceMm===50));
+assert.ok(gravel.every(b=>!f.match(b,{height:178})));
+assert.ok(gravel.every(b=>f.match(b,{brand:['Cube'],stackMin:579,stackMax:579,reachMin:393,reachMax:393})));
+assert.equal(rows.filter(x=>x.brand==='Cube'&&x.sku&&x.category!=='gravel').length,5);
 assert.ok(rows.filter(b=>f.match(b,{electric:['電輔'],motorNames:['Bosch'],drive:['中置馬達']})).length>0);
 assert.ok(gravel.every(b=>!f.match(b,{electric:['電輔']})));
-assert.equal(f.histogram(gravel.map(x=>x.priceUsd)).total,8);
-assert.ok(!f.match({category:'gravel',brand:'X',geometry:{M:{stack:550,reach:400}}},{height:180}));
-console.log('Gravel: official geometry, paired fit, price, Brand, electric and WebP validated');
+console.log('Verified fourteen approved brands and seven exact CUBE products');

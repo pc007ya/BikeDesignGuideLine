@@ -71,5 +71,11 @@
 
 - 「Brand 品牌」集中原本獨立的一排品牌，提供多選與結果筆數。新增價格、身高與幾何、電輔／馬達、輪組與材質四組篩選；手機用底部面板，先選後套用。每組可清除，不刪資料。
 - 價格滑桿與分布只取原始 USD 報價，外幣不換算。身高、Stack、Reach 需同一原廠尺碼同時符合；沒有原廠對應值時不列入此條件結果。
-- 第一批新增 8 筆 Gravel，來源 Giant／Liv 原廠，涵蓋 2024 Giant Revolt X Advanced Pro 0、2026 Revolt Advanced 0–3、Revolt 2，以及 2026 Liv Devote 2、Devote Advanced 2。原有 898 筆資料保留，合計 906 筆。本批皆有原廠配置、幾何、建議身高和同款 WebP 照片。
-- 原廠表第二種 Flip Chip 位置保留在尺碼的 Alt 項下，可比較軸距、後下叉等差異；不當成另一個顏色或零件配置。規格表明示的可替代配件保留原廠標示。
+- 依指定 14 品牌範圍，Giant／Liv 試作 8 筆已移出公開比較；舊備份留在 Drive。公開 Gravel 改用 CUBE 兩筆 MY2026 精確料號配置。
+- 市售模型總數以後續批次累計為準；原有 898 筆資料保留。
+
+## 第五批：限制在指定品牌並補齊 CUBE 規格
+
+- 公開比較限 Amflow、Aventon、BH、Canyon、Cannondale、Cube、Norco、Orbea、Santa Cruz、Scott、Specialized、Unno、Trek、Yeti。Gravel 新增 CUBE MY2026 Nuroad C:62 Pro（130200）與 Race（130400），全站 900 筆。
+- 同步用 CUBE MY2026 原廠料號補齊既有 5 筆：Litening AIR C:68X Pro（128100）、Editor Hybrid Pro／SLX／SLT（123100／123200／123300 Classic）、Stereo Hybrid ONE44 HPC Race（102350）。維持原 ID；不以 Mid／FE 代填。
+- 上述 7 筆具原廠照片與同號零件、幾何表。CUBE Gravel 兩車原配 45 mm、標示最大 50 mm，不混用。未核實的區域價格與身高建議不推測。

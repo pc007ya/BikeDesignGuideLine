@@ -514,9 +514,9 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       const isRoad = ['road','gravel'].includes(b.category) || wheelStr.includes('700');
       const is26 = wheelStr.includes('26');
       const isMX = /mx|mullet|27\.5/i.test(wheelStr) && !wheelStr.startsWith('29" / 29');
-      const stockWidth=b.category==='gravel'?String(b.detailedSpecs?.tires||'').match(/(?:700\s*[×x]\s*)?(\d{2})\s*c\b/i):null;
+      const stockWidth=b.category==='gravel'?(Number.isFinite(b.stockTireWidthMm)?b.stockTireWidthMm:Number(String(b.detailedSpecs?.tires||'').match(/\b(\d{2})(?:\s*c\b|-622\b)/i)?.[1])):null;
       // Gravel wheel outline is schematic: 622 mm bead seat + published stock tire width.
-      const gravelRadius=stockWidth?311+Number(stockWidth[1]):null;
+      const gravelRadius=stockWidth?311+stockWidth:null;
       const rFront = gravelRadius??(isRoad ? 342 : is26 ? 332 : 372);
       const rRear = gravelRadius??(isRoad ? 342 : is26 ? 332 : (isMX ? 354 : 372));
 
@@ -1480,6 +1480,8 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       { label: 'Spec Level 配置等級', get: b => b.specLevel, isBar: true },
       { label: 'Frame 車架材質', get: b => b.summarySpecs.frame },
       { label: '輪組材質', get: b => b.wheelMaterial },
+      { label: '原配胎寬', get: b => b.stockTireWidthMm ? b.stockTireWidthMm+' mm' : null },
+      { label: '最大胎寬', get: b => b.maxTireClearanceMm ? b.maxTireClearanceMm+' mm' : null },
       { label: '原廠幾何備註', get: b => b.geometryNotes },
       { label: 'Fork 前叉', get: b => b.summarySpecs.fork },
       { label: 'Shock 後避震', get: b => b.summarySpecs.shock || '—' },
