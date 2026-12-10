@@ -18,6 +18,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     year: 'all',
     search: '',
     sortBy: 'spec-desc',
+    documentedOnly: false,
     page: 1,
     compareIds: [],
     selectedSizes: {}, // { bikeId: 'M' }
@@ -48,9 +49,25 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
   const knownSpec = b => Number.isFinite(b.specLevel);
   const usdPrice = b => Number.isFinite(b.priceUsd) && b.priceUsd > 0;
   const plotSpec = b => usdPrice(b) && knownSpec(b);
+  const photoNotice = (label, hidden=false) =>
+    `<span class="market-no-photo"${hidden?' hidden':''}>${label}</span>`;
   const bikeImage = (b,alt='',lazy=false) => b.image
-    ? `<img src="${b.image}" alt="${alt}"${lazy?' loading="lazy"':''} />`
-    : '<span class="market-no-photo" aria-label="此配置未查得產品照">未核得此配置實車照</span>';
+    ? `<img src="${b.image}" alt="${alt}" data-market-photo decoding="async"${lazy?' loading="lazy"':''} />${photoNotice('車照暫時無法載入',true)}`
+    : photoNotice('未核得此配置實車照');
+  const hasSpec = b => [b.summarySpecs,b.detailedSpecs].some(obj =>
+    Object.values(obj || {}).some(v=>String(v??'').trim()&&!/^(—|-|未查得|未公布|n\/a)$/i.test(String(v).trim())));
+  const coverageScore = b => Number(hasSpec(b))+Number(Boolean(b.image));
+  const photoError = event => {
+    const img=event.target;
+    if(!img.matches?.('img[data-market-photo]'))return;
+    img.hidden=true;
+    if(img.nextElementSibling?.classList.contains('market-no-photo'))img.nextElementSibling.hidden=false;
+  };
+  const specPreview = b => {
+    const s=b.summarySpecs||{}, d=b.detailedSpecs||{};
+    const pairs=[['車架',s.frame||d.frame],['馬達',s.motor||d.motor],['電池',s.battery||d.battery],['傳動',s.groupset||s.drivetrain||d.rearDerailleur],['前叉',s.fork||d.fork],['輪組',s.wheels||d.rims],['煞車',s.brakes||d.brakes]];
+    return pairs.filter(([,v])=>v&&!/^(—|-|無|未查得|未公布)$/i.test(String(v).trim())).slice(0,3);
+  };
   const geometryFor = b => b.geometry?.[getSelectedSize(b)] || {};
   function canDrawArchive(b) {
     if (!b.archiveStatus) return true;
@@ -1136,12 +1153,14 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       return true;
     });
 
+    const documentedCount=filtered.filter(b=>coverageScore(b)===2).length;
+    if(uiState.documentedOnly)filtered=filtered.filter(b=>coverageScore(b)===2);
     filtered.sort((a, b) => {
       if (uiState.sortBy === 'price-asc') return (a.priceUsd || 99999) - (b.priceUsd || 99999);
       if (uiState.sortBy === 'price-desc') return (b.priceUsd || 0) - (a.priceUsd || 0);
       if (uiState.sortBy === 'weight-asc') return (a.weightKg || 99) - (b.weightKg || 99);
       if (uiState.sortBy === 'year-desc') return (b.year - a.year) || (b.specLevel - a.specLevel);
-      return (b.specLevel || 0) - (a.specLevel || 0);
+      return (b.specLevel || 0) - (a.specLevel || 0) || coverageScore(b)-coverageScore(a);
     });
 
     const pageSize=36;
@@ -1191,6 +1210,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
           </select>
         </div>
 
+        <label class="market-documented-toggle"><input id="market-documented-only" type="checkbox" ${uiState.documentedOnly?'checked':''}> 只看有規格和車照（${documentedCount}）</label>
         <!-- Brand quick pills -->
         <div class="market-brand-pills">
           <button type="button" class="cat-pill ${uiState.brand === 'all' ? 'active' : ''}" data-mbrand="all">全部品牌</button>
@@ -1218,6 +1238,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
 
       <div class="market-grid">
         ${pageRows.length ? pageRows.map(b => {
+          const brief=specPreview(b);
           const cmpIdx = uiState.compareIds.indexOf(b.id);
           const isAdded = cmpIdx >= 0;
           return `
@@ -1235,10 +1256,11 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
                 <div class="simple-card-meta">${b.year}${b.yearKind==='launch'?' 上市':''} ${b.brand}</div>
                 <h3 class="simple-card-title">${b.model}</h3>
                 <div class="simple-card-price">${formatPrice(b)}</div>
+                ${brief.length ? `<dl class="market-card-specs">${brief.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>` : !hasSpec(b)?'<small class="market-card-unverified">配置規格待補</small>':''}
               </div>
             </article>
           `;
-        }).join('') : `<div class="surface surface-pad" style="grid-column:1/-1;text-align:center;color:var(--text-secondary);">找不到符合條件的車款，請清除篩選條件再試。</div>`}
+        }).join('') : `<div class="surface surface-pad" style="grid-column:1/-1;text-align:center;color:var(--text-secondary);">${uiState.documentedOnly?'這個篩選範圍沒有同時具備規格和車照的車款，可取消勾選查看待補資料。':'找不到符合條件的車款，請清除篩選條件再試。'}</div>`}
       </div>
     `;
 
@@ -1280,6 +1302,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       uiState.page=1;
       render(container);
     });
+    container.querySelector('#market-documented-only').addEventListener('change',e=>{uiState.documentedOnly=e.target.checked;uiState.page=1;render(container);});
     container.querySelector('#market-sort-select').addEventListener('change', e => {
       uiState.sortBy = e.target.value;
       uiState.page=1;
@@ -1798,6 +1821,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
   }
 
   function render(container, activeGlobalCat, focusId) {
+    container.addEventListener('error', photoError, true);
     // Sync focusId (from Ctrl+K search) -> jump directly into inspecting that bike
     if (focusId && getBikeById(focusId)) {
       if (!uiState.compareIds.includes(focusId)) {

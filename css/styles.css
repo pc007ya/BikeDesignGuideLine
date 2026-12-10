@@ -2680,3 +2680,11 @@ body {
   .market-compare-dock .dock-title{font-size:.72rem}
   .market-compare-dock .dock-go-btn{white-space:nowrap;padding:6px}
 }
+
+.market-no-photo[hidden], img[data-market-photo][hidden]{display:none!important}
+.market-card-specs{margin:.55rem 0 0;font-size:.75rem;color:var(--text-secondary)}
+.market-card-specs>div{display:flex;align-items:baseline;gap:.45rem;min-width:0;margin:.12rem 0}
+.market-card-specs dt{flex:none;font-weight:600}
+.market-card-specs dd{min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.market-card-unverified{display:block;margin-top:.45rem;color:var(--text-muted)}
+.market-documented-toggle{display:inline-flex;align-items:center;gap:.38rem;font-size:.79rem;margin:.5rem 0}

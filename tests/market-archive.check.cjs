@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const scope={window:{}};
 vm.createContext(scope);
-for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
+for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
 const rows=scope.window.BIKE_GUIDE_DATA.marketBikes;
 const slots=new Set();
 for(const r of rows){
@@ -38,3 +38,13 @@ assert.equal(geo('Sight A1').bbDrop,25);
 const fluids = norco.filter(r=>r.model.startsWith('Fluid VLT C2 140'));
 assert.equal(fluids.length,3);
 assert.equal(new Set(fluids.map(r=>r.detailedSpecs.fork)).size,3);
+const adv = rows.find(r=>r.id==='2026-aventon-current-adv');
+assert.match(adv.summarySpecs.motor,/Ultro X/);
+assert.match(adv.summarySpecs.battery,/800Wh/);
+assert.equal(adv.geometry.M.wheelbase,1225.4);
+for(const b of rows.filter(r=>r.image?.startsWith('assets/bikes/archive/aventon/'))){
+ const raw=fs.readFileSync(b.image);
+ assert.equal(raw.toString('ascii',8,12),'WEBP',b.id);
+ assert.ok(raw.length<=90000,b.id);
+}
+assert.equal(rows.length,898);
