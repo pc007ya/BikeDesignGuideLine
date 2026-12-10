@@ -79,3 +79,9 @@
 - 公開比較限 Amflow、Aventon、BH、Canyon、Cannondale、Cube、Norco、Orbea、Santa Cruz、Scott、Specialized、Unno、Trek、Yeti。Gravel 新增 CUBE MY2026 Nuroad C:62 Pro（130200）與 Race（130400），全站 900 筆。
 - 同步用 CUBE MY2026 原廠料號補齊既有 5 筆：Litening AIR C:68X Pro（128100）、Editor Hybrid Pro／SLX／SLT（123100／123200／123300 Classic）、Stereo Hybrid ONE44 HPC Race（102350）。維持原 ID；不以 Mid／FE 代填。
 - 上述 7 筆具原廠照片與同號零件、幾何表。CUBE Gravel 兩車原配 45 mm、標示最大 50 mm，不混用。未核實的區域價格與身高建議不推測。
+
+## 第六批：Gravel 車款
+
+- 900 筆既有目錄缺少 Trek、Specialized、Canyon 的 Gravel 車，並非畫面把資料藏起來。加上 8 台整車（Trek 3、Specialized 2、Canyon 3）；含既有 CUBE，Gravel 10 台、全站 908 台。各車原廠照片、規格與各尺碼幾何已對應；不同配置與年式分開，不混用促銷價、在售價及封存價格。
+- 依型號頁、年式來源與原廠照片核對後寫入 `data/market-bikes-gravel.js`。尚未宣稱補齊 2022–2027。未公布的權威價格、尺寸或規格不代填。
+- 01–09 各有 `modules/<slug>/` 直連。首頁不載入模組資料或車款庫；維護側欄後執行 `node scripts/build-module-pages.cjs`，並提交更新的 HTML。
