@@ -156,7 +156,7 @@
           focusId: b.id,
           moduleLabel: `市售參考 · ${b.brand}`,
           title: `${b.year} ${b.brand} ${b.model}`,
-          snippet: `${b.priceDisplay || '$' + b.priceUsd} · Spec ${b.specLevel} · ${b.summarySpecs.motor && b.summarySpecs.motor !== 'None' ? b.summarySpecs.motor : b.summarySpecs.groupset}`,
+          snippet: [b.priceDisplay || (b.priceUsd ? 'USD $'+b.priceUsd : '未查得售價'), Number.isFinite(b.specLevel) ? 'Spec '+b.specLevel : '尚未評級',b.summarySpecs.motor&&b.summarySpecs.motor!=='None'?b.summarySpecs.motor:b.summarySpecs.groupset].filter(Boolean).join(' · '),
           keywords: `${b.year} ${b.brand} ${b.model} ${b.category} ${b.subcategory} ${b.summarySpecs.motor || ''} ${b.summarySpecs.groupset || ''} ${b.summarySpecs.fork || ''} ${b.analysis || ''} 市售 比較 compare`.toLowerCase()
         });
       });
@@ -219,7 +219,7 @@
         <div>
           <div class="section-kicker">BICYCLE R&D ENGINEERING HANDBOOK · V1.3</div>
           <h1>BikeDesignGuideLine<br>自行車零件規格與車架設計指南</h1>
-          <p>專為自行車 R&D、機構與產品新進工程師打造的純靜態工程速查手冊。涵蓋全車種（<strong>E-MTB / E-Trekking / MTB / Gravel / Road / Urban</strong>）的幾何定義、Shimano / SRAM 變速匹配、Bosch / DJI Avinox 電機整合、皮帶張力與高扭力起步防打滑設計，並內嵌 <strong>${D.techDocs ? D.techDocs.docs.length : 21} 張原廠技術手冊截圖</strong>與 <strong>${D.marketBikes ? D.marketBikes.length : 0} 台 2025–2027 官網核對市售競品對比庫</strong>。</p>
+          <p>專為自行車 R&D、機構與產品新進工程師打造的純靜態工程速查手冊。涵蓋全車種（<strong>E-MTB / E-Trekking / MTB / Gravel / Road / Urban</strong>）的幾何定義、Shimano / SRAM 變速匹配、Bosch / DJI Avinox 電機整合、皮帶張力與高扭力起步防打滑設計，並內嵌 <strong>${D.techDocs ? D.techDocs.docs.length : 21} 張原廠技術手冊截圖</strong>與 <strong>${D.marketBikes ? D.marketBikes.length : 0} 台市售競品年式／配置對比庫</strong>。</p>
           <div class="hero-quick-actions">
             <button type="button" class="btn-primary" data-goto="market">🦄 參考市售產品對比 (${D.marketBikes ? D.marketBikes.length : 0}台)</button>
             <button type="button" class="btn-secondary" data-goto="calculators">皮帶與幾何計算機</button>
@@ -394,6 +394,7 @@
     document.getElementById('search-modal-backdrop').classList.remove('open');
   }
 
+  const escapeSearchText=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function renderSearchResults(query) {
     const box = document.getElementById('global-search-results');
     const q = query.trim().toLowerCase();
@@ -403,17 +404,17 @@
     searchFocusIdx = 0;
 
     if (!currentHits.length) {
-      box.innerHTML = `<div class="search-empty">找不到符合「${query}」的規格或名詞，可試試：Avinox、Bosch、UDH、CUES、T47、55mm、Trail、Gates</div>`;
+      box.innerHTML = `<div class="search-empty">找不到符合「${escapeSearchText(query)}」的規格或名詞，可試試：Avinox、Bosch、UDH、CUES、T47、55mm、Trail、Gates</div>`;
       return;
     }
 
     box.innerHTML = currentHits.map((h, i) => `
       <button type="button" class="search-hit ${i === 0 ? 'focused' : ''}" data-hit-idx="${i}">
         <div>
-          <div class="search-hit-title">${h.title}</div>
-          <div class="search-hit-snippet">${h.snippet}</div>
+          <div class="search-hit-title">${escapeSearchText(h.title)}</div>
+          <div class="search-hit-snippet">${escapeSearchText(h.snippet)}</div>
         </div>
-        <span class="badge badge-blue">${h.moduleLabel}</span>
+        <span class="badge badge-blue">${escapeSearchText(h.moduleLabel)}</span>
       </button>
     `).join('');
 

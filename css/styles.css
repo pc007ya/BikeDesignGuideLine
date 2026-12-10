@@ -2664,3 +2664,19 @@ body {
     break-inside: avoid;
   }
 }
+
+/* Historical catalog: missing photographs and compact pagination */
+.market-no-photo{display:grid;place-items:center;min-height:96px;width:100%;padding:.55rem;color:var(--text-muted);font-size:.75rem;text-align:center}
+.unicorn-towed-bike .market-no-photo,.dock-slot .market-no-photo{min-height:20px;font-size:.56rem}
+.market-pager{display:flex;gap:.75rem;justify-content:center;align-items:center;margin:1.2rem 0}
+.market-archive-notice{padding:.75rem;color:var(--text-secondary);font-size:.85rem}
+#browse-go-compare[hidden]{display:none}
+.market-compare-dock {z-index:99;pointer-events:auto}
+@media(max-width:600px) {
+  .market-compare-dock{bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:6px 8px;gap:6px}
+  .market-compare-dock .dock-sub{display:none}
+  .market-compare-dock .dock-head,.market-compare-dock .dock-slots{min-width:0;gap:4px}
+  .market-compare-dock .dock-slot{width:34px}
+  .market-compare-dock .dock-title{font-size:.72rem}
+  .market-compare-dock .dock-go-btn{white-space:nowrap;padding:6px}
+}
