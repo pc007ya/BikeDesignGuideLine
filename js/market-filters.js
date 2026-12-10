@@ -1,0 +1,70 @@
+/* Facts-only facets shared by browsing and tests. */
+window.BIKE_MARKET_FILTERS=(()=>{
+ const clean=v=>String(v??'').trim();
+ const brandList=['Avinox','Bosch','Fazua','GIANT SyncDrive','MAHLE','Shimano','Specialized','TQ','Yamaha','Bafang','SRAM','Brose','Aventon','Hyena','Pinion','Suntour','FSA'];
+ const tires=(v)=>{
+  const size=[];
+  for(const [re,label] of [[/\b700\s*[cC]?\b/,'700C'],[/\b650\s*[bB]?\b/,'650B'],[/\b29(?:["”]|\s*(?:in|inch)|\s*[x×]|\b)/i,'29 吋'],[/\b27\.5\b/,'27.5 吋'],[/\b26(?:["”]|\s*(?:in|inch)|\s*[x×]|\b)/i,'26 吋'],[/\b24(?:["”]|\s*(?:in|inch)|\s*[x×])/i,'24 吋'],[/\b20(?:["”]|\s*(?:in|inch)|\s*[x×])/i,'20 吋']])if(re.test(v))size.push(label);
+  return size;
+ };
+ const materials=s=>[/\b(carbon|composite|fact\b|oclv|cf\d|c:68)\b/i.test(s)?'碳纖':null,/\b(alumini?um|alloy|ALUXX|alum|alpha aluminum)\b/i.test(s)?'鋁合金':null,/\b(?:steel|chromoly|crmo|cr-mo)\b/i.test(s)?'鋼':null,/\btitanium\b/i.test(s)?'鈦':null].filter(Boolean);
+ const materialsWheel=(part,spec)=>{const tags=materials(part);return tags.length?tags:materials(spec);};
+ const cache=new WeakMap();
+ const specs=b=>{
+  if(cache.has(b))return cache.get(b);
+  const s=b.summarySpecs||{},d=b.detailedSpecs||{};
+  const motor=clean(s.motor||d.motor),e=b.electric===true||b.electric!==false&&(b.category==='emtb'||b.category==='urban-ebike'||!!motor&&!/^(?:—|-|無\b|none|n\/a|未查得|未公布|not applicable)$/i.test(motor));
+  let motorNames=b.motorBrand?[b.motorBrand]:e?brandList.filter(x=>motor.toLowerCase().includes(x.toLowerCase())):[];
+  if(e&&!motorNames.length&&/syncdrive/i.test(motor))motorNames=['GIANT SyncDrive'];
+  let drive=b.driveType?b.driveType:!e?null:/hub|rear wheel/i.test(motor)?'花鼓馬達':/mid.?drive|crank motor|performance line|\btq\b|syncdrive|fazua ride|avinox|shimano (?:ep|steps)|aventon ultro|specialized (?:sl|2\.|3\.)|sram powertrain|bosch.*(?:cx|sx)/i.test(motor)?'中置馬達':null;
+  const result={electric:e?'電輔':'非電輔',drive,motorNames,wheels:[...new Set([...Object.values(b.geometry||{}).flatMap(g=>tires(clean(g.wheels))),...tires(clean(s.wheelSize)),...tires(clean(d.tires))])],wheelMat:b.wheelMaterial?[b.wheelMaterial]:materialsWheel(clean(d.rims),clean(s.wheels)),frame:b.frameMaterial?[b.frameMaterial]:materials(clean(s.frame||d.frame)),audience:b.audience?[b.audience]:[]};
+  cache.set(b,result);return result;
+ };
+ const groups=[
+  {key:'brand',label:'Brand 品牌'},
+  {key:'price',label:'Price 價格'},
+  {key:'fit',label:'身高 / 幾何'},
+  {key:'electric',label:'電輔 / 馬達'},
+  {key:'equipment',label:'輪組 / 材質'}
+ ];
+ const facetNames={brand:'品牌',electric:'電輔類型',drive:'驅動形式',motorNames:'馬達廠牌',wheels:'輪徑',wheelMat:'輪組材質',frame:'車架材質',audience:'適用族群'};
+ const fieldsByGroup={brand:['brand'],electric:['electric','drive','motorNames'],equipment:['wheels','wheelMat','frame','audience']};
+ const fieldSet={price:['priceMin','priceMax'],fit:['height','stackMin','stackMax','reachMin','reachMax']};
+ const first=v=>typeof v==='number'&&Number.isFinite(v);
+ const value=(f,k)=>f[k]===null||f[k]===undefined||f[k]===''?null:Number(f[k]);
+ const inR=(n,l,u)=>l===null&&u===null || first(n)&&(l===null||n>=l)&&(u===null||n<=u);
+ const values=(b,k)=>k==='brand'?[b.brand]:[specs(b)[k]].flat().filter(Boolean);
+ const active=(f,group)=>(fieldsByGroup[group]||[]).reduce((n,k)=>n+(f[k]?.length||0),0)+(fieldSet[group]||[]).reduce((n,k)=>n+(value(f,k)!==null?1:0),0);
+ function match(b,f,omit=''){
+  for(const k of Object.keys(facetNames)){
+   if(k===omit||!f[k]?.length)continue;
+   if(!values(b,k).some(v=>f[k].includes(v)))return false;
+  }
+  const p1=value(f,'priceMin'),p2=value(f,'priceMax');
+  if(!inR(b.priceUsd,p1,p2))return false;
+  return !active(f,'fit') || matchingSizes(b,f).length>0;
+ }
+ function matchingSizes(b,f){
+  const h=value(f,'height'),s1=value(f,'stackMin'),s2=value(f,'stackMax'),r1=value(f,'reachMin'),r2=value(f,'reachMax');
+  const sizes=new Set([...Object.keys(b.geometry||{}),...Object.keys(b.fitRangesCm||{})]);
+  return [...sizes].filter(k=>{
+   const g=b.geometry?.[k]||{},hr=b.fitRangesCm?.[k];
+   return (h===null||Array.isArray(hr)&&first(hr[0])&&first(hr[1])&&h>=hr[0]&&h<=hr[1])&&inR(g.stack,s1,s2)&&inR(g.reach,r1,r2);
+  });
+ }
+ function counts(rows,f,k){
+  const map=new Map((f[k]||[]).map(v=>[v,0]));
+  for(const b of rows){
+   for(const v of values(b,k))if(!map.has(v))map.set(v,0);
+   if(match(b,f,k))for(const v of values(b,k))map.set(v,(map.get(v)||0)+1);
+  }
+  return [...map.entries()].sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true}));
+ }
+ function histogram(a,n=14){
+  const p=a.filter(first),lo=Math.min(...p),hi=Math.max(...p),b=Array(n).fill(0);
+  if(!p.length)return {lo:0,hi:0,b,total:0};
+  p.forEach(x=>b[Math.min(n-1,Math.floor(n*(x-lo)/Math.max(1,hi-lo)))]++);
+  return {lo,hi,b,total:p.length};
+ }
+ return {groups,facetNames,fieldsByGroup,fieldSet,match,active,counts,histogram,matchingSizes};
+})();

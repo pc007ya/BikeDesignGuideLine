@@ -8,13 +8,15 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     { id: 'emtb', label: 'E-MTB' },
     { id: 'mtb', label: 'MTB' },
     { id: 'urban-ebike', label: 'Urban E-Bike' },
+    { id: 'gravel', label: 'Gravel' },
     { id: 'road', label: 'Road' }
   ];
 
   const uiState = {
     mode: 'browse', // 'browse' | 'compare'
     category: 'all',
-    brand: 'all',
+    globalCategory: null,
+    facets: {},
     year: 'all',
     search: '',
     sortBy: 'spec-desc',
@@ -101,7 +103,8 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
   function getSelectedSize(bike) {
     const saved = uiState.selectedSizes[bike.id];
     if (saved && bike.geometry && bike.geometry[saved]) return saved;
-    const def = getDefaultSize(bike);
+    const matching=F.active(uiState.facets,'fit')?F.matchingSizes(bike,uiState.facets).filter(k=>bike.geometry?.[k]):[];
+    const def = matching.includes(bike.defaultSize)?bike.defaultSize:matching[0]||getDefaultSize(bike);
     uiState.selectedSizes[bike.id] = def;
     return def;
   }
@@ -508,17 +511,20 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       const stack = g.stack || 620;
       const cs = g.chainstay || 440;
       const wheelStr = String(g.wheels || b.summarySpecs.wheelSize || '29');
-      const isRoad = b.category === 'road' || wheelStr.includes('700');
+      const isRoad = ['road','gravel'].includes(b.category) || wheelStr.includes('700');
       const is26 = wheelStr.includes('26');
       const isMX = /mx|mullet|27\.5/i.test(wheelStr) && !wheelStr.startsWith('29" / 29');
-      const rFront = isRoad ? 342 : is26 ? 332 : 372;
-      const rRear = isRoad ? 342 : is26 ? 332 : (isMX ? 354 : 372);
+      const stockWidth=b.category==='gravel'?String(b.detailedSpecs?.tires||'').match(/(?:700\s*[×x]\s*)?(\d{2})\s*c\b/i):null;
+      // Gravel wheel outline is schematic: 622 mm bead seat + published stock tire width.
+      const gravelRadius=stockWidth?311+Number(stockWidth[1]):null;
+      const rFront = gravelRadius??(isRoad ? 342 : is26 ? 332 : 372);
+      const rRear = gravelRadius??(isRoad ? 342 : is26 ? 332 : (isMX ? 354 : 372));
 
       // Single consistent BB height above ground (mm) so both wheels stay strictly level on ground
       const bbDrop = g.bbDrop != null
         ? g.bbDrop
         : (g.bbHeight != null ? Math.max(5, rRear - g.bbHeight) : (isRoad ? 70 : 32));
-      const bbHeight = Math.max(220, rRear - bbDrop);
+      const bbHeight = b.category==='gravel'&&Number.isFinite(g.bbHeight)?g.bbHeight:Math.max(220, rRear - bbDrop);
 
       const htaDeg = g.headTubeAngle || (isRoad ? 73.0 : 65.0);
       const staDeg = g.seatTubeAngle || (isRoad ? 73.5 : 76.5);
@@ -893,7 +899,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     const pool = cats.size === 1 ? allBikes.filter(b => cats.has(b.category)) : allBikes;
     const catName = cats.size === 1 ? getCategoryLabel(comparedBikes[0].category) : '市售車款';
 
-    const knownFeel = b => !b.archiveStatus || (canDrawArchive(b) && (b.category==='road'||Boolean(b.summarySpecs.frontTravel)));
+    const knownFeel = b => !b.archiveStatus || (b.category!=='gravel' && canDrawArchive(b) && (b.category==='road'||Boolean(b.summarySpecs.frontTravel)));
     const poolFeels = pool.filter(knownFeel).map(computeRideFeel);
     const cmpFeels = comparedBikes.map((b, idx) => knownFeel(b) ? ({ bike: b, col: SLOT_COLORS[idx], ...computeRideFeel(b) }) : null).filter(Boolean);
     if(!cmpFeels.length)return '<p class="market-archive-notice">幾何或避震資料不足，未計算騎乘體感。</p>';
@@ -943,7 +949,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     const wheelStr = String(ss.wheelSize || '');
 
     // Wheel outer diameter (mm)
-    const isRoad = bike.category === 'road' || wheelStr.includes('700');
+    const isRoad = ['road','gravel'].includes(bike.category) || wheelStr.includes('700');
     const is26 = wheelStr.includes('26');
     const isMX = /mx|mullet|27\.5/i.test(wheelStr) && !wheelStr.startsWith('29" / 29');
     const wheelDiaMm = isRoad ? 682 : is26 ? 690 : (isMX ? 710 : 744);
@@ -1135,15 +1141,92 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
   // =========================================================================
   // BROWSE VIEW (99spokes Catalog + Unicorn Add to Compare)
   // =========================================================================
+  const F = window.BIKE_MARKET_FILTERS;
+  function bindFilterPanel(container, rows) {
+    const modal=container.querySelector('#market-filter-dialog');
+    const form=modal.querySelector('form'), body=modal.querySelector('.market-advanced-body');
+    const heading=modal.querySelector('h3'), info=modal.querySelector('.market-filter-info');
+    let activeGroup=null, draft={}, trigger=null;
+    const numberInput=(k,label,placeholder,min,max,step=1)=>
+      `<label>${label}<input class="market-select" name="${k}" type="number" inputmode="${step<1?'decimal':'numeric'}" min="${min}" max="${max}" step="${step}" value="${h(draft[k]??'')}" placeholder="${placeholder}"></label>`;
+    const pair=(a,b,label,unit,min,max)=>`<fieldset><legend>${label} (${unit})</legend><div class="market-number-pair">${numberInput(a,'下限','不限',min,max)}${numberInput(b,'上限','不限',min,max)}</div></fieldset>`;
+    function refreshCount() {
+      const n=rows.filter(b=>F.match(b,draft)).length;
+      info.textContent=`符合 ${n} 台`;
+    }
+    function draw() {
+      heading.textContent=F.groups.find(g=>g.key===activeGroup).label;
+      if(activeGroup==='price'){
+        const selected={...draft};delete selected.priceMin;delete selected.priceMax;
+        const H=F.histogram(rows.filter(b=>F.match(b,selected)).map(b=>b.priceUsd));
+        const lo=Math.floor(H.lo/50)*50,hi=Math.max(lo+50,Math.ceil(H.hi/50)*50);
+        body.innerHTML=`<p class="market-advanced-note">只比原始 USD 報價，未換算其他幣別。此範圍有 ${H.total} 筆美元價格。</p>
+           ${H.total?`<div class="market-price-bars" aria-hidden="true">${H.b.map(n=>`<span style="--bar:${Math.max(3,100*n/Math.max(...H.b,1))}%"></span>`).join('')}</div>
+           <label class="market-price-range">最低價 ${lo.toLocaleString()}<input type="range" min="${lo}" max="${hi}" step="50" data-range="priceMin" value="${draft.priceMin??lo}" aria-label="最低 USD 價格滑桿"></label>
+           <label class="market-price-range">最高價 ${hi.toLocaleString()}<input type="range" min="${lo}" max="${hi}" step="50" data-range="priceMax" value="${draft.priceMax??hi}" aria-label="最高 USD 價格滑桿"></label>`:''}
+           ${pair('priceMin','priceMax','價格','USD',0,1000000)}`;
+      }else if(activeGroup==='fit'){
+        body.innerHTML=`<p class="market-advanced-note">身高、Stack、Reach 必須由同一個原廠尺碼符合。缺原廠身高表的車款不納入身高篩選。</p>
+          <fieldset><legend>騎士身高</legend><div class="market-number-pair">${numberInput('height','身高（cm）','例：178',100,230)}</div></fieldset>
+          ${pair('stackMin','stackMax','Stack 堆高','mm',250,1200)}
+          ${pair('reachMin','reachMax','Reach 前伸量','mm',150,950)}`;
+      }else{
+        body.innerHTML=(F.fieldsByGroup[activeGroup]||[]).map(key=>{
+          const options=F.counts(rows,draft,key);
+          return `<fieldset><legend>${F.facetNames[key]}</legend><div class="market-facet-options">
+            ${options.length?options.map(([v,n])=>`<label><input type="checkbox" data-facet="${key}" value="${h(v)}" ${draft[key]?.includes(v)?'checked':''}><span>${h(v)} <small>${n}</small></span></label>`).join(''):'<p class="market-advanced-note">目前沒有可核對的選項。</p>'}
+          </div></fieldset>`;
+        }).join('');
+      }
+      refreshCount();
+    }
+    container.querySelectorAll('[data-filter-group]').forEach(btn=>btn.addEventListener('click',()=>{
+      activeGroup=btn.dataset.filterGroup;trigger=btn;draft=structuredClone(uiState.facets);draw();
+      modal.showModal();
+    }));
+    form.addEventListener('input',e=>{
+      const x=e.target;
+      if(x.dataset.facet){
+        const selected=new Set(draft[x.dataset.facet]||[]);
+        x.checked?selected.add(x.value):selected.delete(x.value);
+        draft[x.dataset.facet]=[...selected];
+      }else if(x.dataset.range){
+        const y=form.elements[x.dataset.range]; y.value=x.value;draft[x.dataset.range]=Number(x.value);
+      }else if(x.type==='number' && x.name){
+        draft[x.name]=x.value===''?null:x.valueAsNumber;
+        const s=body.querySelector(`[data-range="${x.name}"]`);if(s&&x.value!=='')s.value=x.value;
+      }
+      refreshCount();
+    });
+    modal.querySelector('[data-filter-close]').addEventListener('click',()=>modal.close());
+    modal.addEventListener('click',e=>{if(e.target===modal)modal.close();});
+    modal.addEventListener('close',()=>trigger?.focus());
+    modal.querySelector('[data-filter-clear]').addEventListener('click',()=>{
+      for(const k of [...(F.fieldsByGroup[activeGroup]||[]),...(F.fieldSet[activeGroup]||[])])delete draft[k];draw();
+    });
+    form.addEventListener('submit',e=>{
+      e.preventDefault();
+      for(const [l,r] of [['priceMin','priceMax'],['stackMin','stackMax'],['reachMin','reachMax']]){
+        if(draft[l]!=null&&draft[r]!=null&&draft[l]>draft[r]){
+          info.textContent='下限不能大於上限。';form.elements[l]?.focus();return;
+        }
+      }
+      if(activeGroup==='fit')uiState.selectedSizes={};
+      uiState.facets=draft;uiState.page=1;modal.close();render(container);
+      container.querySelector(`[data-filter-group="${activeGroup}"]`)?.focus();
+    });
+    container.querySelector('[data-market-clear-all]').addEventListener('click',e=>{
+      uiState.facets={};uiState.selectedSizes={};uiState.page=1;render(container);
+    });
+  }
+
   function renderBrowse(container) {
     const allBikes = getBikes();
-    const brands = Array.from(new Set(allBikes.map(b => b.brand))).sort();
     const years = Array.from(new Set(allBikes.map(b => b.year))).sort((a, b) => b - a);
     const yearRangeText = years.length > 1 ? `${years[years.length - 1]}–${years[0]}` : `${years[0] || 2025}`;
 
     let filtered = allBikes.filter(b => {
       if (uiState.category !== 'all' && b.category !== uiState.category) return false;
-      if (uiState.brand !== 'all' && b.brand !== uiState.brand) return false;
       if (uiState.year !== 'all' && String(b.year) !== uiState.year) return false;
       if (uiState.search.trim()) {
         const q = uiState.search.trim().toLowerCase();
@@ -1153,6 +1236,8 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       return true;
     });
 
+    const panelRows=uiState.documentedOnly?filtered.filter(b=>coverageScore(b)===2):filtered;
+    filtered=filtered.filter(b=>F.match(b,uiState.facets));
     const documentedCount=filtered.filter(b=>coverageScore(b)===2).length;
     if(uiState.documentedOnly)filtered=filtered.filter(b=>coverageScore(b)===2);
     filtered.sort((a, b) => {
@@ -1177,7 +1262,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
         <div>
           <div class="section-kicker">MODULE 09 · MARKET REFERENCE BIKES (${yearRangeText})</div>
           <h2>參考市售產品與 99spokes 式多車比較</h2>
-          <p class="section-desc">收錄 14 大主力品牌（Amflow、Aventon、BH、Canyon、Cannondale、Cube、Norco、Orbea、Santa Cruz、Scott、Specialized、Unno、Trek、Yeti）${yearRangeText} 已核對年式與配置的市售及歷年車款，涵蓋 E-MTB、MTB、Urban E-Bike 與 Road。點擊 <strong>+ Add to Compare</strong> 呼叫獨角獸將車款拉入右上角比較車庫（最多 3 台），進入完整規格、等級熱力圖與幾何疊圖比較。</p>
+          <p class="section-desc">${yearRangeText} 市售與歷年車款。篩選品牌、規格和尺碼，最多選 3 台比較配備及幾何。</p>
         </div>
       </div>
 
@@ -1192,11 +1277,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
         </div>
 
         <div class="market-controls-row">
-          <input type="text" id="market-search-input" class="market-search" value="${uiState.search.replace(/"/g, '&quot;')}" placeholder="搜尋車款、電機 (Avinox / Bosch / TQ)、變速器..." />
-          <select id="market-brand-select" class="market-select">
-            <option value="all">全部品牌 (${brands.length} 家)</option>
-            ${brands.map(br => `<option value="${br}" ${uiState.brand === br ? 'selected' : ''}>${br}</option>`).join('')}
-          </select>
+          <input type="text" id="market-search-input" class="market-search" value="${h(uiState.search)}" placeholder="搜尋車款、電機 (Avinox / Bosch / TQ)、變速器..." />
           <select id="market-year-select" class="market-select">
             <option value="all" ${uiState.year === 'all' ? 'selected' : ''}>全部年份 (${yearRangeText})</option>
             ${years.map((yr, idx) => `<option value="${yr}" ${uiState.year === String(yr) ? 'selected' : ''}>${yr}${idx === 0 ? ' 最新' : ''}</option>`).join('')}
@@ -1210,14 +1291,18 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
           </select>
         </div>
 
-        <label class="market-documented-toggle"><input id="market-documented-only" type="checkbox" ${uiState.documentedOnly?'checked':''}> 只看有規格和車照（${documentedCount}）</label>
-        <!-- Brand quick pills -->
-        <div class="market-brand-pills">
-          <button type="button" class="cat-pill ${uiState.brand === 'all' ? 'active' : ''}" data-mbrand="all">全部品牌</button>
-          ${brands.map(br => `
-            <button type="button" class="cat-pill ${uiState.brand === br ? 'active' : ''}" data-mbrand="${br}">${br}</button>
-          `).join('')}
+        <div class="market-advanced-triggers" aria-label="進階車款篩選">
+          ${F.groups.map(g=>{const n=F.active(uiState.facets,g.key);return `<button type="button" data-filter-group="${g.key}" class="cat-pill ${n?'active':''}" aria-haspopup="dialog">${g.label}${n?` <small>${n}</small>`:''}</button>`;}).join('')}
+          <button type="button" class="market-clear-all" data-market-clear-all ${F.groups.some(g=>F.active(uiState.facets,g.key))?'':'hidden'}>清除進階篩選</button>
         </div>
+        <label class="market-documented-toggle"><input id="market-documented-only" type="checkbox" ${uiState.documentedOnly?'checked':''}> 只看有規格和車照（${documentedCount}）</label>
+        <dialog id="market-filter-dialog" class="market-filter-dialog" aria-labelledby="market-filter-dialog-title">
+          <form class="market-advanced-form">
+            <div class="market-advanced-head"><h3 id="market-filter-dialog-title"></h3><button type="button" data-filter-close aria-label="關閉篩選">×</button></div>
+            <div class="market-advanced-body"></div>
+            <div class="market-advanced-footer"><button type="button" class="btn-secondary" data-filter-clear>清除這組</button><span class="market-filter-info" role="status"></span><button type="submit" class="btn-primary">套用</button></div>
+          </form>
+        </dialog>
       </div>
 
       <!-- Quick Benchmark Presets -->
@@ -1284,19 +1369,8 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       });
     });
 
-    container.querySelectorAll('[data-mbrand]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        uiState.brand = btn.dataset.mbrand;
-      uiState.page=1;
-        render(container);
-      });
-    });
+    bindFilterPanel(container,panelRows);
 
-    container.querySelector('#market-brand-select').addEventListener('change', e => {
-      uiState.brand = e.target.value;
-      uiState.page=1;
-      render(container);
-    });
     container.querySelector('#market-year-select').addEventListener('change', e => {
       uiState.year = e.target.value;
       uiState.page=1;
@@ -1405,6 +1479,8 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       { label: '整車重量 Weight', get: b => b.weightKg ? `${b.weightKg} kg` : '未公布', mono: true },
       { label: 'Spec Level 配置等級', get: b => b.specLevel, isBar: true },
       { label: 'Frame 車架材質', get: b => b.summarySpecs.frame },
+      { label: '輪組材質', get: b => b.wheelMaterial },
+      { label: '原廠幾何備註', get: b => b.geometryNotes },
       { label: 'Fork 前叉', get: b => b.summarySpecs.fork },
       { label: 'Shock 後避震', get: b => b.summarySpecs.shock || '—' },
       { label: 'Wheels 輪組', get: b => b.summarySpecs.wheels },
@@ -1629,6 +1705,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
 
         <div class="cmp-geo-layout">
           <div class="cmp-geo-left">
+            ${bikes.some(b=>b.category==='gravel')?'<p class="market-advanced-note">Gravel 輪胎輪廓依原配胎寬示意，非實測外徑；表列幾何以原廠數值為準。</p>':''}
             <div class="geo-svg-stage" id="cmp-geo-svg-wrap">${buildGeoOverlaySvg(bikes, activeGeoMeta.key)}</div>
             <div id="cmp-geo-delta-wrap">${buildGeoDeltaReadout(bikes, activeGeoMeta.key, activeGeoMeta.label, activeGeoMeta.unit)}</div>
           </div>
@@ -1822,6 +1899,11 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
 
   function render(container, activeGlobalCat, focusId) {
     container.addEventListener('error', photoError, true);
+    if(activeGlobalCat && activeGlobalCat!==uiState.globalCategory){
+      uiState.globalCategory=activeGlobalCat;
+      const c=activeGlobalCat==='urban'?'urban-ebike':activeGlobalCat;
+      if(CATEGORY_META.some(x=>x.id===c)){uiState.category=c;uiState.page=1;}
+    }
     // Sync focusId (from Ctrl+K search) -> jump directly into inspecting that bike
     if (focusId && getBikeById(focusId)) {
       if (!uiState.compareIds.includes(focusId)) {
