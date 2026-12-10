@@ -85,3 +85,8 @@
 - 900 筆既有目錄缺少 Trek、Specialized、Canyon 的 Gravel 車，並非畫面把資料藏起來。加上 8 台整車（Trek 3、Specialized 2、Canyon 3）；含既有 CUBE，Gravel 10 台、全站 908 台。各車原廠照片、規格與各尺碼幾何已對應；不同配置與年式分開，不混用促銷價、在售價及封存價格。
 - 依型號頁、年式來源與原廠照片核對後寫入 `data/market-bikes-gravel.js`。尚未宣稱補齊 2022–2027。未公布的權威價格、尺寸或規格不代填。
 - 01–09 各有 `modules/<slug>/` 直連。首頁不載入模組資料或車款庫；維護側欄後執行 `node scripts/build-module-pages.cjs`，並提交更新的 HTML。
+
+## 第七批：Specialized Gravel MY2022–2024
+
+- 原廠美規歷史商品頁共核實 6 台：2022 Crux Comp（199962）、Diverge Sport Carbon（199964）、Diverge Comp Carbon（199965）；2023 Diverge STR Expert（200578）；2024 Diverge STR Comp（200579）、Crux Comp（221364）。同名 Crux Comp 的 SRAM 與 Shimano 配備確為不同年式及料號。
+- 全站 914 筆，其中 Gravel 16 筆。各台均有原廠整車側照、配置及尺碼幾何；歷史美國報價不是當期售價。2022 Diverge Comp E5（199975）的尺碼表欄數不一致（含軸距），本批不收錄，避免對錯欄。
