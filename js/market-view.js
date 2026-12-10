@@ -22,7 +22,8 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     selectedSizes: {}, // { bikeId: 'M' }
     onlyDiff: false,
     heatmapScope: 'category', // 'category' | 'all'
-    hoverGeoKey: 'stack'
+    hoverGeoKey: 'stack',
+    geoAlign: 'bb' // 'bb' | 'ground'
   };
 
   function getBikes() {
@@ -289,16 +290,29 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     render(container);
   }
 
+  function plusIconSvg(isAdded) {
+    if (isAdded) {
+      return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+    }
+    return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>`;
+  }
+
   function updateBrowseButtons(container) {
     container.querySelectorAll('[data-add-compare]').forEach(btn => {
       const id = btn.dataset.addCompare;
       const idx = uiState.compareIds.indexOf(id);
       if (idx >= 0) {
         btn.classList.add('added');
-        btn.innerHTML = `<span class="slot-dot" style="background:${SLOT_COLORS[idx]};"></span> 已加入比較 (#${idx + 1})`;
+        btn.style.background = SLOT_COLORS[idx];
+        btn.style.borderColor = SLOT_COLORS[idx];
+        btn.title = `已加入比較 #${idx + 1}（點擊移除）`;
+        btn.innerHTML = plusIconSvg(true);
       } else {
         btn.classList.remove('added');
-        btn.innerHTML = `🦄 + Add to Compare`;
+        btn.style.background = '';
+        btn.style.borderColor = '';
+        btn.title = '加入比較 (Add to Compare)';
+        btn.innerHTML = plusIconSvg(false);
       }
     });
   }
@@ -421,16 +435,16 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
   }
 
   // =========================================================================
-  // Overlaid Parametric Geometry Wireframe SVG (99spokes CL.png)
+  // Overlaid Parametric Geometry Wireframe SVG (99spokes Dynamic Highlight)
   // =========================================================================
-  function buildGeoOverlaySvg(comparedBikes) {
-    const W = 440;
-    const H = 290;
-    const bbX = 195;
-    const bbY = 205;
-    const sc = 0.235; // mm -> px
+  function buildGeoOverlaySvg(comparedBikes, activeGeoKey) {
+    const W = 460;
+    const H = 315;
+    const key = activeGeoKey || uiState.hoverGeoKey || 'stack';
+    const alignGround = uiState.geoAlign === 'ground' || key === 'bbHeight' || key === 'standover' || key === 'trail';
 
-    const frames = comparedBikes.map((b, idx) => {
+    // Step 1: Compute exact physical coordinates in mm (X right, Y up)
+    const models = comparedBikes.map((b, idx) => {
       const sz = getSelectedSize(b);
       const g = (b.geometry && b.geometry[sz]) || {};
       const col = SLOT_COLORS[idx];
@@ -438,82 +452,292 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       const reach = g.reach || 450;
       const stack = g.stack || 620;
       const cs = g.chainstay || 440;
-      const bbDrop = g.bbDrop != null ? g.bbDrop : 35;
-      const hta = ((g.headTubeAngle || 65.5) * Math.PI) / 180;
-      const sta = ((g.seatTubeAngle || 76.5) * Math.PI) / 180;
-      const stLen = g.seatTube || 430;
-      const htLen = g.headTube || 120;
       const wheelStr = String(g.wheels || b.summarySpecs.wheelSize || '29');
       const isRoad = b.category === 'road' || wheelStr.includes('700');
-      const isMX = wheelStr.includes('MX') || wheelStr.includes('27.5');
-      const rFrontMm = isRoad ? 342 : 368;
-      const rRearMm = isRoad ? 342 : (isMX && !wheelStr.startsWith('29" / 29') ? 350 : 368);
+      const is26 = wheelStr.includes('26');
+      const isMX = /mx|mullet|27\.5/i.test(wheelStr) && !wheelStr.startsWith('29" / 29');
+      const rFront = isRoad ? 342 : is26 ? 332 : 372;
+      const rRear = isRoad ? 342 : is26 ? 332 : (isMX ? 354 : 372);
 
-      // Anchor BB at (bbX, bbY)
+      const bbDrop = g.bbDrop != null
+        ? g.bbDrop
+        : (g.bbHeight != null ? Math.max(10, rRear - g.bbHeight) : (isRoad ? 70 : 32));
+      const bbHeight = g.bbHeight != null ? g.bbHeight : (rRear - bbDrop);
+
+      const htaDeg = g.headTubeAngle || (isRoad ? 73.0 : 65.0);
+      const staDeg = g.seatTubeAngle || (isRoad ? 73.5 : 76.5);
+      const hta = (htaDeg * Math.PI) / 180;
+      const sta = (staDeg * Math.PI) / 180;
+      const stLen = g.seatTube || (isRoad ? 510 : 430);
+      const htLen = g.headTube || 120;
+      const rake = g.rake != null ? g.rake : 44;
+      const stemLen = g.stem || (isRoad ? 100 : 45);
+      const crankLen = g.crank || 170;
+
+      // Base BB coordinates in mm
+      const bbX = 0;
+      const bbY = alignGround ? bbHeight : 0;
+      const groundY = bbY - bbHeight;
+
       // Rear axle
       const rearDx = Math.sqrt(Math.max(10000, cs * cs - bbDrop * bbDrop));
-      const rx = bbX - rearDx * sc;
-      const ry = bbY - bbDrop * sc;
+      const rx = bbX - rearDx;
+      const ry = bbY + bbDrop;
 
-      // Head tube top (stack/reach relative to BB)
-      const htTopX = bbX + reach * sc;
-      const htTopY = bbY - stack * sc;
-      const htBotX = htTopX + Math.cos(hta) * htLen * sc;
-      const htBotY = htTopY + Math.sin(hta) * htLen * sc;
+      // Head tube top & bottom
+      const htTopX = bbX + reach;
+      const htTopY = bbY + stack;
+      const htBotX = htTopX + Math.cos(hta) * htLen;
+      const htBotY = htTopY - Math.sin(hta) * htLen;
 
-      // Front axle (use wheelbase if available, else project along HTA + rake)
+      // Front axle
       let fx;
       if (g.wheelbase) {
-        fx = rx + g.wheelbase * sc;
+        fx = rx + g.wheelbase;
       } else if (g.frontCenter) {
-        fx = bbX + Math.sqrt(Math.max(10000, g.frontCenter * g.frontCenter - bbDrop * bbDrop)) * sc;
+        fx = bbX + Math.sqrt(Math.max(10000, g.frontCenter * g.frontCenter - bbDrop * bbDrop));
       } else {
-        const forkLen = Math.max(350, (stack - htLen * Math.sin(hta) - bbDrop) / Math.sin(hta));
-        fx = htBotX + Math.cos(hta) * forkLen * sc + (g.rake || 44) * sc;
+        const dropToAxle = htBotY - (bbY + bbDrop);
+        fx = htBotX + dropToAxle / Math.tan(hta) + rake / Math.sin(hta);
       }
-      const fy = bbY - bbDrop * sc;
+      const fy = bbY + (rFront - bbHeight); // exact front axle height above ground
 
-      // Seat tube top
-      const stTopX = bbX - Math.cos(sta) * stLen * sc;
-      const stTopY = bbY - Math.sin(sta) * stLen * sc;
-      // Seatpost extension stub
-      const spX = stTopX - Math.cos(sta) * 95 * sc;
-      const spY = stTopY - Math.sin(sta) * 95 * sc;
-      // Seatstay junction (~80% up seat tube)
-      const ssX = bbX - Math.cos(sta) * (stLen * 0.82) * sc;
-      const ssY = bbY - Math.sin(sta) * (stLen * 0.82) * sc;
+      // Seat tube top, seatpost stub, seatstay junction
+      const stTopX = bbX - Math.cos(sta) * stLen;
+      const stTopY = bbY + Math.sin(sta) * stLen;
+      const spX = stTopX - Math.cos(sta) * 110;
+      const spY = stTopY + Math.sin(sta) * 110;
+      const ssX = bbX - Math.cos(sta) * (stLen * 0.84);
+      const ssY = bbY + Math.sin(sta) * (stLen * 0.84);
 
-      const rFpx = rFrontMm * sc;
-      const rRpx = rRearMm * sc;
+      // Effective Top Tube horizontal intersection on seat-tube axis at htTopY
+      const ettSeatX = bbX - (stack / Math.tan(sta));
+
+      // Steerer axis intersection with ground (for Trail & HTA)
+      const steererGroundX = htTopX + (htTopY - groundY) / Math.tan(hta);
+      // Point on steerer axis at front axle height (for Rake visualization)
+      const steererAtAxleX = htTopX + (htTopY - fy) / Math.tan(hta);
+
+      // Standover reference point (mid top tube)
+      const soX = (ssX + htTopX) * 0.5;
+      const soY = g.standover != null ? (groundY + g.standover) : ((ssY + htTopY) * 0.5);
+
+      // Stem / bar point
+      const stemAng = ((90 - htaDeg) - 6) * Math.PI / 180;
+      const barX = htTopX + Math.cos(stemAng) * stemLen;
+      const barY = htTopY + 18 + Math.sin(stemAng) * stemLen;
+
+      return {
+        bike: b, idx, sz, g, col,
+        bbX, bbY, groundY, rx, ry, fx, fy, rFront, rRear,
+        htTopX, htTopY, htBotX, htBotY,
+        stTopX, stTopY, spX, spY, ssX, ssY,
+        ettSeatX, steererGroundX, steererAtAxleX, soX, soY,
+        barX, barY, htaDeg, staDeg, hta, sta, crankLen
+      };
+    });
+
+    // Step 2: Auto-fit bounding box to SVG viewport
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    models.forEach(m => {
+      minX = Math.min(minX, m.rx - m.rRear);
+      maxX = Math.max(maxX, m.fx + m.rFront, m.steererGroundX);
+      minY = Math.min(minY, m.groundY);
+      maxY = Math.max(maxY, m.spY + 20, m.htTopY + 60, m.barY + 20);
+    });
+    const padL = 26, padR = 26, padT = 30, padB = 34;
+    const sc = Math.min((W - padL - padR) / Math.max(100, maxX - minX), (H - padT - padB) / Math.max(100, maxY - minY));
+    const offsetX = padL + ((W - padL - padR) - (maxX - minX) * sc) * 0.5 - minX * sc;
+    const offsetY = H - padB + minY * sc;
+    const sx = x => offsetX + x * sc;
+    const sy = y => offsetY - y * sc;
+
+    // Step 3: Base wireframes (dimmed slightly so dynamic highlight pops!)
+    const baseOpacity = 0.48;
+    const wireframes = models.map(m => {
+      const rx = sx(m.rx), ry = sy(m.ry), fx = sx(m.fx), fy = sy(m.fy);
+      const bbx = sx(m.bbX), bby = sy(m.bbY);
+      const htTx = sx(m.htTopX), htTy = sy(m.htTopY), htBx = sx(m.htBotX), htBy = sy(m.htBotY);
+      const stTx = sx(m.stTopX), stTy = sy(m.stTopY), spx = sx(m.spX), spy = sy(m.spY);
+      const ssx = sx(m.ssX), ssy = sy(m.ssY);
+      const rR = m.rRear * sc, rF = m.rFront * sc;
+      const wheelW = key === 'wheels' ? 4.4 : 2.6;
+      const wheelOp = key === 'wheels' ? 0.95 : 0.42;
 
       return `
-        <g stroke="${col}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${idx === 0 ? 0.95 : 0.82}">
-          <circle cx="${rx.toFixed(1)}" cy="${ry.toFixed(1)}" r="${rRpx.toFixed(1)}" stroke-width="3.2" opacity="0.58"/>
-          <circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="${rFpx.toFixed(1)}" stroke-width="3.2" opacity="0.58"/>
-          <!-- Chainstay & Seatstay -->
-          <line x1="${rx.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${bbX}" y2="${bbY}" stroke-width="3.4"/>
-          <line x1="${rx.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${ssX.toFixed(1)}" y2="${ssY.toFixed(1)}" stroke-width="3"/>
-          <!-- Seat tube + post -->
-          <line x1="${bbX}" y1="${bbY}" x2="${stTopX.toFixed(1)}" y2="${stTopY.toFixed(1)}" stroke-width="3.6"/>
-          <line x1="${stTopX.toFixed(1)}" y1="${stTopY.toFixed(1)}" x2="${spX.toFixed(1)}" y2="${spY.toFixed(1)}" stroke-width="2.4" stroke-dasharray="3 2"/>
-          <!-- Top tube & Down tube -->
-          <line x1="${ssX.toFixed(1)}" y1="${ssY.toFixed(1)}" x2="${htTopX.toFixed(1)}" y2="${htTopY.toFixed(1)}" stroke-width="3.4"/>
-          <line x1="${bbX}" y1="${bbY}" x2="${htBotX.toFixed(1)}" y2="${htBotY.toFixed(1)}" stroke-width="3.8"/>
-          <!-- Head tube & Fork -->
-          <line x1="${htTopX.toFixed(1)}" y1="${htTopY.toFixed(1)}" x2="${htBotX.toFixed(1)}" y2="${htBotY.toFixed(1)}" stroke-width="4.2"/>
-          <line x1="${htBotX.toFixed(1)}" y1="${htBotY.toFixed(1)}" x2="${fx.toFixed(1)}" y2="${fy.toFixed(1)}" stroke-width="3.4"/>
+        <g stroke="${m.col}" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="${rx.toFixed(1)}" cy="${ry.toFixed(1)}" r="${rR.toFixed(1)}" stroke-width="${wheelW}" opacity="${wheelOp}"/>
+          <circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="${rF.toFixed(1)}" stroke-width="${wheelW}" opacity="${wheelOp}"/>
+          <g opacity="${baseOpacity}">
+            <line x1="${rx.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${bbx.toFixed(1)}" y2="${bby.toFixed(1)}" stroke-width="2.8"/>
+            <line x1="${rx.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${ssx.toFixed(1)}" y2="${ssy.toFixed(1)}" stroke-width="2.4"/>
+            <line x1="${bbx.toFixed(1)}" y1="${bby.toFixed(1)}" x2="${stTx.toFixed(1)}" y2="${stTy.toFixed(1)}" stroke-width="3"/>
+            <line x1="${stTx.toFixed(1)}" y1="${stTy.toFixed(1)}" x2="${spx.toFixed(1)}" y2="${spy.toFixed(1)}" stroke-width="2" stroke-dasharray="3 2"/>
+            <line x1="${ssx.toFixed(1)}" y1="${ssy.toFixed(1)}" x2="${htTx.toFixed(1)}" y2="${htTy.toFixed(1)}" stroke-width="2.8"/>
+            <line x1="${bbx.toFixed(1)}" y1="${bby.toFixed(1)}" x2="${htBx.toFixed(1)}" y2="${htBy.toFixed(1)}" stroke-width="3.1"/>
+            <line x1="${htTx.toFixed(1)}" y1="${htTy.toFixed(1)}" x2="${htBx.toFixed(1)}" y2="${htBy.toFixed(1)}" stroke-width="3.5"/>
+            <line x1="${htBx.toFixed(1)}" y1="${htBy.toFixed(1)}" x2="${fx.toFixed(1)}" y2="${fy.toFixed(1)}" stroke-width="2.8"/>
+          </g>
         </g>
       `;
     }).join('');
 
+    // Step 4: Dynamic highlight overlay for activeGeoKey
+    function drawDimLine(x1, y1, x2, y2, col, dashed = false) {
+      return `
+        <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+          stroke="${col}" stroke-width="2.6" ${dashed ? 'stroke-dasharray="4 3"' : ''} stroke-linecap="round"/>
+        <circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.4" fill="${col}"/>
+        <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.4" fill="${col}"/>
+      `;
+    }
+
+    const highlights = models.map(m => {
+      const col = m.col;
+      const bbx = sx(m.bbX), bby = sy(m.bbY);
+      const rx = sx(m.rx), ry = sy(m.ry), fx = sx(m.fx), fy = sy(m.fy);
+      const htTx = sx(m.htTopX), htTy = sy(m.htTopY), htBx = sx(m.htBotX), htBy = sy(m.htBotY);
+      const stTx = sx(m.stTopX), stTy = sy(m.stTopY);
+      const gY = sy(m.groundY);
+      const off = m.idx * 5; // subtle pixel stagger so multi-bike lines never hide each other
+
+      switch (key) {
+        case 'stack':
+          return `
+            <line x1="${bbx.toFixed(1)}" y1="${htTy.toFixed(1)}" x2="${htTx.toFixed(1)}" y2="${htTy.toFixed(1)}" stroke="${col}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.7"/>
+            ${drawDimLine(bbx + off, bby, bbx + off, htTy, col)}
+          `;
+        case 'reach':
+          return `
+            <line x1="${bbx.toFixed(1)}" y1="${bby.toFixed(1)}" x2="${bbx.toFixed(1)}" y2="${htTy.toFixed(1)}" stroke="${col}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.7"/>
+            ${drawDimLine(bbx, htTy - off, htTx, htTy - off, col)}
+          `;
+        case 'stackReach':
+          return `
+            ${drawDimLine(bbx + off, bby, bbx + off, htTy, col)}
+            ${drawDimLine(bbx, htTy - off, htTx, htTy - off, col)}
+          `;
+        case 'topTube': {
+          const ex = sx(m.ettSeatX);
+          return `
+            <line x1="${stTx.toFixed(1)}" y1="${stTy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${htTy.toFixed(1)}" stroke="${col}" stroke-width="1.3" stroke-dasharray="3 3" opacity="0.7"/>
+            ${drawDimLine(ex, htTy - off, htTx, htTy - off, col)}
+          `;
+        }
+        case 'seatTube':
+          return `<line x1="${bbx.toFixed(1)}" y1="${bby.toFixed(1)}" x2="${stTx.toFixed(1)}" y2="${stTy.toFixed(1)}" stroke="${col}" stroke-width="5.2" stroke-linecap="round"/>
+            <circle cx="${bbx.toFixed(1)}" cy="${bby.toFixed(1)}" r="3.8" fill="${col}"/>
+            <circle cx="${stTx.toFixed(1)}" cy="${stTy.toFixed(1)}" r="3.8" fill="${col}"/>`;
+        case 'seatTubeAngle': {
+          const rArc = 38 + m.idx * 9;
+          const xStart = bbx - rArc;
+          const xEnd = bbx - Math.cos(m.sta) * rArc;
+          const yEnd = bby - Math.sin(m.sta) * rArc;
+          return `
+            <line x1="${(bbx - rArc - 10).toFixed(1)}" y1="${bby.toFixed(1)}" x2="${bbx.toFixed(1)}" y2="${bby.toFixed(1)}" stroke="${col}" stroke-width="1.4" stroke-dasharray="3 2"/>
+            <line x1="${bbx.toFixed(1)}" y1="${bby.toFixed(1)}" x2="${stTx.toFixed(1)}" y2="${stTy.toFixed(1)}" stroke="${col}" stroke-width="4" stroke-linecap="round"/>
+            <path d="M ${xStart.toFixed(1)} ${bby.toFixed(1)} A ${rArc} ${rArc} 0 0 1 ${xEnd.toFixed(1)} ${yEnd.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.4"/>
+          `;
+        }
+        case 'headTube':
+          return `<line x1="${htTx.toFixed(1)}" y1="${htTy.toFixed(1)}" x2="${htBx.toFixed(1)}" y2="${htBy.toFixed(1)}" stroke="${col}" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="${htTx.toFixed(1)}" cy="${htTy.toFixed(1)}" r="3.8" fill="${col}"/>
+            <circle cx="${htBx.toFixed(1)}" cy="${htBy.toFixed(1)}" r="3.8" fill="${col}"/>`;
+        case 'headTubeAngle': {
+          const sgx = sx(m.steererGroundX);
+          const rArc = 34 + m.idx * 8;
+          const xStart = sgx - rArc;
+          const xEnd = sgx - Math.cos(m.hta) * rArc;
+          const yEnd = gY - Math.sin(m.hta) * rArc;
+          return `
+            <line x1="${htTx.toFixed(1)}" y1="${htTy.toFixed(1)}" x2="${sgx.toFixed(1)}" y2="${gY.toFixed(1)}" stroke="${col}" stroke-width="2.4" stroke-dasharray="4 3"/>
+            <path d="M ${xStart.toFixed(1)} ${gY.toFixed(1)} A ${rArc} ${rArc} 0 0 1 ${xEnd.toFixed(1)} ${yEnd.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.5"/>
+          `;
+        }
+        case 'bbDrop':
+          return `
+            <line x1="${rx.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${fx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="${col}" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.75"/>
+            ${drawDimLine(bbx + off, ry, bbx + off, bby, col)}
+          `;
+        case 'bbHeight':
+          return drawDimLine(bbx + off, gY, bbx + off, bby, col);
+        case 'frontCenter':
+          return drawDimLine(bbx, bby + off, fx, fy + off, col);
+        case 'chainstay':
+          return `<line x1="${rx.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${bbx.toFixed(1)}" y2="${bby.toFixed(1)}" stroke="${col}" stroke-width="5.2" stroke-linecap="round"/>
+            <circle cx="${rx.toFixed(1)}" cy="${ry.toFixed(1)}" r="3.8" fill="${col}"/>
+            <circle cx="${bbx.toFixed(1)}" cy="${bby.toFixed(1)}" r="3.8" fill="${col}"/>`;
+        case 'wheelbase': {
+          const yLine = gY + 12 + m.idx * 6;
+          return `
+            <line x1="${rx.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${rx.toFixed(1)}" y2="${yLine.toFixed(1)}" stroke="${col}" stroke-width="1" stroke-dasharray="2 2" opacity="0.6"/>
+            <line x1="${fx.toFixed(1)}" y1="${fy.toFixed(1)}" x2="${fx.toFixed(1)}" y2="${yLine.toFixed(1)}" stroke="${col}" stroke-width="1" stroke-dasharray="2 2" opacity="0.6"/>
+            ${drawDimLine(rx, yLine, fx, yLine, col)}
+          `;
+        }
+        case 'rake': {
+          const stAx = sx(m.steererAtAxleX);
+          return `
+            <line x1="${htTx.toFixed(1)}" y1="${htTy.toFixed(1)}" x2="${stAx.toFixed(1)}" y2="${fy.toFixed(1)}" stroke="${col}" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <line x1="${htBx.toFixed(1)}" y1="${htBy.toFixed(1)}" x2="${fx.toFixed(1)}" y2="${fy.toFixed(1)}" stroke="${col}" stroke-width="3.6"/>
+            ${drawDimLine(stAx, fy, fx, fy, col)}
+          `;
+        }
+        case 'trail': {
+          const sgx = sx(m.steererGroundX);
+          return `
+            <line x1="${htTx.toFixed(1)}" y1="${htTy.toFixed(1)}" x2="${sgx.toFixed(1)}" y2="${gY.toFixed(1)}" stroke="${col}" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <line x1="${fx.toFixed(1)}" y1="${fy.toFixed(1)}" x2="${fx.toFixed(1)}" y2="${gY.toFixed(1)}" stroke="${col}" stroke-width="1.4" stroke-dasharray="3 2"/>
+            ${drawDimLine(fx, gY + off, sgx, gY + off, col)}
+          `;
+        }
+        case 'standover': {
+          const sox = sx(m.soX) + off;
+          const soy = sy(m.soY);
+          return drawDimLine(sox, gY, sox, soy, col);
+        }
+        case 'stem':
+        case 'handlebar': {
+          const bx = sx(m.barX), by = sy(m.barY);
+          return `
+            <line x1="${htTx.toFixed(1)}" y1="${htTy.toFixed(1)}" x2="${htTx.toFixed(1)}" y2="${(htTy - 7).toFixed(1)}" stroke="${col}" stroke-width="3"/>
+            ${drawDimLine(htTx, htTy - 7, bx, by, col)}
+            <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" fill="none" stroke="${col}" stroke-width="2.2"/>
+          `;
+        }
+        case 'crank': {
+          const crPx = m.crankLen * sc;
+          return `
+            <circle cx="${bbx.toFixed(1)}" cy="${bby.toFixed(1)}" r="${crPx.toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="4 3"/>
+            ${drawDimLine(bbx, bby, bbx + crPx, bby, col)}
+          `;
+        }
+        case 'wheels':
+          return `
+            ${drawDimLine(rx - m.rRear * sc, ry, rx + m.rRear * sc, ry, col, true)}
+            ${drawDimLine(fx - m.rFront * sc, fy, fx + m.rFront * sc, fy, col, true)}
+          `;
+        default:
+          return '';
+      }
+    }).join('');
+
+    const refBbX = sx(models[0].bbX);
+    const refBbY = sy(models[0].bbY);
+    const refGroundY = sy(models[0].groundY);
+
     return `
-      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;" role="img" aria-label="車架幾何疊圖比較">
-        <!-- BB Anchor Crosshair -->
-        <line x1="${bbX}" y1="24" x2="${bbX}" y2="${H - 14}" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 3"/>
-        <line x1="20" y1="${bbY}" x2="${W - 20}" y2="${bbY}" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 3"/>
-        ${frames}
-        <circle cx="${bbX}" cy="${bbY}" r="4.5" fill="var(--text-primary)" stroke="var(--bg-surface)" stroke-width="1.5"/>
-        <text x="${bbX}" y="${bbY + 18}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="var(--text-muted)">BB 五通基準點對齊</text>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;" role="img" aria-label="車架幾何動態疊圖比較">
+        <!-- Ground plane -->
+        <line x1="16" y1="${refGroundY.toFixed(1)}" x2="${W - 16}" y2="${refGroundY.toFixed(1)}" stroke="var(--border-strong)" stroke-width="1.4" stroke-dasharray="6 4"/>
+        <!-- BB Crosshair -->
+        <line x1="${refBbX.toFixed(1)}" y1="18" x2="${refBbX.toFixed(1)}" y2="${refGroundY.toFixed(1)}" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+        ${wireframes}
+        ${highlights}
+        <circle cx="${refBbX.toFixed(1)}" cy="${refBbY.toFixed(1)}" r="4" fill="var(--text-primary)" stroke="var(--bg-surface)" stroke-width="1.4"/>
+        <text x="16" y="18" font-size="10.5" font-family="JetBrains Mono, monospace" font-weight="700" fill="var(--accent-primary)">
+          動態標註：${key.toUpperCase()} ｜ ${alignGround ? '地面水平對齊' : 'BB 五通對齊'}
+        </text>
       </svg>
     `;
   }
@@ -654,51 +878,21 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
         ${filtered.length ? filtered.map(b => {
           const cmpIdx = uiState.compareIds.indexOf(b.id);
           const isAdded = cmpIdx >= 0;
-          const sz = getDefaultSize(b);
-          const g = (b.geometry && b.geometry[sz]) || {};
           return `
-            <article class="market-card surface" data-bike-card="${b.id}">
-              <div class="market-card-media">
-                <span class="badge badge-blue mono market-year-tag">${b.year}</span>
-                <span class="badge badge-neutral market-cat-tag">${getCategoryLabel(b.category)}</span>
+            <article class="market-card simple-bike-card surface" data-bike-card="${b.id}" role="button" tabindex="0" aria-label="檢視 ${b.year} ${b.brand} ${b.model} 規格與幾何">
+              <button type="button" class="card-plus-btn ${isAdded ? 'added' : ''}" data-add-compare="${b.id}"
+                style="${isAdded ? `background:${SLOT_COLORS[cmpIdx]};border-color:${SLOT_COLORS[cmpIdx]};` : ''}"
+                title="${isAdded ? `已加入比較 #${cmpIdx + 1}（點擊移除）` : '加入比較 (Add to Compare)'}"
+                aria-label="${isAdded ? '從比較移除' : '加入比較'}">
+                ${plusIconSvg(isAdded)}
+              </button>
+              <div class="market-card-media simple-card-media">
                 <img src="${b.image}" alt="${b.year} ${b.brand} ${b.model}" loading="lazy" />
               </div>
-              <div class="market-card-body">
-                <div class="market-card-brand">${b.brand} · <span style="opacity:0.78;">${b.subcategory}</span></div>
-                <h3 class="market-card-title">${b.model}</h3>
-
-                <div class="market-card-kpis">
-                  <div>
-                    <div class="mk-lbl">建議售價</div>
-                    <div class="mk-val mono">${formatPrice(b)}</div>
-                  </div>
-                  <div>
-                    <div class="mk-lbl">整車重量</div>
-                    <div class="mk-val mono">${b.weightKg ? `${b.weightKg} kg` : '未公布'}</div>
-                  </div>
-                  <div>
-                    <div class="mk-lbl">Spec Level</div>
-                    <div class="mk-val mono" style="color:var(--accent-primary);">${b.specLevel.toFixed(1)} / 10</div>
-                  </div>
-                </div>
-
-                <div class="spec-level-bar">
-                  <div class="spec-level-fill" style="width:${Math.min(100, b.specLevel * 10)}%;"></div>
-                </div>
-
-                <div class="market-card-tags">
-                  ${b.summarySpecs.motor && b.summarySpecs.motor !== 'None' ? `<span class="badge badge-signal">${b.summarySpecs.motor}</span>` : ''}
-                  ${b.summarySpecs.frontTravel && b.summarySpecs.frontTravel !== 'Rigid' && b.summarySpecs.frontTravel !== '-' ? `<span class="badge badge-neutral mono">${b.summarySpecs.frontTravel}${b.summarySpecs.rearTravel && b.summarySpecs.rearTravel !== '-' ? ' / ' + b.summarySpecs.rearTravel : ''}</span>` : ''}
-                  ${b.summarySpecs.groupset ? `<span class="badge badge-neutral">${b.summarySpecs.groupset}</span>` : ''}
-                  ${g.reach ? `<span class="badge badge-neutral mono">Reach ${g.reach} · HTA ${g.headTubeAngle}°</span>` : ''}
-                </div>
-
-                <div class="market-card-actions">
-                  <button type="button" class="market-add-btn ${isAdded ? 'added' : ''}" data-add-compare="${b.id}">
-                    ${isAdded ? `<span class="slot-dot" style="background:${SLOT_COLORS[cmpIdx]};"></span> 已加入比較 (#${cmpIdx + 1})` : '🦄 + Add to Compare'}
-                  </button>
-                  <button type="button" class="btn-secondary market-inspect-btn" data-inspect-bike="${b.id}">規格與幾何</button>
-                </div>
+              <div class="simple-card-info">
+                <div class="simple-card-meta">${b.year} ${b.brand}</div>
+                <h3 class="simple-card-title">${b.model}</h3>
+                <div class="simple-card-price">${formatPrice(b)}</div>
               </div>
             </article>
           `;
@@ -746,26 +940,34 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     });
 
     container.querySelectorAll('[data-add-compare]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
         const card = btn.closest('.market-card');
         const img = card ? card.querySelector('.market-card-media') : btn;
         addToCompare(btn.dataset.addCompare, img, container);
       });
     });
 
-    container.querySelectorAll('[data-inspect-bike]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.inspectBike;
-        if (!uiState.compareIds.includes(id)) {
-          if (uiState.compareIds.length >= MAX_COMPARE) {
-            uiState.compareIds[MAX_COMPARE - 1] = id;
-          } else {
-            uiState.compareIds.push(id);
-          }
+    function openBikeDetail(id) {
+      if (!uiState.compareIds.includes(id)) {
+        if (uiState.compareIds.length >= MAX_COMPARE) {
+          uiState.compareIds[MAX_COMPARE - 1] = id;
+        } else {
+          uiState.compareIds.push(id);
         }
-        uiState.mode = 'compare';
-        render(container);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      uiState.mode = 'compare';
+      render(container);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    container.querySelectorAll('[data-bike-card]').forEach(card => {
+      card.addEventListener('click', () => openBikeDetail(card.dataset.bikeCard));
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openBikeDetail(card.dataset.bikeCard);
+        }
       });
     });
 
@@ -1014,15 +1216,21 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
 
       <!-- SECTION 3: Geometry Overlay & Size-Selectable Table (99spokes CL.png) -->
       <div class="surface surface-pad" style="margin-bottom:22px;">
-        <div style="margin-bottom:14px;">
-          <div class="section-kicker">GEOMETRY COMPARISON</div>
-          <h3 style="margin:0;font-size:1.25rem;">幾何疊圖與多尺寸對照 (Geometry)</h3>
-          <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:2px;">左側線圖以五通 (BB) 為原點疊合各車實際比例幾何，右側可分別切換車架尺寸 (SM / MD / LG / XL) 並將滑鼠移至任一列查看差值。</div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <div class="section-kicker">GEOMETRY COMPARISON</div>
+            <h3 style="margin:0;font-size:1.25rem;">幾何疊圖與多尺寸對照 (Geometry)</h3>
+            <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:2px;">右側切換尺寸或滑鼠移過/點擊任一幾何參數列，左側車架線圖將即時動態標註該尺寸線與差值。</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="cat-pill ${uiState.geoAlign === 'bb' ? 'active' : ''}" data-geo-align="bb">五通 BB 對齊</button>
+            <button type="button" class="cat-pill ${uiState.geoAlign === 'ground' ? 'active' : ''}" data-geo-align="ground">地面水平對齊</button>
+          </div>
         </div>
 
         <div class="cmp-geo-layout">
           <div class="cmp-geo-left">
-            <div class="geo-svg-stage" id="cmp-geo-svg-wrap">${buildGeoOverlaySvg(bikes)}</div>
+            <div class="geo-svg-stage" id="cmp-geo-svg-wrap">${buildGeoOverlaySvg(bikes, activeGeoMeta.key)}</div>
             <div id="cmp-geo-delta-wrap">${buildGeoDeltaReadout(bikes, activeGeoMeta.key, activeGeoMeta.label, activeGeoMeta.unit)}</div>
           </div>
 
@@ -1159,24 +1367,44 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       });
     });
 
-    // Geometry size selector
-    container.querySelectorAll('[data-geo-size]').forEach(sel => {
-      sel.addEventListener('change', e => {
-        uiState.selectedSizes[sel.dataset.geoSize] = e.target.value;
-        render(container);
+    // Geometry alignment toggle (BB vs Ground)
+    container.querySelectorAll('[data-geo-align]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        uiState.geoAlign = btn.dataset.geoAlign;
+        container.querySelectorAll('[data-geo-align]').forEach(b => b.classList.toggle('active', b === btn));
+        const svgWrap = container.querySelector('#cmp-geo-svg-wrap');
+        if (svgWrap) svgWrap.innerHTML = buildGeoOverlaySvg(bikes, uiState.hoverGeoKey);
       });
     });
 
-    // Geometry row hover updates delta readout
-    container.querySelectorAll('.geo-hover-row').forEach(tr => {
-      tr.addEventListener('mouseenter', () => {
-        uiState.hoverGeoKey = tr.dataset.geoKey;
-        container.querySelectorAll('.geo-hover-row').forEach(r => r.classList.toggle('active-geo-row', r === tr));
-        const wrap = container.querySelector('#cmp-geo-delta-wrap');
-        if (wrap) {
-          wrap.innerHTML = buildGeoDeltaReadout(bikes, tr.dataset.geoKey, tr.dataset.geoLabel, tr.dataset.geoUnit);
-        }
+    // Geometry size selector (preserves scroll & dynamically updates SVG + table)
+    container.querySelectorAll('[data-geo-size]').forEach(sel => {
+      sel.addEventListener('change', e => {
+        uiState.selectedSizes[sel.dataset.geoSize] = e.target.value;
+        const y = window.scrollY;
+        render(container);
+        window.scrollTo(0, y);
       });
+    });
+
+    // Geometry row hover & click dynamically updates BOTH SVG overlay and delta readout
+    function activateGeoRow(tr) {
+      const key = tr.dataset.geoKey;
+      uiState.hoverGeoKey = key;
+      container.querySelectorAll('.geo-hover-row').forEach(r => r.classList.toggle('active-geo-row', r === tr));
+      const svgWrap = container.querySelector('#cmp-geo-svg-wrap');
+      if (svgWrap) {
+        svgWrap.innerHTML = buildGeoOverlaySvg(bikes, key);
+      }
+      const deltaWrap = container.querySelector('#cmp-geo-delta-wrap');
+      if (deltaWrap) {
+        deltaWrap.innerHTML = buildGeoDeltaReadout(bikes, key, tr.dataset.geoLabel, tr.dataset.geoUnit);
+      }
+    }
+
+    container.querySelectorAll('.geo-hover-row').forEach(tr => {
+      tr.addEventListener('mouseenter', () => activateGeoRow(tr));
+      tr.addEventListener('click', () => activateGeoRow(tr));
     });
   }
 
