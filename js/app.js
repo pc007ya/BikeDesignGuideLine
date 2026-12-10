@@ -148,6 +148,20 @@
       });
     }
 
+    // 8. Market Reference Bikes (2025–2026)
+    if (D.marketBikes) {
+      D.marketBikes.forEach(b => {
+        items.push({
+          section: 'market',
+          focusId: b.id,
+          moduleLabel: `市售參考 · ${b.brand}`,
+          title: `${b.year} ${b.brand} ${b.model}`,
+          snippet: `${b.priceDisplay || '$' + b.priceUsd} · Spec ${b.specLevel} · ${b.summarySpecs.motor && b.summarySpecs.motor !== 'None' ? b.summarySpecs.motor : b.summarySpecs.groupset}`,
+          keywords: `${b.year} ${b.brand} ${b.model} ${b.category} ${b.subcategory} ${b.summarySpecs.motor || ''} ${b.summarySpecs.groupset || ''} ${b.summarySpecs.fork || ''} ${b.analysis || ''} 市售 比較 compare`.toLowerCase()
+        });
+      });
+    }
+
     return items;
   }
 
@@ -192,25 +206,25 @@
         tags: ['T47 CAD', 'Flat Mount CAD', 'UDH 25 N·m', 'L3 齒盤間隙']
       },
       {
-        id: 'techDocs',
-        num: '08 · OFFICIAL TECH DOCS',
-        title: `原廠技術文件圖庫 (${D.techDocs ? D.techDocs.docs.length : 21} 張高清截圖)`,
-        desc: '彙整 Shimano 2026 Ver 2.9、SRAM © 2026 Frame Fit / AXS Map 與 Gates 手冊原始截圖，支援點擊全螢幕縮放與原檔連結。',
-        tags: ['Shimano 4張', 'SRAM 7張', 'Gates 10張', 'Zoom Lightbox']
+        id: 'market',
+        num: '09 · MARKET COMPARE',
+        title: `參考市售產品 (${D.marketBikes ? D.marketBikes.length : 0} 台 · 99s 比較)`,
+        desc: '14 大品牌經官網稽核之 2025–2027 最新市售車款，支援獨角獸加入比較動畫（最多 3 台）、Spec Level 等級熱力圖、幾何疊圖與完整規格對比。',
+        tags: ['14 品牌', '2025–2027', '等級熱力圖', '幾何疊圖']
       }
     ];
 
     container.innerHTML = `
       <div class="hero-panel">
         <div>
-          <div class="section-kicker">BICYCLE R&D ENGINEERING HANDBOOK · V1.2</div>
+          <div class="section-kicker">BICYCLE R&D ENGINEERING HANDBOOK · V1.3</div>
           <h1>BikeDesignGuideLine<br>自行車零件規格與車架設計指南</h1>
-          <p>專為自行車 R&D、機構與產品新進工程師打造的純靜態工程速查手冊。涵蓋全車種（<strong>E-MTB / E-Trekking / MTB / Gravel / Road / Urban</strong>）的幾何定義、Shimano / SRAM 變速匹配、Bosch / DJI Avinox 電機整合、皮帶張力與高扭力起步防打滑設計，並內嵌 <strong>${D.techDocs ? D.techDocs.docs.length : 21} 張原廠技術手冊實測圖面截圖</strong>。</p>
+          <p>專為自行車 R&D、機構與產品新進工程師打造的純靜態工程速查手冊。涵蓋全車種（<strong>E-MTB / E-Trekking / MTB / Gravel / Road / Urban</strong>）的幾何定義、Shimano / SRAM 變速匹配、Bosch / DJI Avinox 電機整合、皮帶張力與高扭力起步防打滑設計，並內嵌 <strong>${D.techDocs ? D.techDocs.docs.length : 21} 張原廠技術手冊截圖</strong>與 <strong>${D.marketBikes ? D.marketBikes.length : 0} 台 2025–2027 官網核對市售競品對比庫</strong>。</p>
           <div class="hero-quick-actions">
-            <button type="button" class="btn-primary" data-goto="techDocs">檢視原廠技術截圖 (${D.techDocs ? D.techDocs.docs.length : 21}張)</button>
+            <button type="button" class="btn-primary" data-goto="market">🦄 參考市售產品對比 (${D.marketBikes ? D.marketBikes.length : 0}台)</button>
+            <button type="button" class="btn-secondary" data-goto="calculators">皮帶與幾何計算機</button>
+            <button type="button" class="btn-secondary" data-goto="techDocs">原廠技術截圖 (${D.techDocs ? D.techDocs.docs.length : 21}張)</button>
             <button type="button" class="btn-secondary" data-goto="driveSystems">皮帶張力與起步防打滑</button>
-            <button type="button" class="btn-secondary" data-goto="drivetrain">變速器匹配 Map</button>
-            <button type="button" class="btn-secondary" data-goto="calculators">工程計算機</button>
           </div>
         </div>
         <div class="hero-metrics">
@@ -299,6 +313,10 @@
       renderOverview(container);
     } else if (window.BIKE_GUIDE_VIEWS[state.section]) {
       window.BIKE_GUIDE_VIEWS[state.section].render(container, state.category, focusId);
+    }
+
+    if (window.BIKE_GUIDE_VIEWS.market && state.section !== 'market') {
+      window.BIKE_GUIDE_VIEWS.market.renderCompareDock(container);
     }
   }
 

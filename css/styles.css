@@ -1681,6 +1681,671 @@ body {
 }
 
 /* ==========================================================================
+   Module 09: Market Reference Bikes (99spokes Compare + Unicorn Animation)
+   ========================================================================== */
+
+.market-filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.market-cat-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 12px;
+}
+
+.market-cat-tab {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.market-cat-tab:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.market-cat-tab.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+.market-controls-row {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.market-search,
+.market-select {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.84rem;
+}
+
+.market-brand-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.market-preset-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.market-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.market-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+.market-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-primary);
+  box-shadow: var(--shadow-md);
+}
+
+.market-card-media {
+  position: relative;
+  background: #ffffff;
+  aspect-ratio: 16 / 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.market-card-media img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.market-year-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+}
+
+.market-cat-tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+}
+
+.market-card-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.market-card-brand {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-signal);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.market-card-title {
+  margin: -4px 0 0;
+  font-size: 1.02rem;
+  line-height: 1.28;
+  color: var(--text-primary);
+}
+
+.market-card-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.mk-lbl {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.mk-val {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.spec-level-bar {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+.spec-level-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2ec4d6, #1b4d89);
+}
+
+.market-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  flex: 1;
+  align-content: flex-start;
+}
+
+.market-card-actions {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.market-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-primary);
+  background: var(--accent-primary);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.market-add-btn:hover {
+  background: var(--accent-primary-hover);
+}
+
+.market-add-btn.added {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.market-inspect-btn {
+  justify-content: center;
+  padding: 8px 10px;
+  font-size: 0.8rem;
+}
+
+.slot-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Top-Right Floating Compare Dock */
+.market-compare-dock {
+  position: fixed;
+  top: 66px;
+  right: 20px;
+  z-index: 95;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--accent-primary);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(8px);
+}
+
+.market-compare-dock.dock-bounce {
+  animation: dockPop 440ms cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+@keyframes dockPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.07); box-shadow: 0 0 0 6px rgba(46, 196, 214, 0.32), 0 14px 36px rgba(15, 23, 42, 0.22); }
+  100% { transform: scale(1); }
+}
+
+.dock-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dock-unicorn-badge {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.dock-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.dock-sub {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.dock-slots {
+  display: flex;
+  gap: 6px;
+}
+
+.dock-slot {
+  position: relative;
+  width: 52px;
+  height: 36px;
+  border-radius: 7px;
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+.dock-slot.filled {
+  border-style: solid;
+  border-color: var(--border-subtle);
+  background: #ffffff;
+  padding: 2px;
+}
+
+.dock-slot.filled img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.dock-slot-rm {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: none;
+  background: #1e293b;
+  color: #ffffff;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dock-go-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #2ec4d6, #1b4d89);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--transition), opacity var(--transition);
+}
+
+.dock-go-btn:hover:not(:disabled) {
+  transform: translateX(2px);
+}
+
+.dock-go-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dock-arrow {
+  font-size: 0.95rem;
+}
+
+/* Unicorn Flying Animation Layer */
+.unicorn-flyer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.unicorn-rig {
+  display: flex;
+  align-items: center;
+  filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.24));
+}
+
+.unicorn-towed-bike {
+  width: 68px;
+  height: 44px;
+  background: #ffffff;
+  border: 2px solid #2ec4d6;
+  border-radius: 8px;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.unicorn-towed-bike img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.unicorn-tether {
+  margin: 0 -4px;
+}
+
+.unicorn-sparkle {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  animation: sparkleFade 520ms ease-out forwards;
+}
+
+@keyframes sparkleFade {
+  0% { transform: scale(1.2); opacity: 0.95; }
+  100% { transform: scale(0.1) translateY(14px); opacity: 0; }
+}
+
+.market-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  background: #141a22;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: all 200ms ease;
+}
+
+.market-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Compare Mode */
+.compare-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.diff-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.cmp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.cmp-table th,
+.cmp-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+
+.cmp-table tbody tr:hover {
+  background: var(--bg-subtle);
+}
+
+.cmp-label-col,
+.cmp-row-lbl {
+  width: 195px;
+  min-width: 165px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+}
+
+.cmp-bike-col {
+  position: relative;
+  min-width: 220px;
+  background: var(--bg-surface);
+  text-align: center !important;
+}
+
+.cmp-remove-btn {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.cmp-remove-btn:hover {
+  background: var(--status-err-bg);
+  color: var(--status-err);
+  border-color: var(--status-err);
+}
+
+.cmp-bike-img-wrap {
+  height: 128px;
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 8px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cmp-bike-img-wrap img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.cmp-bike-name {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cmp-bike-meta {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.cmp-specbar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Spec Level Heatmap */
+.heatmap-stage {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+
+.heatmap-tooltip {
+  margin-top: 8px;
+  padding: 7px 11px;
+  border-radius: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.hm-dot-bg:hover {
+  opacity: 0.95;
+  fill: var(--accent-primary);
+}
+
+.hm-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.hm-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Geometry Overlay Comparator */
+.cmp-geo-layout {
+  display: grid;
+  grid-template-columns: 0.95fr 1.25fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.cmp-geo-left {
+  position: sticky;
+  top: 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.geo-delta-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+
+.geo-delta-title {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.geo-delta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.geo-delta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+.geo-delta-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.geo-size-select {
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.geo-hover-row {
+  cursor: pointer;
+}
+
+.geo-hover-row.active-geo-row td {
+  background: var(--accent-primary-soft);
+  font-weight: 600;
+}
+
+/* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
 
@@ -1688,13 +2353,23 @@ body {
   .geo-layout,
   .hero-panel,
   .drivetrain-grid,
-  .calc-grid {
+  .calc-grid,
+  .cmp-geo-layout {
     grid-template-columns: 1fr;
+  }
+
+  .cmp-geo-left {
+    position: static;
   }
 
   .ebike-grid,
   .module-cards,
-  .doc-grid {
+  .doc-grid,
+  .market-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .market-controls-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -1740,11 +2415,21 @@ body {
   .ebike-grid,
   .module-cards,
   .doc-grid,
+  .market-grid,
+  .market-controls-row,
   .form-grid,
   .form-grid-3,
   .calc-results,
   .dt-chain-flow {
     grid-template-columns: 1fr;
+  }
+
+  .market-compare-dock {
+    top: auto;
+    bottom: 12px;
+    right: 12px;
+    left: 12px;
+    justify-content: space-between;
   }
 }
 
