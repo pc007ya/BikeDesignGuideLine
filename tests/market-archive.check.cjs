@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const scope={window:{}};
 vm.createContext(scope);
-for(const f of ['data/market-bikes.js','data/market-bikes-archive.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
+for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
 const rows=scope.window.BIKE_GUIDE_DATA.marketBikes;
 const slots=new Set();
 for(const r of rows){
@@ -24,3 +24,17 @@ assert.equal(new Set([...rows].map(r=>r.brand)).size,14);
 const canyon=rows.filter(r=>r.brand==='Canyon'&&r.year===2024&&r.model.startsWith('Lux Trail'));
 assert.equal(canyon.length,6);
 console.log('Validated',rows.length,'catalog rows and original 51 append-only');
+
+const norco = rows.filter(r=>r.brand==='Norco' && r.year===2024);
+assert.equal(norco.length,27);
+assert.ok(norco.every(x=>Object.keys(x.geometry).length>=4));
+const geo = model => norco.find(x=>x.model===model).geometry.S3;
+assert.equal(geo('Sight A1').wheelbase,1253);
+assert.equal(geo('Sight A1 MX').wheelbase,1247);
+assert.equal(geo('Sight C SE').wheels,'29"');
+assert.equal(geo('Sight C SE MX').wheels,'29"/27.5"');
+assert.ok(!Object.hasOwn(geo('Sight A1 MX'),'bbDrop'));
+assert.equal(geo('Sight A1').bbDrop,25);
+const fluids = norco.filter(r=>r.model.startsWith('Fluid VLT C2 140'));
+assert.equal(fluids.length,3);
+assert.equal(new Set(fluids.map(r=>r.detailedSpecs.fork)).size,3);
