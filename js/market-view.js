@@ -65,11 +65,6 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     img.hidden=true;
     if(img.nextElementSibling?.classList.contains('market-no-photo'))img.nextElementSibling.hidden=false;
   };
-  const specPreview = b => {
-    const s=b.summarySpecs||{}, d=b.detailedSpecs||{};
-    const pairs=[['車架',s.frame||d.frame],['馬達',s.motor||d.motor],['電池',s.battery||d.battery],['傳動',s.groupset||s.drivetrain||d.rearDerailleur],['前叉',s.fork||d.fork],['輪組',s.wheels||d.rims],['煞車',s.brakes||d.brakes]];
-    return pairs.filter(([,v])=>v&&!/^(—|-|無|未查得|未公布)$/i.test(String(v).trim())).slice(0,3);
-  };
   const geometryFor = b => b.geometry?.[getSelectedSize(b)] || {};
   function canDrawArchive(b) {
     if (!b.archiveStatus) return true;
@@ -1154,17 +1149,74 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       const n=rows.filter(b=>F.match(b,draft)).length;
       info.textContent=`符合 ${n} 台`;
     }
+    let priceDomain=null;
+    function updatePrice() {
+      const chart=body.querySelector('.market-price-selector');
+      if(!chart || !priceDomain)return;
+      const {lo,hi}=priceDomain;
+      const low=Math.max(lo,Math.min(hi,draft.priceMin??lo));
+      const high=Math.max(lo,Math.min(hi,draft.priceMax??hi));
+      const pos=x=>100*(x-lo)/(hi-lo);
+      chart.style.setProperty('--price-low',pos(low)+'%');
+      chart.style.setProperty('--price-high',pos(high)+'%');
+      for(const input of chart.querySelectorAll('[data-range]')){
+        const lowHandle=input.dataset.range==='priceMin';
+        input.value=lowHandle?low:high;
+        input.setAttribute('aria-valuetext','USD '+Number(input.value).toLocaleString());
+      }
+      chart.querySelectorAll('.market-price-bars span').forEach(bar=>{
+        const x=Number(bar.dataset.center);
+        bar.classList.toggle('in-range',low<=high&&x>=pos(low)&&x<=pos(high));
+      });
+    }
+    function onPriceSlide(key,value){
+      if(!priceDomain)return;
+      const {lo,hi}=priceDomain;
+      const other=key==='priceMin'?(draft.priceMax??hi):(draft.priceMin??lo);
+      const v=key==='priceMin'?Math.min(value,other):Math.max(value,other);
+      draft[key]=v===(key==='priceMin'?lo:hi)?null:v;
+      form.elements[key].value=draft[key]??'';
+      updatePrice();refreshCount();
+    }
+    const syncViewport=()=>{
+      if(!modal.open)return;
+      const vv=window.visualViewport;
+      if(!vv)return;
+      modal.style.setProperty('--market-visible-height',Math.floor(vv.height)+'px');
+      modal.style.setProperty('--market-keyboard',Math.max(0,document.documentElement.clientHeight-vv.height-vv.offsetTop)+'px');
+    };
     function draw() {
       heading.textContent=F.groups.find(g=>g.key===activeGroup).label;
       if(activeGroup==='price'){
         const selected={...draft};delete selected.priceMin;delete selected.priceMax;
-        const H=F.histogram(rows.filter(b=>F.match(b,selected)).map(b=>b.priceUsd));
+        const H=F.histogram(rows.filter(b=>F.match(b,selected)).map(b=>b.priceUsd).filter(p=>p>0),34);
         const lo=Math.floor(H.lo/50)*50,hi=Math.max(lo+50,Math.ceil(H.hi/50)*50);
-        body.innerHTML=`<p class="market-advanced-note">只比原始 USD 報價，未換算其他幣別。此範圍有 ${H.total} 筆美元價格。</p>
-           ${H.total?`<div class="market-price-bars" aria-hidden="true">${H.b.map(n=>`<span style="--bar:${Math.max(3,100*n/Math.max(...H.b,1))}%"></span>`).join('')}</div>
-           <label class="market-price-range">最低價 ${lo.toLocaleString()}<input type="range" min="${lo}" max="${hi}" step="50" data-range="priceMin" value="${draft.priceMin??lo}" aria-label="最低 USD 價格滑桿"></label>
-           <label class="market-price-range">最高價 ${hi.toLocaleString()}<input type="range" min="${lo}" max="${hi}" step="50" data-range="priceMax" value="${draft.priceMax??hi}" aria-label="最高 USD 價格滑桿"></label>`:''}
-           ${pair('priceMin','priceMax','價格','USD',0,1000000)}`;
+        priceDomain=H.total?{lo,hi}:null;
+        const controls=H.total?`<div class="market-price-selector">
+          <div class="market-price-bars" aria-hidden="true">${H.b.map((n,i)=>`<span data-center="${100*((H.lo+(i+.5)*Math.max(1,H.hi-H.lo)/H.b.length)-lo)/(hi-lo)}" style="--bar:${Math.max(3,100*n/Math.max(...H.b,1))}%"></span>`).join('')}</div>
+          <div class="market-price-track" data-price-track aria-label="USD 價格區間">
+            <div class="market-price-rail" aria-hidden="true"></div>
+            <input type="range" min="${lo}" max="${hi}" step="1" data-range="priceMin" aria-label="最低 USD 價格滑桿">
+            <input type="range" min="${lo}" max="${hi}" step="1" data-range="priceMax" aria-label="最高 USD 價格滑桿">
+          </div></div>`:'<p class="market-advanced-note">這批沒有可篩選的 USD 報價。</p>';
+        body.innerHTML=`<p class="market-advanced-note market-price-unit">USD 原始報價</p>${controls}
+          <div class="market-price-values">
+          <input class="market-select" type="number" name="priceMin" aria-label="最低價格（USD）" inputmode="numeric" min="0" step="1" value="${h(draft.priceMin??'')}" placeholder="${H.total?lo.toLocaleString():'不限'}">
+          <span aria-hidden="true">–</span>
+          <input class="market-select" type="number" name="priceMax" aria-label="最高價格（USD）" inputmode="numeric" min="0" step="1" value="${h(draft.priceMax??'')}" placeholder="${H.total?hi.toLocaleString()+'+':'不限'}">
+        </div>`;
+        updatePrice();
+        const track=body.querySelector('[data-price-track]');
+        track?.addEventListener('pointerdown',e=>{
+          if(e.target.matches('input')||e.button!==0)return;
+          const r=track.getBoundingClientRect();
+          const x=Math.max(0,Math.min(1,(e.clientX-r.left-12)/Math.max(1,r.width-24)));
+          const v=Math.round((lo+x*(hi-lo))/50)*50;
+          const min=draft.priceMin??lo,max=draft.priceMax??hi;
+          const key=Math.abs(v-min)<=Math.abs(max-v)?'priceMin':'priceMax';
+          onPriceSlide(key,Math.max(lo,Math.min(hi,v)));
+          track.querySelector(`[data-range="${key}"]`)?.focus({preventScroll:true});
+        });
       }else if(activeGroup==='fit'){
         body.innerHTML=`<p class="market-advanced-note">身高、Stack、Reach 必須由同一個原廠尺碼符合。缺原廠身高表的車款不納入身高篩選。</p>
           <fieldset><legend>騎士身高</legend><div class="market-number-pair">${numberInput('height','身高（cm）','例：178',100,230)}</div></fieldset>
@@ -1183,6 +1235,9 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     container.querySelectorAll('[data-filter-group]').forEach(btn=>btn.addEventListener('click',()=>{
       activeGroup=btn.dataset.filterGroup;trigger=btn;draft=structuredClone(uiState.facets);draw();
       modal.showModal();
+      syncViewport();
+      window.visualViewport?.addEventListener('resize',syncViewport);
+      window.visualViewport?.addEventListener('scroll',syncViewport);
     }));
     form.addEventListener('input',e=>{
       const x=e.target;
@@ -1191,16 +1246,20 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
         x.checked?selected.add(x.value):selected.delete(x.value);
         draft[x.dataset.facet]=[...selected];
       }else if(x.dataset.range){
-        const y=form.elements[x.dataset.range]; y.value=x.value;draft[x.dataset.range]=Number(x.value);
+        onPriceSlide(x.dataset.range,Number(x.value));return;
       }else if(x.type==='number' && x.name){
         draft[x.name]=x.value===''?null:x.valueAsNumber;
-        const s=body.querySelector(`[data-range="${x.name}"]`);if(s&&x.value!=='')s.value=x.value;
+        if(activeGroup==='price')updatePrice();
       }
       refreshCount();
     });
     modal.querySelector('[data-filter-close]').addEventListener('click',()=>modal.close());
     modal.addEventListener('click',e=>{if(e.target===modal)modal.close();});
-    modal.addEventListener('close',()=>trigger?.focus());
+    modal.addEventListener('close',()=>{
+      window.visualViewport?.removeEventListener('resize',syncViewport);
+      window.visualViewport?.removeEventListener('scroll',syncViewport);
+      if(trigger?.isConnected)trigger.focus({preventScroll:true});
+    });
     modal.querySelector('[data-filter-clear]').addEventListener('click',()=>{
       for(const k of [...(F.fieldsByGroup[activeGroup]||[]),...(F.fieldSet[activeGroup]||[])])delete draft[k];draw();
     });
@@ -1213,7 +1272,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       }
       if(activeGroup==='fit')uiState.selectedSizes={};
       uiState.facets=draft;uiState.page=1;modal.close();render(container);
-      container.querySelector(`[data-filter-group="${activeGroup}"]`)?.focus();
+      container.querySelector(`[data-filter-group="${activeGroup}"]`)?.focus({preventScroll:true});
     });
     container.querySelector('[data-market-clear-all]').addEventListener('click',e=>{
       uiState.facets={};uiState.selectedSizes={};uiState.page=1;render(container);
@@ -1258,10 +1317,10 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     });
 
     container.innerHTML = `
-      <div class="section-header">
+      <div class="section-header market-browse-heading">
         <div>
           <div class="section-kicker">MODULE 09 · MARKET REFERENCE BIKES (${yearRangeText})</div>
-          <h2>參考市售產品與 99spokes 式多車比較</h2>
+          <h2>市售車款比較</h2>
           <p class="section-desc">${yearRangeText} 市售與歷年車款。篩選品牌、規格和尺碼，最多選 3 台比較配備及幾何。</p>
         </div>
       </div>
@@ -1277,7 +1336,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
         </div>
 
         <div class="market-controls-row">
-          <input type="text" id="market-search-input" class="market-search" value="${h(uiState.search)}" placeholder="搜尋車款、電機 (Avinox / Bosch / TQ)、變速器..." />
+          <input type="text" id="market-search-input" class="market-search" value="${h(uiState.search)}" placeholder="搜尋車款、馬達、變速器…" />
           <select id="market-year-select" class="market-select">
             <option value="all" ${uiState.year === 'all' ? 'selected' : ''}>全部年份 (${yearRangeText})</option>
             ${years.map((yr, idx) => `<option value="${yr}" ${uiState.year === String(yr) ? 'selected' : ''}>${yr}${idx === 0 ? ' 最新' : ''}</option>`).join('')}
@@ -1323,7 +1382,6 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
 
       <div class="market-grid">
         ${pageRows.length ? pageRows.map(b => {
-          const brief=specPreview(b);
           const cmpIdx = uiState.compareIds.indexOf(b.id);
           const isAdded = cmpIdx >= 0;
           return `
@@ -1341,7 +1399,6 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
                 <div class="simple-card-meta">${b.year}${b.yearKind==='launch'?' 上市':''} ${b.brand}</div>
                 <h3 class="simple-card-title">${b.model}</h3>
                 <div class="simple-card-price">${formatPrice(b)}</div>
-                ${brief.length ? `<dl class="market-card-specs">${brief.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>` : !hasSpec(b)?'<small class="market-card-unverified">配置規格待補</small>':''}
               </div>
             </article>
           `;
