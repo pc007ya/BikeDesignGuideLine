@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-module="overview">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>.nav-item,.module-card,.hero-quick-actions a{text-decoration:none}.module-card{color:inherit}.hero-panel{grid-template-columns:minmax(0,1fr)}</style>
   <link rel="stylesheet" href="css/styles.css?v=mobile-compact-r5" />
 </head>
 <body>
@@ -33,87 +34,87 @@
 
       <nav class="sidebar-nav">
         <div class="nav-group-label">導覽總覽</div>
-        <button type="button" class="nav-item active" data-section="overview" id="nav-overview">
+        <a class="nav-item" data-section="overview" href="./" id="nav-overview">
           <span class="nav-num">00</span>
           <span class="nav-text">
             <span>手冊總覽與地雷速查</span>
             <span class="nav-en">Overview &amp; Pitfalls</span>
           </span>
-        </button>
+        </a>
 
         <div class="nav-group-label">核心規格模組</div>
-        <button type="button" class="nav-item" data-section="geometry" id="nav-geometry">
+        <a class="nav-item" data-section="geometry" href="modules/geometry/" id="nav-geometry">
           <span class="nav-num">01</span>
           <span class="nav-text">
             <span>車架幾何互動圖解</span>
             <span class="nav-en">Frame Geometry</span>
           </span>
-        </button>
+        </a>
 
-        <button type="button" class="nav-item" data-section="drivetrain" id="nav-drivetrain">
+        <a class="nav-item" data-section="drivetrain" href="modules/drivetrain/" id="nav-drivetrain">
           <span class="nav-num">02</span>
           <span class="nav-text">
             <span>變速器匹配 Map</span>
             <span class="nav-en">Shimano / SRAM Map</span>
           </span>
-        </button>
+        </a>
 
-        <button type="button" class="nav-item" data-section="ebike" id="nav-ebike">
+        <a class="nav-item" data-section="ebike" href="modules/ebike/" id="nav-ebike">
           <span class="nav-num">03</span>
           <span class="nav-text">
             <span>E-Bike 電機規格庫</span>
             <span class="nav-en">Bosch / Avinox / EP</span>
           </span>
-        </button>
+        </a>
 
-        <button type="button" class="nav-item" data-section="driveSystems" id="nav-drive">
+        <a class="nav-item" data-section="driveSystems" href="modules/drive-systems/" id="nav-drive">
           <span class="nav-num">04</span>
           <span class="nav-text">
             <span>皮帶 vs. 鏈條驅動</span>
             <span class="nav-en">Belt &amp; Chain Drive</span>
           </span>
-        </button>
+        </a>
 
-        <button type="button" class="nav-item" data-section="standards" id="nav-standards">
+        <a class="nav-item" data-section="standards" href="modules/standards/" id="nav-standards">
           <span class="nav-num">05</span>
           <span class="nav-text">
             <span>車架介面標準速查</span>
             <span class="nav-en">BB / SHIS / UDH / Brake</span>
           </span>
-        </button>
+        </a>
 
         <div class="nav-group-label">設計輔助工具</div>
-        <button type="button" class="nav-item" data-section="calculators" id="nav-calculators">
+        <a class="nav-item" data-section="calculators" href="modules/calculators/" id="nav-calculators">
           <span class="nav-num">06</span>
           <span class="nav-text">
             <span>工程試算小工具</span>
             <span class="nav-en">Trail / Gear / Gates RC</span>
           </span>
-        </button>
+        </a>
 
-        <button type="button" class="nav-item" data-section="checklist" id="nav-checklist">
+        <a class="nav-item" data-section="checklist" href="modules/checklist/" id="nav-checklist">
           <span class="nav-num">07</span>
           <span class="nav-text">
             <span>3D 開模檢核清單</span>
             <span class="nav-en">Design Review Checklist</span>
           </span>
-        </button>
+        </a>
 
-        <button type="button" class="nav-item" data-section="techDocs" id="nav-techdocs">
+        <a class="nav-item" data-section="techDocs" href="modules/tech-docs/" id="nav-techdocs">
           <span class="nav-num">08</span>
           <span class="nav-text">
             <span>原廠技術文件圖庫</span>
             <span class="nav-en">Shimano / SRAM / Gates</span>
           </span>
-        </button>
+        </a>
 
-        <button type="button" class="nav-item" data-section="market" id="nav-market">
+        <a class="nav-item" data-section="market" href="modules/market/" id="nav-market">
           <span class="nav-num">09</span>
           <span class="nav-text">
             <span>參考市售產品</span>
             <span class="nav-en">Market Compare · 3 Bikes</span>
           </span>
-        </button>
+        </a>
       </nav>
 
       <div class="sidebar-footer">
@@ -183,7 +184,7 @@
           </div>
         </div>
         <div class="lightbox-stage" id="lb-stage">
-          <img id="lb-img" class="lightbox-img" src="" alt="" />
+          <img id="lb-img" class="lightbox-img" alt="" />
         </div>
       </div>
 
@@ -207,33 +208,9 @@
     </div>
   </div>
 
-  <!-- Data Layer (No fetch/CORS needed; works directly via file://) -->
   <script src="data/categories.js"></script>
-  <script src="data/geometry.js"></script>
-  <script src="data/drivetrain.js"></script>
-  <script src="data/ebike.js"></script>
-  <script src="data/drive-systems.js"></script>
-  <script src="data/standards.js"></script>
-  <script src="data/checklist.js"></script>
-  <script src="data/tech-docs.js"></script>
-  <script src="data/market-bikes.js"></script>
-  <script src="data/market-bikes-archive.js"></script>
-  <script src="data/market-bikes-archive-r2.js"></script>
-  <script src="data/market-bike-specs-aventon-r3.js"></script>
-  <script src="data/market-bikes-gravel.js"></script>
-  <script src="data/market-bike-specs-cube-r4.js"></script>
-
-  <!-- Interactive View Controllers -->
-  <script src="js/geometry-view.js"></script>
-  <script src="js/drivetrain-view.js"></script>
-  <script src="js/ebike-view.js"></script>
-  <script src="js/drive-view.js"></script>
-  <script src="js/standards-view.js"></script>
-  <script src="js/calculators-view.js"></script>
-  <script src="js/checklist-view.js"></script>
-  <script src="js/docs-view.js"></script>
-  <script src="js/market-filters.js"></script>
-  <script src="js/market-view.js?v=mobile-compact-r5"></script>
-  <script src="js/app.js"></script>
+  <!-- MODULE SCRIPTS -->
+  <!-- END MODULE SCRIPTS -->
+  <script src="js/app.js?v=module-pages-r1"></script>
 </body>
 </html>

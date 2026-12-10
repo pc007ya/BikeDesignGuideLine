@@ -30,6 +30,18 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     geoAlign: 'bb' // 'bb' | 'ground'
   };
 
+  const compareKey = 'bdg_market_compare_v1';
+  try {
+    const ids = JSON.parse(sessionStorage.getItem(compareKey) || '[]');
+    if (Array.isArray(ids)) {
+      const validIds = new Set((window.BIKE_GUIDE_DATA.marketBikes || []).map(b => b.id));
+      uiState.compareIds = [...new Set(ids)].filter(id => validIds.has(id)).slice(0, MAX_COMPARE);
+    }
+    window.addEventListener('pagehide', () => {
+      try { sessionStorage.setItem(compareKey, JSON.stringify(uiState.compareIds)); } catch (_) {}
+    });
+  } catch (_) {}
+
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const archiveCache = new WeakMap();
   function archiveSafe(bike) {

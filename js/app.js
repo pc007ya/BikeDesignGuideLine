@@ -1,10 +1,21 @@
 (function () {
   const THEME_KEY = 'bdg_theme_v1';
 
-  const state = {
-    section: 'overview',
-    category: 'all'
-  };
+  const routes = Object.fromEntries(Array.from(document.querySelectorAll('.nav-item[data-section]'), a => {
+    if (window.location.protocol === 'file:') a.href = new URL('index.html', a.href).href;
+    return [a.dataset.section, a.href];
+  }));
+  const state = { section: document.documentElement.dataset.module || 'overview', category: 'all' };
+  try {
+    const saved = sessionStorage.getItem('bdg_category_v1');
+    if (window.BIKE_GUIDE_DATA.categories.some(c => c.id === saved)) state.category = saved;
+  } catch (_) {}
+
+  function moduleHref(sectionId, focusId) {
+    const url = new URL(routes[sectionId] || routes.overview);
+    if (focusId) url.searchParams.set('focus', focusId);
+    return url.href;
+  }
 
   // Build global search index across all data files
   function buildSearchIndex() {
@@ -208,9 +219,9 @@
       {
         id: 'market',
         num: '09 · MARKET COMPARE',
-        title: `參考市售產品 (${D.marketBikes ? D.marketBikes.length : 0} 台 · 99s 比較)`,
-        desc: '14 大品牌經官網稽核之 2025–2027 最新市售車款，支援獨角獸加入比較動畫（最多 3 台）、Spec Level 等級熱力圖、幾何疊圖與完整規格對比。',
-        tags: ['14 品牌', '2025–2027', '等級熱力圖', '幾何疊圖']
+        title: '參考市售產品',
+        desc: '14 大品牌經官網稽核之 2022–2027 市售車款，支援獨角獸加入比較動畫（最多 3 台）、Spec Level 等級熱力圖、幾何疊圖與完整規格對比。',
+        tags: ['14 品牌', '2022–2027', '等級熱力圖', '幾何疊圖']
       }
     ];
 
@@ -219,30 +230,12 @@
         <div>
           <div class="section-kicker">BICYCLE R&D ENGINEERING HANDBOOK · V1.3</div>
           <h1>BikeDesignGuideLine<br>自行車零件規格與車架設計指南</h1>
-          <p>專為自行車 R&D、機構與產品新進工程師打造的純靜態工程速查手冊。涵蓋全車種（<strong>E-MTB / E-Trekking / MTB / Gravel / Road / Urban</strong>）的幾何定義、Shimano / SRAM 變速匹配、Bosch / DJI Avinox 電機整合、皮帶張力與高扭力起步防打滑設計，並內嵌 <strong>${D.techDocs ? D.techDocs.docs.length : 21} 張原廠技術手冊截圖</strong>與 <strong>${D.marketBikes ? D.marketBikes.length : 0} 台市售競品年式／配置對比庫</strong>。</p>
+          <p>專為自行車 R&D、機構與產品新進工程師打造的純靜態工程速查手冊。涵蓋全車種（<strong>E-MTB / E-Trekking / MTB / Gravel / Road / Urban</strong>）的幾何定義、Shimano / SRAM 變速匹配、Bosch / DJI Avinox 電機整合、皮帶張力與高扭力起步防打滑設計，並內嵌 <strong>原廠技術手冊截圖</strong>與<strong>市售競品年式／配置對比庫</strong>。</p>
           <div class="hero-quick-actions">
-            <button type="button" class="btn-primary" data-goto="market">🦄 參考市售產品對比 (${D.marketBikes ? D.marketBikes.length : 0}台)</button>
-            <button type="button" class="btn-secondary" data-goto="calculators">皮帶與幾何計算機</button>
-            <button type="button" class="btn-secondary" data-goto="techDocs">原廠技術截圖 (${D.techDocs ? D.techDocs.docs.length : 21}張)</button>
-            <button type="button" class="btn-secondary" data-goto="driveSystems">皮帶張力與起步防打滑</button>
-          </div>
-        </div>
-        <div class="hero-metrics">
-          <div class="metric-box">
-            <div class="metric-val">${D.techDocs ? D.techDocs.docs.length : 21}</div>
-            <div class="metric-lbl">原廠官方技術圖面截圖</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-val">${D.drivetrain.groupsets.length}</div>
-            <div class="metric-lbl">Shimano / SRAM 變速生態</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-val">${D.ebike.systems.length}</div>
-            <div class="metric-lbl">主力 E-Bike 中置電機</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-val">${D.geometry.params.length}</div>
-            <div class="metric-lbl">互動幾何標註參數</div>
+            <a class="btn-primary" data-goto="market" href="${moduleHref('market')}">🦄 參考市售產品對比</a>
+            <a class="btn-secondary" data-goto="calculators" href="${moduleHref('calculators')}">皮帶與幾何計算機</a>
+            <a class="btn-secondary" data-goto="techDocs" href="${moduleHref('techDocs')}">原廠技術截圖</a>
+            <a class="btn-secondary" data-goto="driveSystems" href="${moduleHref('driveSystems')}">皮帶張力與起步防打滑</a>
           </div>
         </div>
       </div>
@@ -256,14 +249,14 @@
 
       <div class="module-cards">
         ${modules.map(m => `
-          <button type="button" class="module-card" data-goto="${m.id}">
+          <a class="module-card" data-goto="${m.id}" href="${moduleHref(m.id)}">
             <div class="module-card-num">${m.num}</div>
             <h3>${m.title}</h3>
             <p>${m.desc}</p>
             <div class="module-card-tags">
               ${m.tags.map(t => `<span class="badge badge-neutral mono">${t}</span>`).join('')}
             </div>
-          </button>
+          </a>
         `).join('')}
       </div>
 
@@ -290,13 +283,6 @@
       </div>
     `;
 
-    container.querySelectorAll('[data-goto]').forEach(el => {
-      el.addEventListener('click', () => navigateTo(el.dataset.goto));
-    });
-
-    const searchBtn = container.querySelector('#hero-open-search');
-    if (searchBtn) searchBtn.addEventListener('click', openSearchModal);
-
     const clearCat = container.querySelector('#clear-cat-btn');
     if (clearCat) clearCat.addEventListener('click', () => setCategory('all'));
   }
@@ -305,32 +291,27 @@
     const container = document.getElementById('app-content');
     if (!container) return;
 
-    document.querySelectorAll('.nav-item').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.section === state.section);
+    document.querySelectorAll('.nav-item').forEach(link => {
+      const active = link.dataset.section === state.section;
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', 'page');
     });
 
     if (state.section === 'overview') {
       renderOverview(container);
-    } else if (window.BIKE_GUIDE_VIEWS[state.section]) {
-      window.BIKE_GUIDE_VIEWS[state.section].render(container, state.category, focusId);
+    } else if (window.BIKE_GUIDE_VIEWS?.[state.section]) {
+      window.BIKE_GUIDE_VIEWS?.[state.section].render(container, state.category, focusId);
     }
 
-    if (window.BIKE_GUIDE_VIEWS.market && state.section !== 'market') {
-      window.BIKE_GUIDE_VIEWS.market.renderCompareDock(container);
-    }
   }
 
   function navigateTo(sectionId, focusId) {
-    state.section = sectionId;
-    renderActiveSection(focusId);
-    closeMobileSidebar();
-    if (!focusId) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    window.location.assign(moduleHref(sectionId, focusId));
   }
 
   function setCategory(catId) {
     state.category = catId;
+    try { sessionStorage.setItem('bdg_category_v1', catId); } catch (_) {}
     document.querySelectorAll('.cat-pill[data-cat]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.cat === catId);
     });
@@ -377,7 +358,32 @@
   }
 
   // Global Search Modal (Ctrl+K)
-  let searchIndex = [];
+  let searchIndex = null;
+  let searchLoad;
+  const searchData = [
+    'geometry.js', 'drivetrain.js', 'ebike.js', 'drive-systems.js', 'standards.js',
+    'tech-docs.js', 'market-bikes.js', 'market-bikes-archive.js', 'market-bikes-archive-r2.js',
+    'market-bike-specs-aventon-r3.js', 'market-bikes-gravel.js', 'market-bike-specs-cube-r4.js'
+  ];
+
+  function loadSearchIndex() {
+    if (searchLoad) return searchLoad;
+    const present = new Set(Array.from(document.scripts, script => script.src));
+    searchLoad = Promise.all(searchData.map(file => {
+      const src = new URL('data/' + file, document.baseURI).href;
+      if (present.has(src)) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.async = false;
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = () => { script.remove(); reject(new Error(file)); };
+        document.head.append(script);
+      });
+    })).then(() => { searchIndex = buildSearchIndex(); })
+       .catch(error => { searchLoad = null; throw error; });
+    return searchLoad;
+  }
   let searchFocusIdx = 0;
   let currentHits = [];
 
@@ -387,6 +393,11 @@
     modal.classList.add('open');
     input.value = '';
     renderSearchResults('');
+    loadSearchIndex().then(() => {
+      if (modal.classList.contains('open')) renderSearchResults(input.value);
+    }).catch(() => {
+      document.getElementById('global-search-results').textContent = '搜尋資料暫時無法載入，請關閉後重新開啟。';
+    });
     setTimeout(() => input.focus(), 30);
   }
 
@@ -397,6 +408,11 @@
   const escapeSearchText=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function renderSearchResults(query) {
     const box = document.getElementById('global-search-results');
+    if (!searchIndex) {
+      currentHits = [];
+      box.textContent = '正在載入搜尋索引…';
+      return;
+    }
     const q = query.trim().toLowerCase();
     currentHits = q
       ? searchIndex.filter(item => item.keywords.includes(q) || item.title.toLowerCase().includes(q)).slice(0, 14)
@@ -431,23 +447,17 @@
 
   function init() {
     initTheme();
-    searchIndex = buildSearchIndex();
 
     // Render global category pills
     const pillsWrap = document.getElementById('global-cat-pills');
     pillsWrap.innerHTML = window.BIKE_GUIDE_DATA.categories.map(c => `
-      <button type="button" class="cat-pill ${c.id === 'all' ? 'active' : ''}" data-cat="${c.id}" title="${c.desc}">
+      <button type="button" class="cat-pill ${c.id === state.category ? 'active' : ''}" data-cat="${c.id}" title="${c.desc}">
         ${c.label}
       </button>
     `).join('');
 
     pillsWrap.querySelectorAll('[data-cat]').forEach(btn => {
       btn.addEventListener('click', () => setCategory(btn.dataset.cat));
-    });
-
-    // Sidebar navigation
-    document.querySelectorAll('.nav-item[data-section]').forEach(btn => {
-      btn.addEventListener('click', () => navigateTo(btn.dataset.section));
     });
 
     // Mobile menu
@@ -506,7 +516,7 @@
       }
     });
 
-    renderActiveSection();
+    renderActiveSection(new URLSearchParams(window.location.search).get('focus'));
   }
 
   document.addEventListener('DOMContentLoaded', init);
