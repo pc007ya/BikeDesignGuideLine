@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const scope={window:{}};
 vm.createContext(scope);
-for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js','data/market-bike-specs-repair-1211.js','data/market-bikes-canyon-r124.js','data/market-bikes-canyon-lux.js','data/market-bikes-canyon-trail.js','data/market-bikes-canyon-exceed.js','data/market-bikes-canyon-neuron.js','data/market-bikes-canyon-spectral-24.js','data/market-bikes-canyon-sender.js','data/market-bike-fit-canyon.js','data/market-bike-transmission.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
+for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js','data/market-bike-specs-repair-1211.js','data/market-bikes-canyon-r124.js','data/market-bikes-canyon-lux.js','data/market-bikes-canyon-trail.js','data/market-bikes-canyon-exceed.js','data/market-bikes-canyon-neuron.js','data/market-bikes-canyon-spectral-24.js','data/market-bikes-canyon-sender.js','data/market-bikes-canyon-torque.js','data/market-bike-fit-canyon.js','data/market-bike-transmission.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
 const rows=scope.window.BIKE_GUIDE_DATA.marketBikes;
 const slots=new Set();
 for(const r of rows){
@@ -47,7 +47,7 @@ for(const b of rows.filter(r=>r.image?.startsWith('assets/bikes/archive/aventon/
  assert.equal(raw.toString('ascii',8,12),'WEBP',b.id);
  assert.ok(raw.length<=90000,b.id);
 }
-assert.equal(rows.length,953);
+assert.equal(rows.length,957);
 vm.runInContext(fs.readFileSync('js/market-filters.js','utf8'),scope);
 const f=scope.window.BIKE_MARKET_FILTERS;
 const gravel=rows.filter(x=>x.category==='gravel');
@@ -248,3 +248,21 @@ for(const b of sender){
  assert.equal(fs.readFileSync(b.image).toString('ascii',8,12),'WEBP');
 }
 console.log('Open-ended fit ranges, same-size intersection, and exact Sender configurations passed');
+
+const torque=rows.filter(b=>b.id.startsWith('2027-canyon-torque-al-'));
+assert.equal(torque.length,4);
+assert.equal(torque.find(b=>b.sku==='4322').summarySpecs.frontTravel,'190 mm');
+assert.equal(torque.find(b=>b.sku==='4323').detailedSpecs.shockFit,'250X70');
+for(const b of torque){
+ assert.equal(b.geometry.M.wheelbase,1254);
+ assert.deepEqual(validSizes(b.id,{height:200}),['XL']);
+ assert.equal(fs.readFileSync(b.image).toString('ascii',8,12),'WEBP');
+ if(b.sku==='4322'){
+   assert.ok(!b.geometry.XS);
+   assert.deepEqual(validSizes(b.id,{height:160}),[]);
+ }else{
+   assert.equal(b.geometry.XS.wheels,'27.5"');
+   assert.deepEqual(validSizes(b.id,{height:160}),['XS']);
+ }
+}
+console.log('Torque AL four exact trims, model year and size-specific DH/XS wheel and travel distinction passed');
