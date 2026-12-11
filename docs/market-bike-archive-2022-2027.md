@@ -112,3 +112,8 @@
 ### Specialized Turbo Vado SL｜2022／2023
 
 四筆 UK 官方低跨車款原位補齊配備與 S／M／L／XL 幾何；M 尺碼跨高為 631 mm。EQ 與非 EQ 分開；EQ 原廠規格列有貨架與擋泥板。兩年同配置的官方展示圖使用相同資產 ID；保留分車原圖與來源，網頁使用兩張同站 WebP。未補填沒有核實的原始售價或重量。
+
+### 2025 Turbo Levo SL 2 Comp Alloy 與 Norco 車照補強
+
+- 2025 Specialized Turbo Levo SL 2 Comp Alloy（英國 4221303，Cast Blue，96825-50）改用原廠展示圖的同站 WebP。原廠照片下載為 4000×2250 PNG，保存原始位元組。補配備、S1–S6 幾何與原廠所列 S4 車重。原廠幾何表的前叉 offset 為 42 mm，配備列為 44 mm；比較欄暫空，待廠方確認。
+- 另核對 2022–2024 的 8 筆 Norco 同車款照片，轉為同站 WebP，原照與網址留個別資料夾。未更改 Norco 規格或幾何。目錄仍為 917 筆／14 品牌。
