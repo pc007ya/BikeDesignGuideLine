@@ -9,6 +9,19 @@ window.BIKE_MARKET_FILTERS=(()=>{
  };
  const materials=s=>[/\b(carbon|composite|fact\b|oclv|cf\d|c:68)\b/i.test(s)?'碳纖':null,/\b(alumini?um|alloy|ALUXX|alum|alpha aluminum)\b/i.test(s)?'鋁合金':null,/\b(?:steel|chromoly|crmo|cr-mo)\b/i.test(s)?'鋼':null,/\btitanium\b/i.test(s)?'鈦':null].filter(Boolean);
  const materialsWheel=(part,spec)=>{const tags=materials(part);return tags.length?tags:materials(spec);};
+ // The motor location, hub gearing and speed count do not identify the final drive.
+ const transmissionOptions=['鏈條 Chain','皮帶 Belt'];
+ const part=v=>{const s=clean(v);return /^(?:[-—–]+|n\s*\/?\s*a|none|unknown|not (?:listed|available|specified|applicable|published)|未(?:查得|公布|公開|標示|提供|確認|知)|無)(?:$|[\s：:（(])/i.test(s)?'':s;};
+ const isBelt=s=>/\bbelt\b|皮帶|\bgates\s+(?:carbon drive|cd[xcn]|sidetrack)\b/i.test(s);
+ const isChain=s=>/\bchain\b|鏈條/i.test(s);
+ function transmission(s,d){
+  const chainPart=part(d.chain||s.chain),beltPart=part(d.belt||s.belt);
+  const descriptions=[s.drivetrain,d.drivetrain,s.groupset].map(part);
+  const hasBelt=!!beltPart||[chainPart,...descriptions].some(isBelt);
+  // Some source sheets store the belt model in the Chain column; do not count those as chains.
+  const hasChain=(!!chainPart&&!isBelt(chainPart)&&!/\bgates\b/i.test(chainPart))||[chainPart,...descriptions].some(isChain);
+  return hasBelt===hasChain?null:transmissionOptions[hasBelt?1:0];
+ }
  const cache=new WeakMap();
  const specs=b=>{
   if(cache.has(b))return cache.get(b);
@@ -17,7 +30,7 @@ window.BIKE_MARKET_FILTERS=(()=>{
   let motorNames=b.motorBrand?[b.motorBrand]:e?brandList.filter(x=>motor.toLowerCase().includes(x.toLowerCase())):[];
   if(e&&!motorNames.length&&/syncdrive/i.test(motor))motorNames=['GIANT SyncDrive'];
   let drive=b.driveType?b.driveType:!e?null:/hub|rear wheel/i.test(motor)?'花鼓馬達':/mid.?drive|crank motor|performance line|\btq\b|syncdrive|fazua ride|avinox|shimano (?:ep|steps)|aventon ultro|specialized (?:sl|2\.|3\.)|sram powertrain|bosch.*(?:cx|sx)/i.test(motor)?'中置馬達':null;
-  const result={electric:e?'電輔':'非電輔',drive,motorNames,wheels:[...new Set([...Object.values(b.geometry||{}).flatMap(g=>tires(clean(g.wheels))),...tires(clean(s.wheelSize)),...tires(clean(d.tires))])],wheelMat:b.wheelMaterial?[b.wheelMaterial]:materialsWheel(clean(d.rims),clean(s.wheels)),frame:b.frameMaterial?[b.frameMaterial]:materials(clean(s.frame||d.frame)),audience:b.audience?[b.audience]:[]};
+  const result={electric:e?'電輔':'非電輔',drive,transmission:transmission(s,d),motorNames,wheels:[...new Set([...Object.values(b.geometry||{}).flatMap(g=>tires(clean(g.wheels))),...tires(clean(s.wheelSize)),...tires(clean(d.tires))])],wheelMat:b.wheelMaterial?[b.wheelMaterial]:materialsWheel(clean(d.rims),clean(s.wheels)),frame:b.frameMaterial?[b.frameMaterial]:materials(clean(s.frame||d.frame)),audience:b.audience?[b.audience]:[]};
   cache.set(b,result);return result;
  };
  const groups=[
@@ -25,10 +38,11 @@ window.BIKE_MARKET_FILTERS=(()=>{
   {key:'price',label:'Price 價格'},
   {key:'fit',label:'身高 / 幾何'},
   {key:'electric',label:'電輔 / 馬達'},
-  {key:'equipment',label:'輪組 / 材質'}
+  {key:'equipment',label:'輪組 / 材質'},
+  {key:'transmission',label:'鏈條 / 皮帶'}
  ];
- const facetNames={brand:'品牌',electric:'電輔類型',drive:'驅動形式',motorNames:'馬達廠牌',wheels:'輪徑',wheelMat:'輪組材質',frame:'車架材質',audience:'適用族群'};
- const fieldsByGroup={brand:['brand'],electric:['electric','drive','motorNames'],equipment:['wheels','wheelMat','frame','audience']};
+ const facetNames={brand:'品牌',electric:'電輔類型',drive:'驅動形式',transmission:'傳動方式',motorNames:'馬達廠牌',wheels:'輪徑',wheelMat:'輪組材質',frame:'車架材質',audience:'適用族群'};
+ const fieldsByGroup={brand:['brand'],electric:['electric','drive','motorNames'],equipment:['wheels','wheelMat','frame','audience'],transmission:['transmission']};
  const fieldSet={price:['priceMin','priceMax'],fit:['height','stackMin','stackMax','reachMin','reachMax']};
  const first=v=>typeof v==='number'&&Number.isFinite(v);
  const value=(f,k)=>f[k]===null||f[k]===undefined||f[k]===''?null:Number(f[k]);
@@ -53,11 +67,12 @@ window.BIKE_MARKET_FILTERS=(()=>{
   });
  }
  function counts(rows,f,k){
-  const map=new Map((f[k]||[]).map(v=>[v,0]));
+  const map=new Map((k==='transmission'?transmissionOptions:(f[k]||[])).map(v=>[v,0]));
   for(const b of rows){
    for(const v of values(b,k))if(!map.has(v))map.set(v,0);
    if(match(b,f,k))for(const v of values(b,k))map.set(v,(map.get(v)||0)+1);
   }
+  if(k==='transmission')return [...map.entries()];
   return [...map.entries()].sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true}));
  }
  function histogram(a,n=14){

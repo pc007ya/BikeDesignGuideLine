@@ -1234,7 +1234,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
           ${pair('stackMin','stackMax','Stack 堆高','mm',250,1200)}
           ${pair('reachMin','reachMax','Reach 前伸量','mm',150,950)}`;
       }else{
-        body.innerHTML=(F.fieldsByGroup[activeGroup]||[]).map(key=>{
+        body.innerHTML=(activeGroup==='transmission'?'<p class="market-advanced-note">僅篩選有明確傳動規格的車款。</p>':'')+(F.fieldsByGroup[activeGroup]||[]).map(key=>{
           const options=F.counts(rows,draft,key);
           return `<fieldset><legend>${F.facetNames[key]}</legend><div class="market-facet-options">
             ${options.length?options.map(([v,n])=>`<label><input type="checkbox" data-facet="${key}" value="${h(v)}" ${draft[key]?.includes(v)?'checked':''}><span>${h(v)} <small>${n}</small></span></label>`).join(''):'<p class="market-advanced-note">目前沒有可核對的選項。</p>'}

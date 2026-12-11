@@ -102,3 +102,23 @@ for(const id of repairIds){
 }
 const market=fs.readFileSync('js/market-view.js','utf8');
 assert.doesNotMatch(market,/market-documented-only|documentedOnly/);
+
+// Final-drive filter is independent of motor position, gear count and hub type.
+{
+ const chain='鏈條 Chain',belt='皮帶 Belt',match=(r,t)=>f.match(r,{transmission:[t]});
+ const sample=(s,d)=>({summarySpecs:s,detailedSpecs:d});
+ assert.ok(match(sample({}, {chain:'Shimano CN-M6100'}),chain));
+ assert.ok(match(sample({}, {chain:'Gates CDC 125T'}),belt));
+ assert.ok(match(sample({}, {belt:'Gates CDX'}),belt));
+ assert.ok(match(sample({drivetrain:'Gates Carbon Belt Drive'},{}),belt));
+ for(const r of [sample({drivetrain:'1x12',motor:'Mid-drive'},{}),sample({groupset:'Enviolo CVT'},{}),sample({groupset:'Shimano Alfine'},{}),sample({drivetrain:'chain or belt'},{}),sample({}, {chain:'未公布'}),sample({}, {chain:'Shimano CN-M6100',belt:'Gates CDX'})]){
+  assert.ok(!match(r,chain)&&!match(r,belt)&&f.match(r,{}));
+ }
+ assert.ok(match(rows.find(x=>x.id==='2027-trek-charter-5s-lowstep'),belt));
+ assert.ok(match(rows.find(x=>x.id==='2026-aventon-soltera-3-adv'),belt));
+ assert.ok(match(rows.find(x=>x.id==='2025-amflow-pl-carbon-pro'),chain));
+ assert.equal(f.counts([],{},'transmission').length,2);
+ const [c,b]=[chain,belt].map(t=>rows.filter(x=>match(x,t)).length);
+ assert.equal(rows.filter(x=>f.match(x,{transmission:[chain,belt]})).length,c+b);
+ console.log({chain:c,belt:b,unclassified:rows.length-c-b});
+}
