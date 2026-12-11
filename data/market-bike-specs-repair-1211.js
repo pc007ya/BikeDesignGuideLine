@@ -2584,5 +2584,105 @@
     "frameMaterial": "碳纖",
     "electric": false,
     "checkedAt": "2026-12-11"
+  },
+  "2024-norco-fluid-vlt-c2-140-lyrik": {
+    "image": "assets/bikes/archive/norco/2024-norco-fluid-vlt-c2-140-lyrik.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-fluid-vlt-c2-140-rs-lyrik-select-purple-full.jpg"
+  },
+  "2024-norco-fluid-vlt-c2-140-performance": {
+    "image": "assets/bikes/archive/norco/2024-norco-fluid-vlt-c2-140-performance.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-fluid-vlt-c2-140-fox-pse-purple-full.jpg"
+  },
+  "2024-norco-fluid-vlt-c2-140-rhythm": {
+    "image": "assets/bikes/archive/norco/2024-norco-fluid-vlt-c2-140-rhythm.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-fluid-vlt-c2-140-fox-rhythm-green-full.jpg"
+  },
+  "2024-norco-fluid-vlt-c3-140": {
+    "image": "assets/bikes/archive/norco/2024-norco-fluid-vlt-c3-140.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-fluid-vlt-c3-140-blue-full.jpg"
+  },
+  "2024-norco-optic-a1": {
+    "image": "assets/bikes/archive/norco/2024-norco-optic-a1.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-optic-a1-yellow-main-full.jpg"
+  },
+  "2024-norco-optic-a2": {
+    "image": "assets/bikes/archive/norco/2024-norco-optic-a2.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-optic-a2-grey-main-full.jpg"
+  },
+  "2024-norco-optic-c1": {
+    "image": "assets/bikes/archive/norco/2024-norco-optic-c1.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24_optic_c1_29_black_main-full.jpg"
+  },
+  "2024-norco-optic-c2": {
+    "image": "assets/bikes/archive/norco/2024-norco-optic-c2.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-optic-c2-29-grey-main-full.jpg"
+  },
+  "2024-norco-optic-c2-mx": {
+    "image": "assets/bikes/archive/norco/2024-norco-optic-c2-mx.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-optic-c2-mx-purple-main-full.jpg"
+  },
+  "2024-norco-optic-c3": {
+    "image": "assets/bikes/archive/norco/2024-norco-optic-c3.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-optic-c3-29-red-main-full.jpg"
+  },
+  "2024-norco-range-vlt-a1": {
+    "image": "assets/bikes/archive/norco/2024-norco-range-vlt-a1.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24_range_vlt_a1_red_main-full.jpg"
+  },
+  "2024-norco-range-vlt-c1": {
+    "image": "assets/bikes/archive/norco/2024-norco-range-vlt-c1.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-range-vlt-c1-purple-theloamwolf-award-2024-main.jpg"
+  },
+  "2024-norco-range-vlt-c2": {
+    "image": "assets/bikes/archive/norco/2024-norco-range-vlt-c2.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24_range_vlt_c2_silver_main-full.jpg"
+  },
+  "2024-norco-shore-a-park-boxxer": {
+    "image": "assets/bikes/archive/norco/2024-norco-shore-a-park-boxxer.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24_shore_park_boxxer_green_main-full.jpg"
+  },
+  "2024-norco-sight-a1": {
+    "image": "assets/bikes/archive/norco/2024-norco-sight-a1.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-sight-a1-29-black-gold-main-full.jpg"
+  },
+  "2024-norco-sight-a1-mx": {
+    "image": "assets/bikes/archive/norco/2024-norco-sight-a1-mx.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-sight-a1-mx-silver-green-main-full.jpg"
+  },
+  "2024-norco-sight-a2": {
+    "image": "assets/bikes/archive/norco/2024-norco-sight-a2.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-sight-a2-29-orange-yellow-main-full.jpg"
+  },
+  "2024-norco-sight-a2-mx": {
+    "image": "assets/bikes/archive/norco/2024-norco-sight-a2-mx.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-sight-a2-mx-orange-yellow-main-full_002.jpg"
+  },
+  "2024-norco-sight-c-se": {
+    "image": "assets/bikes/archive/norco/2024-norco-sight-c-se.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-sight-c-se-29-gold-white-main-full.jpg"
+  },
+  "2024-norco-sight-c-se-mx": {
+    "image": "assets/bikes/archive/norco/2024-norco-sight-c-se-mx.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-sight-c-se-mx-grey-silver-main-full.jpg"
+  },
+  "2024-norco-sight-c1-mx": {
+    "image": "assets/bikes/archive/norco/2024-norco-sight-c1-mx.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24_sight_c1_mx_white_yellow_loamwolfbadge-full.jpg"
+  },
+  "2024-norco-sight-c2": {
+    "image": "assets/bikes/archive/norco/2024-norco-sight-c2.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-sight-c2-29-black-main-full.jpg"
+  },
+  "2024-norco-sight-c3": {
+    "image": "assets/bikes/archive/norco/2024-norco-sight-c3.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-sight-c3-29-brown-red-main-full.jpg"
+  },
+  "2024-norco-sight-c3-mx": {
+    "image": "assets/bikes/archive/norco/2024-norco-sight-c3-mx.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-sight-c3-mx-black-main-full.jpg"
+  },
+  "2024-norco-sight-vlt-c1": {
+    "image": "assets/bikes/archive/norco/2024-norco-sight-vlt-c1.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24_sight_vlt_c1_green_main-full_001.jpg"
   }
 }; for(const row of window.BIKE_GUIDE_DATA.marketBikes){if(Object.hasOwn(patch,row.id))Object.assign(row,patch[row.id]);}})();
