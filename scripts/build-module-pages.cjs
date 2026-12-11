@@ -16,7 +16,7 @@ const modules = {
   market: ['market', '參考市售產品', [
     'data/market-bikes.js', 'data/market-bikes-archive.js', 'data/market-bikes-archive-r2.js',
     'data/market-bike-specs-aventon-r3.js', 'data/market-bikes-gravel.js', 'data/market-bike-specs-cube-r4.js',
-    'js/market-filters.js', 'js/market-view.js?v=module-pages-r1'
+    'js/market-filters.js', 'js/market-view.js?v=market-no-coverage-toggle-r1'
   ]]
 };
 for (const [id, [slug, title, assets]] of Object.entries(modules)) {

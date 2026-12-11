@@ -20,7 +20,6 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     year: 'all',
     search: '',
     sortBy: 'spec-desc',
-    documentedOnly: false,
     page: 1,
     compareIds: [],
     selectedSizes: {}, // { bikeId: 'M' }
@@ -1307,10 +1306,8 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       return true;
     });
 
-    const panelRows=uiState.documentedOnly?filtered.filter(b=>coverageScore(b)===2):filtered;
+    const panelRows=filtered;
     filtered=filtered.filter(b=>F.match(b,uiState.facets));
-    const documentedCount=filtered.filter(b=>coverageScore(b)===2).length;
-    if(uiState.documentedOnly)filtered=filtered.filter(b=>coverageScore(b)===2);
     filtered.sort((a, b) => {
       if (uiState.sortBy === 'price-asc') return (a.priceUsd || 99999) - (b.priceUsd || 99999);
       if (uiState.sortBy === 'price-desc') return (b.priceUsd || 0) - (a.priceUsd || 0);
@@ -1366,7 +1363,6 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
           ${F.groups.map(g=>{const n=F.active(uiState.facets,g.key);return `<button type="button" data-filter-group="${g.key}" class="cat-pill ${n?'active':''}" aria-haspopup="dialog">${g.label}${n?` <small>${n}</small>`:''}</button>`;}).join('')}
           <button type="button" class="market-clear-all" data-market-clear-all ${F.groups.some(g=>F.active(uiState.facets,g.key))?'':'hidden'}>清除進階篩選</button>
         </div>
-        <label class="market-documented-toggle"><input id="market-documented-only" type="checkbox" ${uiState.documentedOnly?'checked':''}> 只看有規格和車照（${documentedCount}）</label>
         <dialog id="market-filter-dialog" class="market-filter-dialog" aria-labelledby="market-filter-dialog-title">
           <form class="market-advanced-form">
             <div class="market-advanced-head"><h3 id="market-filter-dialog-title"></h3><button type="button" data-filter-close aria-label="關閉篩選">×</button></div>
@@ -1414,7 +1410,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
               </div>
             </article>
           `;
-        }).join('') : `<div class="surface surface-pad" style="grid-column:1/-1;text-align:center;color:var(--text-secondary);">${uiState.documentedOnly?'這個篩選範圍沒有同時具備規格和車照的車款，可取消勾選查看待補資料。':'找不到符合條件的車款，請清除篩選條件再試。'}</div>`}
+        }).join('') : `<div class="surface surface-pad" style="grid-column:1/-1;text-align:center;color:var(--text-secondary);">找不到符合條件的車款，請清除篩選條件再試。</div>`}
       </div>
     `;
 
@@ -1445,7 +1441,6 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       uiState.page=1;
       render(container);
     });
-    container.querySelector('#market-documented-only').addEventListener('change',e=>{uiState.documentedOnly=e.target.checked;uiState.page=1;render(container);});
     container.querySelector('#market-sort-select').addEventListener('change', e => {
       uiState.sortBy = e.target.value;
       uiState.page=1;

@@ -2687,7 +2687,6 @@ body {
 .market-card-specs dt{flex:none;font-weight:600}
 .market-card-specs dd{min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .market-card-unverified{display:block;margin-top:.45rem;color:var(--text-muted)}
-.market-documented-toggle{display:inline-flex;align-items:center;gap:.38rem;font-size:.79rem;margin:.5rem 0}
 
 .market-advanced-triggers{display:flex;gap:.38rem;align-items:center;flex-wrap:wrap;margin:.58rem 0 .1rem}
 .market-advanced-triggers .cat-pill{min-height:34px}
