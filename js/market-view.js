@@ -498,15 +498,38 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
   // =========================================================================
   // Overlaid Parametric Geometry Wireframe SVG (99spokes Rigid + Thin Red Line)
   // =========================================================================
+  // Rendering proxies, not mounted tire diameters. Parse front/rear independently.
+  function overlayWheelPair(sizeValue, modelValue, category, stockWidth) {
+    function parseWheelPair(value, familySummary) {
+      const clean = String(value || '').toLowerCase().replace(/[″”]/g, '"').replace(/／/g, '/');
+      if (familySummary && /size split|[（(]\s*(?:xs|s|m|l|xl|s[1-6])\b|\b(?:xs|s|m|l|xl|s[1-6])\b\s*(?:[：:]|[-–、/])/i.test(clean)) return null;
+      const tokens = [...clean.matchAll(/(?:^|[^\d.])(700(?:\s*[x×]\s*\d{2})?\s*c|650b|29(?:er)?|27\.5|26)(?![\d.])/g)]
+        .map(m => m[1].startsWith('700') ? '700c' : m[1] === '650b' ? '27.5' : m[1].replace('er', ''));
+      if (tokens.length === 2) {
+        // Combined 700C / 29 labeling denotes the shared diameter class, not MX.
+        if (tokens.includes('700c') && tokens.includes('29')) return ['700c','700c'];
+        return tokens;
+      }
+      const mx = /\b(mx|mullet)\b/.test(clean) && !/compatible|相容/.test(clean);
+      if (tokens.length === 1 && !mx) return [tokens[0], tokens[0]];
+      if (mx && tokens.length <= 1) return ['29','27.5'];
+      return null;
+    }
+    const [front, rear] = parseWheelPair(sizeValue, false) || parseWheelPair(modelValue, true) ||
+      (['road','gravel'].includes(category) ? ['700c','700c'] : ['29','29']);
+    const radius = kind => kind === '700c' && Number.isFinite(stockWidth) && stockWidth >= 18 && stockWidth <= 80
+      ? 311 + stockWidth : ({'700c':342,'29':372,'27.5':354,'26':332}[kind]);
+    return [radius(front), radius(rear)];
+  }
+
   function buildGeoOverlaySvg(comparedBikes, activeGeoKey) {
     const W = 460;
     const H = 315;
     const key = activeGeoKey || uiState.hoverGeoKey || 'stack';
-    const alignGround = uiState.geoAlign === 'ground' || key === 'bbHeight' || key === 'standover' || key === 'trail';
+    const alignGround = uiState.geoAlign === 'ground';
 
     // Step 1: Compute strictly rigid 2D coordinates in mm (X right, Y up).
-    // Both front & rear tires ALWAYS rest on the exact same horizontal ground plane (y = groundY)
-    // so multi-bike overlays NEVER suffer from rotation/tilt distortion.
+    // Each outline translates rigidly; both tires touch its own ground line.
     const models = comparedBikes.map((b, idx) => {
       if (!canDrawArchive(b)) return null;
       const sz = getSelectedSize(b);
@@ -516,21 +539,15 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       const reach = g.reach || 450;
       const stack = g.stack || 620;
       const cs = g.chainstay || 440;
-      const wheelStr = String(g.wheels || b.summarySpecs.wheelSize || '29');
-      const isRoad = ['road','gravel'].includes(b.category) || wheelStr.includes('700');
-      const is26 = wheelStr.includes('26');
-      const isMX = /mx|mullet|27\.5/i.test(wheelStr) && !wheelStr.startsWith('29" / 29');
-      const stockWidth=b.category==='gravel'?(Number.isFinite(b.stockTireWidthMm)?b.stockTireWidthMm:Number(String(b.detailedSpecs?.tires||'').match(/\b(\d{2})(?:\s*c\b|-622\b)/i)?.[1])):null;
-      // Gravel wheel outline is schematic: 622 mm bead seat + published stock tire width.
-      const gravelRadius=stockWidth?311+stockWidth:null;
-      const rFront = gravelRadius??(isRoad ? 342 : is26 ? 332 : 372);
-      const rRear = gravelRadius??(isRoad ? 342 : is26 ? 332 : (isMX ? 354 : 372));
-
-      // Single consistent BB height above ground (mm) so both wheels stay strictly level on ground
-      const bbDrop = g.bbDrop != null
-        ? g.bbDrop
-        : (g.bbHeight != null ? Math.max(5, rRear - g.bbHeight) : (isRoad ? 70 : 32));
-      const bbHeight = b.category==='gravel'&&Number.isFinite(g.bbHeight)?g.bbHeight:Math.max(220, rRear - bbDrop);
+      const wheelStr = String(g.wheels || b.summarySpecs.wheelSize || '');
+      const isRoad = ['road','gravel'].includes(b.category) || /700\s*c/i.test(wheelStr);
+      const stockWidth = Number.isFinite(b.stockTireWidthMm) ? b.stockTireWidthMm
+        : Number(String(b.detailedSpecs?.tires || '').match(/\b(\d{2})(?:\s*c\b|-622\b)/i)?.[1]);
+      const [rFront, rRear] = overlayWheelPair(g.wheels, b.summarySpecs.wheelSize, b.category, stockWidth);
+      const hasOfficialBbHeight = Number.isFinite(g.bbHeight) && g.bbHeight > 0;
+      // Without an OEM height, use a schematic baseline. Do not reinterpret a negative OEM drop.
+      const nominalDrop = Number.isFinite(g.bbDrop) && g.bbDrop >= 0 ? g.bbDrop : (isRoad ? 70 : 32);
+      const bbHeight = hasOfficialBbHeight ? g.bbHeight : rRear - nominalDrop;
 
       const htaDeg = g.headTubeAngle || (isRoad ? 73.0 : 65.0);
       const staDeg = g.seatTubeAngle || (isRoad ? 73.5 : 76.5);
@@ -590,7 +607,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       const barY = htTopY + 18 + Math.sin(stemAng) * stemLen;
 
       return {
-        bike: b, idx, sz, g, col,
+        bike: b, idx, sz, g, col, hasOfficialBbHeight,
         bbX, bbY, groundY, rx, ry, fx, fy, rFront, rRear,
         htTopX, htTopY, htBotX, htBotY,
         stTopX, stTopY, spX, spY, ssX, ssY,
@@ -622,11 +639,13 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       const stTx = sx(m.stTopX), stTy = sy(m.stTopY), spx = sx(m.spX), spy = sy(m.spY);
       const ssx = sx(m.ssX), ssy = sy(m.ssY);
       const rR = m.rRear * sc, rF = m.rFront * sc;
+      const ownGround = sy(m.groundY);
 
       return `
-        <g stroke="${m.col}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${m.idx === 0 ? 0.92 : 0.72}">
-          <circle cx="${rx.toFixed(1)}" cy="${ry.toFixed(1)}" r="${rR.toFixed(1)}" stroke-width="3.2" opacity="0.62"/>
-          <circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="${rF.toFixed(1)}" stroke-width="3.2" opacity="0.62"/>
+        <g data-geo-bike="${m.bike.id}" data-geo-size-value="${h(m.sz)}" stroke="${m.col}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${m.idx === 0 ? 0.92 : 0.72}">
+          ${!alignGround && Math.abs(ownGround - sy(models[0].groundY)) > 0.2 ? `<line x1="${(rx-rR).toFixed(1)}" x2="${(fx+rF).toFixed(1)}" y1="${ownGround.toFixed(1)}" y2="${ownGround.toFixed(1)}" stroke-width="1" stroke-dasharray="3 4" opacity="0.6"/>` : ''}
+          <circle data-geo-wheel="rear" cx="${rx.toFixed(1)}" cy="${ry.toFixed(1)}" r="${rR.toFixed(1)}" stroke-width="3.2" opacity="0.62"/>
+          <circle data-geo-wheel="front" cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="${rF.toFixed(1)}" stroke-width="3.2" opacity="0.62"/>
           <line x1="${rx.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${bbx.toFixed(1)}" y2="${bby.toFixed(1)}" stroke-width="3"/>
           <line x1="${rx.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${ssx.toFixed(1)}" y2="${ssy.toFixed(1)}" stroke-width="2.6"/>
           <line x1="${bbx.toFixed(1)}" y1="${bby.toFixed(1)}" x2="${stTx.toFixed(1)}" y2="${stTy.toFixed(1)}" stroke-width="3.2"/>
@@ -714,13 +733,15 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
         break;
       }
       case 'bbDrop':
+        // A mixed-wheel reference axle is not identifiable from a bare OEM number.
+        if (m.rFront !== m.rRear || !Number.isFinite(m.g.bbDrop) || Math.abs(Math.abs(m.ry - m.bbY) - Math.abs(m.g.bbDrop)) > 0.1) break;
         redOverlay = `
           <line x1="${rx.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${fx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="${RED}" stroke-width="1.1" stroke-dasharray="4 3"/>
           ${redLine(bbx, ry, bbx, bby)}
         `;
         break;
       case 'bbHeight':
-        redOverlay = redLine(bbx, gY, bbx, bby);
+        if (m.hasOfficialBbHeight) redOverlay = redLine(bbx, gY, bbx, bby);
         break;
       case 'frontCenter':
         redOverlay = redLine(bbx, bby, fx, fy);
@@ -755,6 +776,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
         break;
       }
       case 'standover': {
+        if (!Number.isFinite(m.g.standover)) break;
         const sox = sx(m.soX), soy = sy(m.soY);
         redOverlay = redLine(sox, gY, sox, soy);
         break;
@@ -790,13 +812,13 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     }
 
     return `
-      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;" role="img" aria-label="車架幾何動態疊圖比較">
+      <svg data-geo-alignment="${alignGround ? 'ground' : 'bb'}" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;" role="img" aria-label="車架幾何動態疊圖比較">
         <!-- Ground line -->
         <line x1="16" y1="${gY.toFixed(1)}" x2="${W - 16}" y2="${gY.toFixed(1)}" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="5 4"/>
         ${wireframes}
-        ${redOverlay}
+        ${redOverlay ? `<g data-geo-highlight="${key}">${redOverlay}</g>` : ''}
         <text x="16" y="18" font-size="10.5" font-family="JetBrains Mono, monospace" font-weight="700" fill="${RED}">
-          ● 紅線標示：${key.toUpperCase()}（${alignGround ? '地面水平對齊' : 'BB 五通對齊'}）
+          ● ${redOverlay ? `紅線：${key.toUpperCase()}` : `${key.toUpperCase()} 無可標示的尺寸基準`}（${alignGround ? '地面對齊' : '五通對齊'}）
         </text>
       </svg>
     `;
@@ -1761,7 +1783,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
           <div>
             <div class="section-kicker">GEOMETRY COMPARISON</div>
             <h3 style="margin:0;font-size:1.25rem;">幾何疊圖與多尺寸對照 (Geometry)</h3>
-            <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:2px;">所有車款皆水平接地對齊不旋轉歪斜；滑鼠移過或點擊右側任一幾何列，左側即以 99spokes 紅色細線標示該項幾何。未核得必要尺寸的配置只列數字、不繪圖。</div>
+            <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:2px;">點選幾何項目可看標線。輪胎與接地輪廓為示意，尺寸以原廠表格為準。</div>
           </div>
           <div style="display:flex;gap:6px;">
             <button type="button" class="cat-pill ${uiState.geoAlign === 'bb' ? 'active' : ''}" data-geo-align="bb">五通 BB 對齊</button>
@@ -1771,7 +1793,6 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
 
         <div class="cmp-geo-layout">
           <div class="cmp-geo-left">
-            ${bikes.some(b=>b.category==='gravel')?'<p class="market-advanced-note">Gravel 輪胎輪廓依原配胎寬示意，非實測外徑；表列幾何以原廠數值為準。</p>':''}
             <div class="geo-svg-stage" id="cmp-geo-svg-wrap">${buildGeoOverlaySvg(bikes, activeGeoMeta.key)}</div>
             <div id="cmp-geo-delta-wrap">${buildGeoDeltaReadout(bikes, activeGeoMeta.key, activeGeoMeta.label, activeGeoMeta.unit)}</div>
           </div>

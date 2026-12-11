@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const scope={window:{}};
 vm.createContext(scope);
-for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js','data/market-bike-specs-repair-1211.js','data/market-bikes-canyon-r124.js','data/market-bikes-canyon-lux.js','data/market-bikes-canyon-trail.js','data/market-bikes-canyon-exceed.js','data/market-bikes-canyon-neuron.js','data/market-bike-transmission.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
+for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js','data/market-bike-specs-repair-1211.js','data/market-bikes-canyon-r124.js','data/market-bikes-canyon-lux.js','data/market-bikes-canyon-trail.js','data/market-bikes-canyon-exceed.js','data/market-bikes-canyon-neuron.js','data/market-bikes-canyon-spectral-24.js','data/market-bike-transmission.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
 const rows=scope.window.BIKE_GUIDE_DATA.marketBikes;
 const slots=new Set();
 for(const r of rows){
@@ -47,7 +47,7 @@ for(const b of rows.filter(r=>r.image?.startsWith('assets/bikes/archive/aventon/
  assert.equal(raw.toString('ascii',8,12),'WEBP',b.id);
  assert.ok(raw.length<=90000,b.id);
 }
-assert.equal(rows.length,941);
+assert.equal(rows.length,949);
 vm.runInContext(fs.readFileSync('js/market-filters.js','utf8'),scope);
 const f=scope.window.BIKE_MARKET_FILTERS;
 const gravel=rows.filter(x=>x.category==='gravel');
@@ -206,3 +206,18 @@ assert.equal(ex.geometry.M.wheelbase,1156);
 assert.equal(exg.geometry.M.wheelbase,1126);
 assert.ok(!exg.geometry.XS && ex.geometry.XS);
 assert.ok(ex.image!==exg.image);
+
+const spectral24=rows.filter(x=>x.year===2024&&x.brand==='Canyon'&&x.wheelConfiguration);
+assert.equal(spectral24.length,8);
+assert.equal(new Set(spectral24.map(x=>x.image)).size,8);
+for (const sku of ['3637','3640','3643','3770']){
+  const pair=spectral24.filter(x=>x.sku===sku);
+  const mx=pair.find(x=>x.wheelConfiguration==='Mullet'), w29=pair.find(x=>x.wheelConfiguration==='29er');
+  assert.equal(pair.length,2);
+  assert.deepEqual(Object.keys(mx.geometry),['XS','S','M','L','XL']);
+  assert.deepEqual(Object.keys(w29.geometry),['S','M','L','XL']);
+  assert.deepEqual([mx.geometry.M.chainstay,mx.geometry.M.wheelbase],[429,1243]);
+  assert.deepEqual([w29.geometry.M.chainstay,w29.geometry.M.wheelbase],[437,1251]);
+  assert.equal(mx.weightKg,null);
+  assert.ok(w29.weightKg > 14 && mx.electric===false && w29.electric===false);
+}

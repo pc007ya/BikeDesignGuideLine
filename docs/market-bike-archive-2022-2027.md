@@ -121,3 +121,9 @@
 - 加入 [2027 Exceed CFR 4401 與 CFR Gravel 4583](https://media-centre.canyon.com/en-INT/267627-beyond-the-tape-canyon-expands-exceed-family-into-a-comprehensive-racing-lineup-that-covers-all-distances/)。兩款原廠產品照片標為 2027；新聞稿發表於 2026 年。同平台分開記錄：平把 MTB、100 mm 前叉、M 軸距 1156 mm；彎把 Gravel、60 mm 前叉、M 軸距 1126 mm。兩款皆使用量產 SKU 產品照，不採新聞稿的 Gravel 原型車照片。
 - 全站 941 筆，Canyon 67 筆（非電輔 MTB 26、E-MTB 21、Gravel 7、公路 2、都會電輔 11），全站 Gravel 23 筆。99spokes 搜尋未提供足以驗證的逐款結果，新增資料以原廠核對。
 - 下一批包含非電輔 Spectral 各輪徑與 Sender；同料號的 Mullet 與 29er 不能共用幾何，重量只標在原廠明示的輪徑、尺碼。
+
+### Canyon 2022–2027 增補｜第五批：Spectral M179 與輪徑疊圖
+- [2024 Spectral CF 技術手冊第 17 頁](https://d21buns5ku92am.cloudfront.net/69671/documents/54056-1708603055-240222_Canyon_Presskit_Spectral_CF_EN-e02d51.pdf) 的 CF 7、CF 8 CLLCTV、CF 9、CF LTD 擴為 8 筆輪徑配置。每筆各自採同 SKU、同輪徑的官方產品照和尺碼表，並保留共同料號；CF 9 的原廠新聞與技術手冊對變速器說法不同，兩者列註。
+- Mullet M：後下叉／軸距 429／1243 mm，XS–XL；29er M：437／1251 mm，S–XL。發表車重只列於 M 29er，不套給 Mullet。採原廠發表價格，非當前售價。全站 949 筆；Canyon 75 筆，其中非電輔 MTB 有 34 筆車款／輪徑配置。
+- 幾何疊圖前後輪分開處理，單一 27.5 不當成混輪。輪胎外徑是示意，不當成量測值；未公布五通高度不畫精確紅線，已公布的一律照官方值。選擇五通或地面對齊後，點選尺寸列不再偷偷改對齊。原始尺寸表不作改寫。
+- 375×667 與 1440×900 Chromium：檢查 27.5 小尺碼雙輪、Exceed 跨分類比較、Turbo Levo SL 2 S1 的五通高度 343 mm、以及 Spectral 雙輪徑的尺寸／輪廓和比較。
