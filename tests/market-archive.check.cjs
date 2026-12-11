@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const scope={window:{}};
 vm.createContext(scope);
-for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js','data/market-bike-specs-repair-1211.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
+for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js','data/market-bike-specs-repair-1211.js','data/market-bike-transmission.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
 const rows=scope.window.BIKE_GUIDE_DATA.marketBikes;
 const slots=new Set();
 for(const r of rows){
@@ -117,6 +117,14 @@ assert.doesNotMatch(market,/market-documented-only|documentedOnly/);
  assert.ok(match(rows.find(x=>x.id==='2027-trek-charter-5s-lowstep'),belt));
  assert.ok(match(rows.find(x=>x.id==='2026-aventon-soltera-3-adv'),belt));
  assert.ok(match(rows.find(x=>x.id==='2025-amflow-pl-carbon-pro'),chain));
+ for(const [id,t] of [
+  ['2027-amflow-ue-carbon',chain],['2027-amflow-ue-carbon-pro',belt],
+  ['2022-canyon-precede-on-al-7',belt],['2022-canyon-precede-on-al-7-st',belt],
+  ['2024-cube-editor-hybrid-slt-400x',belt]
+ ]){
+  const row=rows.find(x=>x.id===id);
+  assert.ok(match(row,t)&&!match(row,t===chain?belt:chain),id);
+ }
  assert.equal(f.counts([],{},'transmission').length,2);
  const [c,b]=[chain,belt].map(t=>rows.filter(x=>match(x,t)).length);
  assert.equal(rows.filter(x=>f.match(x,{transmission:[chain,belt]})).length,c+b);
