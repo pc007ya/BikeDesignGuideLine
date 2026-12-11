@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const scope={window:{}};
 vm.createContext(scope);
-for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js','data/market-bike-specs-repair-1211.js','data/market-bikes-canyon-r124.js','data/market-bike-transmission.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
+for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js','data/market-bike-specs-repair-1211.js','data/market-bikes-canyon-r124.js','data/market-bikes-canyon-lux.js','data/market-bike-transmission.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
 const rows=scope.window.BIKE_GUIDE_DATA.marketBikes;
 const slots=new Set();
 for(const r of rows){
@@ -47,7 +47,7 @@ for(const b of rows.filter(r=>r.image?.startsWith('assets/bikes/archive/aventon/
  assert.equal(raw.toString('ascii',8,12),'WEBP',b.id);
  assert.ok(raw.length<=90000,b.id);
 }
-assert.equal(rows.length,920);
+assert.equal(rows.length,925);
 vm.runInContext(fs.readFileSync('js/market-filters.js','utf8'),scope);
 const f=scope.window.BIKE_MARKET_FILTERS;
 const gravel=rows.filter(x=>x.category==='gravel');
@@ -142,4 +142,21 @@ for(const x of r124){
  const data=fs.readFileSync(x.image);
  assert.equal(data.toString('ascii',8,12),'WEBP');
  assert.ok(data.length<70000);
+}
+const lux=rows.filter(b=>b.brand==='Canyon'&&b.year===2027&&/^44(?:06|07|08|09|10)$/.test(b.sku));
+assert.deepEqual([...lux].map(x=>x.weightKg),[11.5,11.06,10.96,9.82,10.49]);
+assert.deepEqual([...lux].map(x=>x.geometry.L.stack),[609,607,607,607,607]);
+for(const x of lux){
+ assert.equal(x.category,'mtb');
+ assert.equal(f.match(x,{electric:['非電輔'],transmission:['鏈條 Chain']}),true);
+ assert.equal(x.electric,false);
+ assert.equal(Object.keys(x.geometry).length,5);
+ assert.equal(x.geometry.M.wheelbase,1185);
+ assert.equal(x.geometry.M.stack,597);
+ assert.equal(x.geometry.M.reach,455);
+ assert.ok(x.detailedSpecs.shock&&x.detailedSpecs.fork&&x.detailedSpecs.chain);
+ assert.match(x.yearSourceUrl,new RegExp('2027_FULL.*'+x.sku));
+ const data=fs.readFileSync(x.image);
+ assert.equal(data.toString('ascii',8,12),'WEBP');
+ assert.ok(data.length<80000);
 }

@@ -102,3 +102,9 @@
 - 缺口優先：既有 Canyon 公路只兩筆（Aeroad、Endurace AllRoad），2022/23 無 Gravel、無傳統 MTB，2024 僅 Lux Trail／Neuron:ONfly。續按 Aeroad、Ultimate、Endurace；Grail、Grizl；Exceed、Lux、Neuron、Spectral；Spectral:ON、Neuron:ON、Torque:ON；Commuter／Precede／Pathlite／Roadlite／Citylite 各世代及地區配置查證，不跨年複用規格。再對 99spokes 與原廠資料逐款補漏。
 - 2027 R124 Grizl 5（4443）、Grizl 6（4444）、Grizl 7 ESC（4445）是[原廠發表的三個配置](https://media-centre.canyon.com/en-INT/265595-canyon-presents-all-new-radically-refined-grizl-al/)。年式來自相同 SKU 的原廠 2027 圖片資產名稱；上市年為 2026。每筆含德國站價格（不轉 USD）、M 車重、正確鏈條與配備、七尺碼幾何、約 60 KB 本站 WebP。Grizl 6 德國站 12/11 €1,399 和原廠上市公告 €1,799 分開，無台灣價換算。每款 Drive 留未轉檔原廠 PSD、JPG 預覽、MD。
 - 公開資料預期全站 920 筆、Canyon 46 筆、Gravel 22 筆。Canyon 這批只完成 R124 一個世代，其他年份與配置仍待查。
+
+### Canyon 2022–2027 增補｜2026-12-11 第二批：MTB Lux World Cup M195
+- 增補前 Canyon MTB 只有 6 筆，全部是 MY2024 Lux Trail；和 E-MTB 分開統計，數量不同。
+- 新增 [原廠首發的五個配置](https://media-centre.canyon.com/en-INT/264438-no-limits-on-the-limit-canyon-launches-new-lux-world-cup-cfr/)：2027 Lux World Cup CF 9（4406）、CFR XT Di2（4407）、CFR X0 AXS（4408）、CFR XTR Di2（4409）、CFR XX SL AXS（4410）。以原廠同 SKU 的圖片資產核對 2027 年式；上市於 2026 年。五款各有獨立的配備、原廠圖、五尺碼幾何、M 車重與德國站價格；WebP 每張低於 80 KB，Drive 存原始 PSD＋JPG 預覽＋MD。
+- 尺碼 M 的 Stack／Reach／軸距為 597／455／1185 mm；L 車款官方有 609 mm（CF 9）與 607 mm（四款 CFR）之差，保留原始值，不以共用幾何覆蓋。Shimano Di2／SRAM AXS 電池不是電輔馬達。
+- 現為全站 925 筆、Canyon 51 筆（MTB 11、E-MTB 21）。後發的 CFR Ltd Flight Attendant 為另一配置；舊年式與新版 Lux Trail、Exceed、Grand Canyon、Neuron、Spectral、Stoic、Strive、Torque、Sender 尚待逐款核對。優先確認 E-MTB 改款的原始馬達與電池，禁止從同名舊款抄規格。
