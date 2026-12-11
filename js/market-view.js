@@ -13,7 +13,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
   ];
 
   const uiState = {
-    mode: 'browse', // 'browse' | 'compare'
+    mode: 'browse', // 'browse' | 'detail' | 'compare'
     category: 'all',
     globalCategory: null,
     facets: {},
@@ -257,7 +257,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     const bikes = uiState.compareIds.map(getBikeById).filter(Boolean);
     const inMarket = document.querySelector('#nav-market.active') !== null;
 
-    if ((!inMarket && bikes.length === 0) || (inMarket && uiState.mode === 'compare')) {
+    if (((!inMarket || uiState.mode === 'detail') && bikes.length === 0) || (inMarket && uiState.mode === 'compare')) {
       dock.style.display = 'none';
       return;
     }
@@ -302,14 +302,9 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     if (goBtn) {
       goBtn.addEventListener('click', () => {
         if (!uiState.compareIds.length) return;
-        uiState.mode = 'compare';
         const navBtn = document.getElementById('nav-market');
-        if (navBtn && !navBtn.classList.contains('active')) {
-          navBtn.click();
-        } else {
-          render(container);
-        }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (navBtn && !navBtn.classList.contains('active')) navBtn.click();
+        else goToCompare(container);
       });
     }
   }
@@ -331,11 +326,9 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     launchUnicornAnimation(sourceEl, bike);
 
     // Update button states cleanly without losing scroll position
-    if (uiState.mode === 'browse') {
-      updateBrowseButtons(container);
-    } else {
-      render(container);
-    }
+    if (uiState.mode === 'browse') updateBrowseButtons(container);
+    else if (uiState.mode === 'detail') syncDetailButton(container);
+    else render(container);
   }
 
   function removeFromCompare(bikeId, container) {
@@ -343,7 +336,8 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     if (uiState.mode === 'compare' && uiState.compareIds.length === 0) {
       uiState.mode = 'browse';
     }
-    render(container);
+    if(uiState.mode==='detail'){syncDetailButton(container);renderCompareDock(container);}
+    else render(container);
   }
 
   function plusIconSvg(isAdded) {
@@ -367,12 +361,14 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
         btn.style.background = SLOT_COLORS[idx];
         btn.style.borderColor = SLOT_COLORS[idx];
         btn.title = `已加入比較 #${idx + 1}（點擊移除）`;
+        btn.setAttribute('aria-label','從比較移除');
         btn.innerHTML = plusIconSvg(true);
       } else {
         btn.classList.remove('added');
         btn.style.background = '';
         btn.style.borderColor = '';
         btn.title = '加入比較 (Add to Compare)';
+        btn.setAttribute('aria-label','加入比較');
         btn.innerHTML = plusIconSvg(false);
       }
     });
@@ -1257,6 +1253,181 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     });
   }
 
+  // Product details are independent of the comparison basket.
+  let detailId = null;
+  let resumeList = null;
+  let wiredRoute = false;
+  const bikeURL = (id) => {
+    const u = new URL(location.href);
+    u.searchParams.delete('focus');
+    if(id) u.searchParams.set('bike',id);
+    else u.searchParams.delete('bike');
+    return u.pathname + u.search + u.hash;
+  };
+  const safeURL = (s) => {
+    if (!String(s??'').trim()) return '';
+    try { const u = new URL(s,document.baseURI); return ['http:','https:'].includes(u.protocol) ? u.href : ''; }
+    catch (_) { return ''; }
+  };
+  function goToCompare(container) {
+    if(!uiState.compareIds.length) return;
+    if(detailId){
+      history.replaceState(history.state,'',bikeURL(null));
+      detailId=null;
+    }
+    uiState.mode='compare';
+    render(container);
+    scrollTo(0,0);
+  }
+  function openDetail(id,container) {
+    if(!getBikeById(id))return;
+    resumeList={scroll:window.scrollY, id};
+    history.pushState({...history.state,bdgFromList:true},'',bikeURL(id));
+    detailId=id;
+    uiState.mode='detail';
+    render(container);
+    window.scrollTo(0,0);
+    container.querySelector('#market-bike-title')?.focus({preventScroll:true});
+  }
+  function restoreList(container) {
+    detailId=null;
+    uiState.mode='browse';
+    document.title='參考市售產品 | BikeDesignGuideLine';
+    render(container);
+    if(resumeList){
+      const link=[...container.querySelectorAll('[data-open-bike]')].find(a=>a.dataset.openBike===resumeList.id);
+      link?.focus({preventScroll:true});
+      window.scrollTo(0,resumeList.scroll);
+    }else window.scrollTo(0,0);
+  }
+  function wireDetailRoute(container,focusId) {
+    if(!wiredRoute){
+      wiredRoute=true;
+      const url=new URL(location.href);
+      detailId=url.searchParams.get('bike') || focusId || url.searchParams.get('focus');
+      if(getBikeById(detailId)){
+        uiState.mode='detail';
+        if(url.searchParams.has('focus'))history.replaceState(history.state,'',bikeURL(detailId));
+      }else if(detailId) {
+        detailId=null;
+        history.replaceState(history.state,'',bikeURL(null));
+      }
+      window.addEventListener('popstate',()=>{
+        const id=new URL(location.href).searchParams.get('bike');
+        if(id&&getBikeById(id)){
+          detailId=id;uiState.mode='detail';render(container);window.scrollTo(0,0);
+          container.querySelector('#market-bike-title')?.focus({preventScroll:true});
+        }else restoreList(container);
+      });
+    }else if(focusId&&getBikeById(focusId))openDetail(focusId,container);
+  }
+  const detailTerm = (label,value) => '<div><dt>'+h(label)+'</dt><dd>'+h(value)+'</dd></div>';
+  const available = value => ['string','number'].includes(typeof value) && String(value).trim() && !/^(?:—|-|未查得|未公布|n\/a)$/i.test(String(value).trim());
+  function renderBikeDetail(container) {
+    const b=(window.BIKE_GUIDE_DATA.marketBikes || []).find(r=>r.id===detailId);
+    if(!b){restoreList(container);return;}
+    const sb=archiveSafe(b);
+    const s=b.summarySpecs||{},d=b.detailedSpecs||{},geom=b.geometry||{},fit=b.fitRangesCm||{};
+    const sz=getSelectedSize(sb), added=uiState.compareIds.includes(b.id);
+    const price=formatPrice(b), label=b.year+' '+b.brand+' '+b.model;
+    document.title=label+' | BikeDesignGuideLine';
+    const fitText=v=>Array.isArray(v)&&v.some(Number.isFinite)
+      ? (v[0]==null?'≤ '+v[1]:v[1]==null?'≥ '+v[0]:v[0]+'–'+v[1])+' cm' : '';
+    const summary=[
+      ['車架',s.frame],['前叉',s.fork],['後避震',s.shock],['前／後行程',[s.frontTravel,s.rearTravel].filter(available).join('／')],
+      ['輪徑',s.wheelSize],['變速套件',s.groupset],['傳動',s.drivetrain],['煞車',s.brakes],['馬達',s.motor],['電池',s.battery]
+    ].filter(([,v])=>available(v));
+    const groups=[
+      ['車架與座艙',[['車架','frame'],['前叉','fork'],['後避震','shock'],['後避震安裝尺寸','shockFit'],['龍頭','stem'],['車把','handlebar'],['座墊','saddle'],['座管','seatpost'],['把套／把帶','grips']]],
+      ['傳動與煞車',[['前變速器','frontDerailleur'],['後變速器','rearDerailleur'],['曲柄／大盤','crank'],['變把','shifters'],['飛輪','cassette'],['鏈條','chain'],['皮帶','belt'],['煞車','brakes'],['碟盤','rotors'],['五通','bb']]],
+      ['輪組與外胎',[['輪組','rims'],['前輪組','frontWheel'],['後輪組','rearWheel'],['外胎','tires'],['輪組材質','wheelMaterial'],['原配胎寬','stockTireWidthMm'],['最大胎寬','maxTireClearanceMm']]],
+      ['電輔系統',[['馬達','motor'],['標準扭矩','motorTorqueStandard'],['可選扭矩','motorTorqueOptional'],['電池','battery'],['顯示器','display'],['充電器','charger']]]
+    ];
+    const used=new Set(groups.flatMap(([,fields])=>fields.map(([,k])=>k)));
+    const componentGroups=groups.map(([name,fields])=>[name,fields.map(([caption,k])=>{
+      const raw=b[k]??d[k]??s[k]??(k==='rims'?s.wheels:undefined);
+      return [caption,available(raw)&&k.endsWith('Mm')?raw+' mm':raw];
+    }).filter(([,v])=>available(v))]);
+    const extra=Object.entries(d).filter(([k,v])=>!used.has(k)&&available(v));
+    if(extra.length)componentGroups.push(['其他配備',extra]);
+    const geoFields=[['輪徑','wheels',''],['Stack 堆高','stack',' mm'],['Reach 前伸量','reach',' mm'],
+      ['上管水平長','topTube',' mm'],['立管長','seatTube',' mm'],['座管角','seatTubeAngle','°'],['頭管長','headTube',' mm'],['頭管角','headTubeAngle','°'],
+      ['五通下沉','bbDrop',' mm'],['五通高度','bbHeight',' mm'],['前中心距','frontCenter',' mm'],['後下叉長','chainstay',' mm'],['軸距','wheelbase',' mm'],
+      ['前叉偏移','rake',' mm'],['拖曳距','trail',' mm'],['跨高','standover',' mm'],['龍頭長','stem',' mm'],['曲柄長','crank',' mm'],['車把寬','handlebar',' mm']];
+    const geometryHTML=() => {
+      const size=getSelectedSize(sb),g=geom[size]||{};
+      const entries=geoFields.filter(([,k])=>available(g[k])).map(([l,k,u])=>detailTerm(l,String(g[k])+u));
+      const hint=fitText(fit[size]);
+      const drawable=['reach','stack','chainstay','headTubeAngle','seatTubeAngle','headTube','seatTube','wheelbase'].every(k=>Number.isFinite(g[k]))
+        && (Number.isFinite(g.bbDrop)||Number.isFinite(g.bbHeight)) && Boolean(g.wheels||s.wheelSize);
+      return (hint?'<p class="bdg-bike-fit">原廠建議身高 '+h(hint)+'</p>':'')+
+        (drawable?'<div class="bdg-bike-schematic">'+buildGeoOverlaySvg([sb],'stack')+'<small>車架輪廓為示意，尺寸以下表為準。</small></div>':'')+
+        (entries.length?'<dl class="bdg-bike-facts">'+entries.join('')+'</dl>':'<p class="bdg-bike-muted">尚無可核對的原廠幾何。</p>');
+    };
+    const brand=safeURL(b.brandUrl||'');
+    const links=[...new Set([...(b.sourceUrls||[]),b.yearSourceUrl].filter(Boolean))].map(safeURL).filter(u=>u&&u!==brand);
+    container.innerHTML=`
+      <article class="bdg-bike-detail" data-market-detail="${h(b.id)}">
+        <a class="bdg-bike-back" id="market-bike-back" href="${h(bikeURL(null))}">← 返回車款列表</a>
+        <header class="surface bdg-bike-hero">
+          <div class="bdg-bike-photo">${bikeImage({...b,image:b.image?h(safeURL(b.image)):''},h(label))}</div>
+          <div class="bdg-bike-intro">
+            <p class="bdg-bike-kicker">${h(b.year)}${b.yearKind==='launch'?' 上市':''} · ${h(b.brand)} · ${h(getCategoryLabel(b.category))}</p>
+            <h1 id="market-bike-title" tabindex="-1">${h(b.model)}</h1>
+            <p class="bdg-bike-price">${available(price)?h(price):'售價未核實'}</p>
+            <p class="bdg-bike-meta">${[b.sku?'料號 '+b.sku:null,Number.isFinite(b.weightKg)?b.weightKg+' kg'+(b.weightSize?'（'+b.weightSize+'）':''):null,knownSpec(b)?'配置等級 '+b.specLevel.toFixed(1):null].filter(Boolean).map(h).join(' · ')}</p>
+            <div class="bdg-bike-actions">
+              <button type="button" class="btn-secondary" id="market-detail-add" aria-pressed="${added}">${added?'✓ 已加入比較':'＋ 加入比較'}</button>
+              ${brand?`<a class="btn-secondary" href="${h(brand)}" target="_blank" rel="noopener">原廠頁 ↗</a>`:''}
+            </div>
+          </div>
+        </header>
+        <nav class="bdg-bike-jumps" aria-label="車款詳細資訊">
+          <button type="button" data-bike-jump="overview">概要</button><button type="button" data-bike-jump="specs">配備</button><button type="button" data-bike-jump="geometry">幾何</button>
+        </nav>
+        <section class="surface bdg-bike-panel" id="bike-detail-overview">
+          <h2>車款概要</h2>
+          ${available(b.analysis)?`<p class="bdg-bike-analysis">${h(b.analysis)}</p>`:''}
+          ${summary.length?`<dl class="bdg-bike-facts">${summary.map(([l,v])=>detailTerm(l,v)).join('')}</dl>`:`<p class="bdg-bike-muted">這個配置尚未取得可核對的原廠規格。</p>`}
+        </section>
+        <section class="surface bdg-bike-panel" id="bike-detail-specs">
+          <h2>詳細配備</h2>
+          ${componentGroups.some(([,r])=>r.length)?componentGroups.filter(([,r])=>r.length).map(([name,r])=>`<div class="bdg-bike-component"><h3>${h(name)}</h3><dl class="bdg-bike-facts">${r.map(([l,v])=>detailTerm(l,v)).join('')}</dl></div>`).join(''):'<p class="bdg-bike-muted">尚無可核對的配備表。</p>'}
+        </section>
+        <section class="surface bdg-bike-panel" id="bike-detail-geometry">
+          <div class="bdg-bike-panel-head"><h2>尺碼與幾何</h2>${Object.keys(geom).length?`<label>尺碼 <select id="market-detail-size" class="market-select">${Object.keys(geom).map(k=>`<option value="${h(k)}" ${k===sz?'selected':''}>${h(k)}</option>`).join('')}</select></label>`:''}</div>
+          <div id="market-detail-geometry-values">${geometryHTML()}</div>
+          ${available(b.geometryNotes)?`<p class="bdg-bike-muted">${h(b.geometryNotes)}</p>`:''}
+        </section>
+        ${links.length||brand?`<section class="surface bdg-bike-panel bdg-bike-sources"><h2>資料來源</h2><ul>${[...(brand?[brand]:[]),...links].map(u=>`<li><a href="${h(u)}" target="_blank" rel="noopener">${h(new URL(u).hostname)} · ${h(u===brand?'原廠車款':'查核資料')} ↗</a></li>`).join('')}</ul></section>`:''}
+      </article>`;
+    container.querySelector('#market-bike-back').addEventListener('click',e=>{
+      if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();
+      if(history.state?.bdgFromList)history.back();
+      else { history.replaceState(history.state,'',bikeURL(null));restoreList(container); }
+    });
+    const add=container.querySelector('#market-detail-add');
+    add.addEventListener('click',()=>{
+      addToCompare(b.id,container.querySelector('.bdg-bike-photo'),container);
+      syncDetailButton(container);
+    });
+    container.querySelector('#market-detail-size')?.addEventListener('change',e=>{
+      uiState.selectedSizes[b.id]=e.target.value;
+      container.querySelector('#market-detail-geometry-values').innerHTML=geometryHTML();
+    });
+    container.querySelectorAll('[data-bike-jump]').forEach(el=>el.addEventListener('click',()=>{
+      container.querySelector('#bike-detail-'+el.dataset.bikeJump)?.scrollIntoView({block:'start'});
+    }));
+  }
+  function syncDetailButton(container) {
+    const btn=container.querySelector('#market-detail-add');
+    if(!btn)return;
+    const isAdded=uiState.compareIds.includes(detailId);
+    btn.setAttribute('aria-pressed',String(isAdded));
+    btn.textContent=isAdded?'✓ 已加入比較':'＋ 加入比較';
+  }
+
   function renderBrowse(container) {
     const allBikes = getBikes();
     const years = Array.from(new Set(allBikes.map(b => b.year))).sort((a, b) => b - a);
@@ -1360,7 +1531,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
           const cmpIdx = uiState.compareIds.indexOf(b.id);
           const isAdded = cmpIdx >= 0;
           return `
-            <article class="market-card simple-bike-card surface" data-bike-card="${b.id}" role="button" tabindex="0" aria-label="檢視 ${b.year} ${b.brand} ${b.model} 規格與幾何">
+            <article class="market-card simple-bike-card surface" data-bike-card="${b.id}">
               <button type="button" class="card-plus-btn ${isAdded ? 'added' : ''}" data-add-compare="${b.id}"
                 style="${isAdded ? `background:${SLOT_COLORS[cmpIdx]};border-color:${SLOT_COLORS[cmpIdx]};` : ''}"
                 title="${isAdded ? `已加入比較 #${cmpIdx + 1}（點擊移除）` : '加入比較 (Add to Compare)'}"
@@ -1372,7 +1543,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
               </div>
               <div class="simple-card-info">
                 <div class="simple-card-meta">${b.year}${b.yearKind==='launch'?' 上市':''} ${b.brand}</div>
-                <h3 class="simple-card-title">${b.model}</h3>
+                <h3 class="simple-card-title"><a class="bdg-bike-card-link" data-open-bike="${h(b.id)}" href="${h(bikeURL(b.id))}">${b.model}</a></h3>
                 <div class="simple-card-price">${formatPrice(b)}</div>
               </div>
             </article>
@@ -1435,26 +1606,10 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       });
     });
 
-    function openBikeDetail(id) {
-      if (!uiState.compareIds.includes(id)) {
-        if (uiState.compareIds.length >= MAX_COMPARE) {
-          uiState.compareIds[MAX_COMPARE - 1] = id;
-        } else {
-          uiState.compareIds.push(id);
-        }
-      }
-      uiState.mode = 'compare';
-      render(container);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    container.querySelectorAll('[data-bike-card]').forEach(card => {
-      card.addEventListener('click', () => openBikeDetail(card.dataset.bikeCard));
-      card.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openBikeDetail(card.dataset.bikeCard);
-        }
+    container.querySelectorAll('[data-open-bike]').forEach(link => {
+      link.addEventListener('click',e=>{
+        if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();openDetail(link.dataset.openBike,container);
       });
     });
 
@@ -1936,14 +2091,13 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       const c=activeGlobalCat==='urban'?'urban-ebike':activeGlobalCat;
       if(CATEGORY_META.some(x=>x.id===c)){uiState.category=c;uiState.page=1;}
     }
-    // Sync focusId (from Ctrl+K search) -> jump directly into inspecting that bike
-    if (focusId && getBikeById(focusId)) {
-      if (!uiState.compareIds.includes(focusId)) {
-        if (uiState.compareIds.length >= MAX_COMPARE) uiState.compareIds[0] = focusId;
-        else uiState.compareIds.push(focusId);
-      }
-      uiState.mode = 'compare';
+    wireDetailRoute(container,focusId);
+    if (uiState.mode === 'detail' && detailId) {
+      renderBikeDetail(container);
+      renderCompareDock(container);
+      return;
     }
+    document.title='參考市售產品 | BikeDesignGuideLine';
 
     if (uiState.mode === 'compare' && uiState.compareIds.length > 0) {
       renderCompare(container);

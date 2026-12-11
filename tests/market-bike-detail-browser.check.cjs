@@ -1,0 +1,57 @@
+const {chromium,devices}=require(process.env.PLAYWRIGHT_PATH||'playwright');
+const a=require('node:assert/strict');
+const url=process.env.MARKET_TEST_URL||'http://127.0.0.1:9332/BikeDesignGuideLine/modules/market/';
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});try{
+const id='2027-canyon-strive-on-cfr';
+const saved=['2027-canyon-sender-cfr-cllctv','2027-canyon-torque-al-8','2025-canyon-neuron-5'];
+for(const cfg of [{...devices['iPhone 13'],viewport:{width:375,height:667}},{viewport:{width:1440,height:900}}]){
+ const p=await b.newPage({...cfg,reducedMotion:'reduce'});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route('https://**/*',r=>r.abort());
+ await p.addInitScript(saved=>{if(!sessionStorage.getItem('test-init')){sessionStorage.setItem('bdg_market_compare_v1',JSON.stringify(saved));sessionStorage.setItem('test-init','1')}},saved);
+ await p.goto(url); const use=x=>cfg.hasTouch?x.tap():x.click();
+ await use(p.locator('[data-mcat="emtb"]'));
+ await p.locator('#market-year-select').selectOption('2027');
+ await p.locator('#market-search-input').fill('Strive:ON');
+ const card=p.locator('[data-bike-card="'+id+'"]');
+ const oldBox=await card.boundingBox();
+ const rb=await card.locator('.simple-card-media img').boundingBox();
+ const px=rb.x+rb.width/2,py=rb.y+rb.height/2;
+ if(cfg.hasTouch)await p.touchscreen.tap(px,py);else await p.mouse.click(px,py);
+ await p.locator('[data-market-detail="'+id+'"]').waitFor();
+ a.equal(await p.locator('.cmp-bike-meta').count(),0);
+ a.equal(await p.locator('.dock-slot.filled').count(),3);
+ a.equal(new URL(p.url()).searchParams.get('bike'),id);
+ a.equal(await p.locator('#market-detail-add').getAttribute('aria-pressed'),'false');
+ const body=await p.locator('[data-market-detail]').innerText();
+ for(const phrase of [/750 Wh/,/100 Nm/,/120 Nm/,/尺碼與幾何/,/料號 4293/,/24.8 kg/])a.match(body,phrase);
+ a.ok(await p.locator('.bdg-bike-photo img').evaluate(async im=>{await im.decode();return im.naturalWidth===1200}));
+ await p.locator('#market-detail-size').selectOption('XL');
+ a.match(await p.locator('#market-detail-geometry-values').innerText(),/≥ 189 cm/);
+ a.match(await p.locator('#market-detail-geometry-values').innerText(),/1336 mm/);
+ await use(p.locator('#market-detail-add')); // Full basket must not silently replace any row.
+ a.equal(await p.locator('#market-detail-add').getAttribute('aria-pressed'),'false');
+ a.deepEqual(await p.locator('[data-dock-rm]').evaluateAll(e=>e.map(b=>b.dataset.dockRm)),saved);
+ await use(p.locator('[data-dock-rm="'+saved[0]+'"]'));
+ await use(p.locator('#market-detail-add'));
+ a.equal(await p.locator('#market-detail-add').getAttribute('aria-pressed'),'true');
+ a.equal(await p.locator('.cmp-bike-meta').count(),0);
+ await use(p.locator('#market-bike-back'));await card.waitFor();
+ a.equal(await p.locator('#market-search-input').inputValue(),'Strive:ON');
+ a.equal(await p.locator('#market-year-select').inputValue(),'2027');
+ a.equal(await card.evaluate(e=>e.getBoundingClientRect().height),oldBox.height);
+ await p.goForward();await p.locator('[data-market-detail]').waitFor();
+ await use(p.locator('#dock-enter-compare'));
+ a.equal(await p.locator('.cmp-bike-meta').count(),3);
+ a.equal(new URL(p.url()).searchParams.has('bike'),false);
+ await p.goto(url+'?focus='+id);await p.locator('[data-market-detail]').waitFor();
+ a.equal(new URL(p.url()).searchParams.get('bike'),id);
+ a.equal(await p.locator('.cmp-bike-meta').count(),0);
+ await p.reload();await p.locator('[data-market-detail]').waitFor();
+ await use(p.locator('#market-bike-back'));await p.locator('#market-search-input').waitFor();
+ a.equal(new URL(p.url()).searchParams.has('bike'),false);
+ await p.goto(url+'?bike=not-found');await p.locator('#market-search-input').waitFor();a.equal(new URL(p.url()).searchParams.has('bike'),false);
+ a.deepEqual(errs,[]);
+ a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ console.log(cfg.viewport,'card/image, no compare mutation, fit size, full basket, back/forward, direct URL, search link passed');
+ await p.close();
+}
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
