@@ -363,7 +363,7 @@
   const searchData = [
     'geometry.js', 'drivetrain.js', 'ebike.js', 'drive-systems.js', 'standards.js',
     'tech-docs.js', 'market-bikes.js', 'market-bikes-archive.js', 'market-bikes-archive-r2.js',
-    'market-bike-specs-aventon-r3.js', 'market-bikes-gravel.js', 'market-bike-specs-cube-r4.js'
+    'market-bike-specs-aventon-r3.js', 'market-bikes-gravel.js', 'market-bike-specs-cube-r4.js', 'market-bike-specs-repair-1211.js'
   ];
 
   function loadSearchIndex() {

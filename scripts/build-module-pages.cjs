@@ -15,7 +15,7 @@ const modules = {
   techDocs: ['tech-docs', '原廠技術文件圖庫', docs],
   market: ['market', '參考市售產品', [
     'data/market-bikes.js', 'data/market-bikes-archive.js', 'data/market-bikes-archive-r2.js',
-    'data/market-bike-specs-aventon-r3.js', 'data/market-bikes-gravel.js', 'data/market-bike-specs-cube-r4.js',
+    'data/market-bike-specs-aventon-r3.js', 'data/market-bikes-gravel.js', 'data/market-bike-specs-cube-r4.js', 'data/market-bike-specs-repair-1211.js',
     'js/market-filters.js', 'js/market-view.js?v=market-no-coverage-toggle-r1'
   ]]
 };

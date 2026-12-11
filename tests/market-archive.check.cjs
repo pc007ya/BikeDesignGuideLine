@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const scope={window:{}};
 vm.createContext(scope);
-for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
+for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js','data/market-bike-specs-repair-1211.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
 const rows=scope.window.BIKE_GUIDE_DATA.marketBikes;
 const slots=new Set();
 for(const r of rows){
@@ -68,10 +68,10 @@ assert.deepEqual(Array.from(cubeGravel.map(x=>x.sku).sort()),['130200','130400']
 assert.ok(cubeGravel.every(b=>b.stockTireWidthMm===45 && b.maxTireClearanceMm===50));
 assert.ok(cubeGravel.every(b=>!f.match(b,{height:178})));
 assert.ok(cubeGravel.every(b=>f.match(b,{brand:['Cube'],stackMin:579,stackMax:579,reachMin:393,reachMax:393})));
-assert.equal(rows.filter(x=>x.brand==='Cube'&&x.sku&&x.category!=='gravel').length,5);
+assert.equal(otherCube.filter(x=>x.year===2026).length,5);
 assert.ok(rows.filter(b=>f.match(b,{electric:['電輔'],motorNames:['Bosch'],drive:['中置馬達']})).length>0);
 assert.ok(gravel.every(b=>!f.match(b,{electric:['電輔']})));
-console.log('Verified fourteen approved brands, all Gravel asset files, and seven exact CUBE products');
+console.log('Verified fourteen approved brands, all Gravel asset files, and exact CUBE products');
 const olderTrek=gravel.filter(b=>b.brand==='Trek'&&b.year<=2024);
 assert.deepEqual(Array.from(olderTrek.map(b=>b.sku).sort()),['5268087','5298078','5307804']);
 assert.equal(new Set(olderTrek.map(b=>b.summarySpecs.groupset)).size,3);
@@ -85,3 +85,20 @@ for(const b of olderTrek){
  assert.equal(b.maxTireClearanceMm,null);
  assert.equal(b.priceUsd,null);
 }
+const screenshotCube=['2025-cube-litening-air-c-68x-slt','2025-cube-litening-air-c-68x-slx','2027-cube-litening-air-c-68x-slx'].map(id=>rows.find(r=>r.id===id));
+assert.deepEqual(screenshotCube.map(x=>x.sku),['828400','828300','1134600']);
+assert.deepEqual(screenshotCube.map(x=>x.geometry['56'].handlebar),[420,420,400]);
+assert.ok(screenshotCube.every(x=>x.geometry['54'].wheelbase===984));
+assert.notEqual(screenshotCube[1].detailedSpecs.crank,screenshotCube[2].detailedSpecs.crank);
+assert.equal(screenshotCube[2].maxTireClearanceMm,34);
+assert.equal(screenshotCube[1].geometry['54'].bbDrop,undefined);
+const repairIds=['2022-trek-madone-slr-7-axs-gen-6','2022-trek-fuel-ex-7-gen-5','2022-trek-rail-9-8-gx-gen-3','2022-trek-rail-9-8-xt-gen-3','2023-trek-rail-9-8-xt-gen-4','2027-trek-charter-4s','2027-trek-charter-5s-lowstep','2027-trek-domane-al-5-gen-4','2027-trek-domane-sl-4-gen-5','2027-trek-domane-sl-5-gen-5','2027-trek-domane-sl-7-axs-1x-gen-5','2027-trek-domane-slr-7-gen-5','2027-trek-domane-slr-9-axs-1x-gen-5'];
+for(const id of repairIds){
+ const row=rows.find(b=>b.id===id);
+ assert.ok(row && row.brand==='Trek' && row.sku);
+ assert.ok(row.summarySpecs.frame && row.summarySpecs.groupset && row.detailedSpecs.tires && Object.keys(row.geometry).length>=3,id);
+ assert.equal(fs.readFileSync(row.image).toString('ascii',0,4),'RIFF',id);
+ assert.equal(fs.readFileSync(row.image).toString('ascii',8,12),'WEBP',id);
+}
+const market=fs.readFileSync('js/market-view.js','utf8');
+assert.doesNotMatch(market,/market-documented-only|documentedOnly/);
