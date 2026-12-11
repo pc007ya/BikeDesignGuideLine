@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const scope={window:{}};
 vm.createContext(scope);
-for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js','data/market-bike-specs-repair-1211.js','data/market-bike-transmission.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
+for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js','data/market-bike-specs-repair-1211.js','data/market-bikes-canyon-r124.js','data/market-bike-transmission.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
 const rows=scope.window.BIKE_GUIDE_DATA.marketBikes;
 const slots=new Set();
 for(const r of rows){
@@ -47,13 +47,13 @@ for(const b of rows.filter(r=>r.image?.startsWith('assets/bikes/archive/aventon/
  assert.equal(raw.toString('ascii',8,12),'WEBP',b.id);
  assert.ok(raw.length<=90000,b.id);
 }
-assert.equal(rows.length,917);
+assert.equal(rows.length,920);
 vm.runInContext(fs.readFileSync('js/market-filters.js','utf8'),scope);
 const f=scope.window.BIKE_MARKET_FILTERS;
 const gravel=rows.filter(x=>x.category==='gravel');
 const whitelist=['Amflow','Aventon','BH','Canyon','Cannondale','Cube','Norco','Orbea','Santa Cruz','Scott','Specialized','Trek','Unno','Yeti'];
 assert.deepEqual([...new Set(rows.map(r=>r.brand))].sort(),whitelist.sort());
-assert.equal(gravel.length,19);
+assert.equal(gravel.length,22);
 const cubeGravel=gravel.filter(x=>x.brand==='Cube');
 const otherCube=rows.filter(x=>x.brand==='Cube'&&x.sku&&x.category!=='gravel');
 for(const b of [...gravel,...otherCube]){
@@ -129,4 +129,17 @@ assert.doesNotMatch(market,/market-documented-only|documentedOnly/);
  const [c,b]=[chain,belt].map(t=>rows.filter(x=>match(x,t)).length);
  assert.equal(rows.filter(x=>f.match(x,{transmission:[chain,belt]})).length,c+b);
  console.log({chain:c,belt:b,unclassified:rows.length-c-b});
+}
+const r124=rows.filter(b=>b.brand==='Canyon'&&b.year===2027&&['4443','4444','4445'].includes(b.sku));
+assert.equal(r124.length,3);
+assert.deepEqual([...r124].map(x=>x.weightKg),[11.33,10.53,10.43]);
+for(const x of r124){
+ assert.equal(Object.keys(x.geometry).length,7);
+ assert.equal(x.geometry.M.wheelbase,1076);
+ assert.ok(x.detailedSpecs.chain&&f.match(x,{transmission:['鏈條 Chain']}));
+ assert.match(x.yearSourceUrl,new RegExp('2027_FULL.*'+x.sku));
+ assert.equal(x.priceUsd,null);
+ const data=fs.readFileSync(x.image);
+ assert.equal(data.toString('ascii',8,12),'WEBP');
+ assert.ok(data.length<70000);
 }

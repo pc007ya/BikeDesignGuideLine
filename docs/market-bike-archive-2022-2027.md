@@ -97,27 +97,8 @@
 - 三車尺碼 56 的 Stack／Reach／軸距同為 592／407／1048 mm，車架材質或傳動不同，不合併。同名 SL 5 Gen 2 的早期 GRX 2×11 配置不套用；Driftless 用 MY23 原廠資料確認年份，不從舊圖檔名推定 MY2022。未確認原廠售價／最大胎寬留空。
 - 回歸測試按 Gravel 全類別檢查實際 WebP、基本配備與幾何；只在 CUBE 130200／130400 檢查對應胎寬及尺碼案例。
 
-## 第九批：全站資料驗收與 CUBE／Trek 原車款補齊
-
-- 移除「只看有規格和車照」勾選，不隱藏缺資料的車款，也不刪原資料。917 個原 ID、14 品牌及 19 筆 Gravel 都保留。手機直式與桌面分別走完 26 頁，沒有重複或漏掉車款 ID。
-- 原位補齊 16 台：照片與基本規格欄位共存從 212 增到 228 台。CUBE 為 2025 兩台 Litening AIR（828400／828300）和 2027 SLX（1134600）；原廠料號及照片分代，2025 封存配置與尺碼表由對應料號的販售紀錄交叉比對。Trek 為 13 台獨立 Rail／Fuel EX／Madone／Charter／Domane，保留既有價格及重量，不用近似年式和二手款替代。
-- 整站層級另逐筆檢查照片連結、最低限度車架／前叉／煞車／傳動欄、Stack／Reach／軸距及售價、重量空缺。資料覆蓋與可讀性不代表 917 台都已對同年式原廠規格驗收；後續按品牌和年份分批修補。
-
-## 車照保存與發佈｜2026-12-11
-
-- 原廠圖以車款年式、品牌、型號保存原始位元組，來源另記；公開比較頁使用獨立 WebP，不用原圖做頁面載入。
-- 2024 Norco 本批 25 張逐一核對原廠車款頁的照片網址，同頁載入本地 `assets/bikes/archive/norco/*.webp`；原圖合計 4,011,211 B，WebP 合計 1,238,012 B（縮減約 69%）。此變更未新增車款，也未變更規格或幾何欄位。
-- 後續同樣分批轉移現有外鏈和補缺照片；對不到原廠同年式、同型號的照片仍保留待核註記，不以其他配置代替。
-
-### Specialized Turbo Vado SL｜2022／2023
-
-四筆 UK 官方低跨車款原位補齊配備與 S／M／L／XL 幾何；M 尺碼跨高為 631 mm。EQ 與非 EQ 分開；EQ 原廠規格列有貨架與擋泥板。兩年同配置的官方展示圖使用相同資產 ID；保留分車原圖與來源，網頁使用兩張同站 WebP。未補填沒有核實的原始售價或重量。
-
-### 2025 Turbo Levo SL 2 Comp Alloy 與 Norco 車照補強
-
-- 2025 Specialized Turbo Levo SL 2 Comp Alloy（英國 4221303，Cast Blue，96825-50）改用原廠展示圖的同站 WebP。原廠照片下載為 4000×2250 PNG，保存原始位元組。補配備、S1–S6 幾何與原廠所列 S4 車重。原廠幾何表的前叉 offset 為 42 mm，配備列為 44 mm；比較欄暫空，待廠方確認。
-- 另核對 2022–2024 的 8 筆 Norco 同車款照片，轉為同站 WebP，原照與網址留個別資料夾。未更改 Norco 規格或幾何。目錄仍為 917 筆／14 品牌。
-
-### 2022 CUBE Agree 舊車檔案
-
-原廠 Info Portal 逐料號驗證 578050、578100、578200（黑色 Race）、578300、578400。五筆原位補照片、配備與六個尺碼。實車資料沒有借用 578210 藍色車，也沒有新增車款 ID。原廠圖庫直接下載 2500 px PNG 並原樣歸檔，攝影母檔未核實；網站使用經過壓縮的個別 WebP，每張低於 110 KB。
+### Canyon 2022–2027 增補｜2026-12-11 第一批：Grizl AL R124
+- 增補前：Canyon 43 筆，按年度 2022–27 為 8／7／10／3／10／5；30 筆無照片、36 筆無幾何，不能以名稱筆數當成驗收完成。
+- 缺口優先：既有 Canyon 公路只兩筆（Aeroad、Endurace AllRoad），2022/23 無 Gravel、無傳統 MTB，2024 僅 Lux Trail／Neuron:ONfly。續按 Aeroad、Ultimate、Endurace；Grail、Grizl；Exceed、Lux、Neuron、Spectral；Spectral:ON、Neuron:ON、Torque:ON；Commuter／Precede／Pathlite／Roadlite／Citylite 各世代及地區配置查證，不跨年複用規格。再對 99spokes 與原廠資料逐款補漏。
+- 2027 R124 Grizl 5（4443）、Grizl 6（4444）、Grizl 7 ESC（4445）是[原廠發表的三個配置](https://media-centre.canyon.com/en-INT/265595-canyon-presents-all-new-radically-refined-grizl-al/)。年式來自相同 SKU 的原廠 2027 圖片資產名稱；上市年為 2026。每筆含德國站價格（不轉 USD）、M 車重、正確鏈條與配備、七尺碼幾何、約 60 KB 本站 WebP。Grizl 6 德國站 12/11 €1,399 和原廠上市公告 €1,799 分開，無台灣價換算。每款 Drive 留未轉檔原廠 PSD、JPG 預覽、MD。
+- 公開資料預期全站 920 筆、Canyon 46 筆、Gravel 22 筆。Canyon 這批只完成 R124 一個世代，其他年份與配置仍待查。
