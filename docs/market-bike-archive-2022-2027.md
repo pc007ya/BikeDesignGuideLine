@@ -108,3 +108,10 @@
 - 新增 [原廠首發的五個配置](https://media-centre.canyon.com/en-INT/264438-no-limits-on-the-limit-canyon-launches-new-lux-world-cup-cfr/)：2027 Lux World Cup CF 9（4406）、CFR XT Di2（4407）、CFR X0 AXS（4408）、CFR XTR Di2（4409）、CFR XX SL AXS（4410）。以原廠同 SKU 的圖片資產核對 2027 年式；上市於 2026 年。五款各有獨立的配備、原廠圖、五尺碼幾何、M 車重與德國站價格；WebP 每張低於 80 KB，Drive 存原始 PSD＋JPG 預覽＋MD。
 - 尺碼 M 的 Stack／Reach／軸距為 597／455／1185 mm；L 車款官方有 609 mm（CF 9）與 607 mm（四款 CFR）之差，保留原始值，不以共用幾何覆蓋。Shimano Di2／SRAM AXS 電池不是電輔馬達。
 - 現為全站 925 筆、Canyon 51 筆（MTB 11、E-MTB 21）。後發的 CFR Ltd Flight Attendant 為另一配置；舊年式與新版 Lux Trail、Exceed、Grand Canyon、Neuron、Spectral、Stoic、Strive、Torque、Sender 尚待逐款核對。優先確認 E-MTB 改款的原始馬達與電池，禁止從同名舊款抄規格。
+
+### Canyon 2022–2027 增補｜第三批：Grand Canyon、Lux Trail、Spectral:ON
+- 新增 2025 Grand Canyon AL 5／6／7／8（4158–4161），成人硬尾系列。採用 [原廠發表價與同一 SKU 官方照片](https://media-centre.canyon.com/en-INT/247500-find-your-freedom-with-canyon-s-new-grand-canyon-mtb/)，產品頁五尺碼；XS 27.5 吋，S–XL 29 吋。同名不同 SKU 4393 不是這一批的 AL 8。
+- 新增 2027 [Lux Trail CF 6／7／8／9](https://media-centre.canyon.com/en-INT/267961-canyon-unveils-redesigned-lux-trail-built-to-play-the-trail/)（4402–4405，M194）。保留原有 2024 款，不混用其規格；四款獨立原廠照、五尺碼幾何，前後行程 140／125 mm。
+- 原位補齊 2027 [Spectral:ON CF 8 AXS、CF 9 AXS、CF LTD](https://media-centre.canyon.com/en-INT/276251-canyon-boosts-e-mtb-line-up-with-avinox-powered-spectral-on-cf-8/)（4387–4389，M204）：加入各配置的照片和四尺碼幾何及德國頁價格，配備依各自的資料表；不沿用前一代電池與馬達。2027 年式均依同 SKU 影像標記而非文章日期。
+- 全站 933 筆；Canyon 59 筆（非電輔 MTB 19、E-MTB 21、Gravel 6、公路 2、都會電輔 11）。追加 11 張公網 WebP 共約 0.73 MB；Drive 按年式、品牌、車款保存原廠檔與可讀預覽／規格 MD。未寫入沒有來源的分數、價格換算或尺碼。
+- 後續優先補 Canyon Exceed、Neuron、非電輔 Spectral、Sender 與其餘缺口。首發配置完成不代表整個系列的所有年份與地區配置完成。

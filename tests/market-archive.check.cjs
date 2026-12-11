@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const scope={window:{}};
 vm.createContext(scope);
-for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js','data/market-bike-specs-repair-1211.js','data/market-bikes-canyon-r124.js','data/market-bikes-canyon-lux.js','data/market-bike-transmission.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
+for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js','data/market-bike-specs-repair-1211.js','data/market-bikes-canyon-r124.js','data/market-bikes-canyon-lux.js','data/market-bikes-canyon-trail.js','data/market-bike-transmission.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
 const rows=scope.window.BIKE_GUIDE_DATA.marketBikes;
 const slots=new Set();
 for(const r of rows){
@@ -47,7 +47,7 @@ for(const b of rows.filter(r=>r.image?.startsWith('assets/bikes/archive/aventon/
  assert.equal(raw.toString('ascii',8,12),'WEBP',b.id);
  assert.ok(raw.length<=90000,b.id);
 }
-assert.equal(rows.length,925);
+assert.equal(rows.length,933);
 vm.runInContext(fs.readFileSync('js/market-filters.js','utf8'),scope);
 const f=scope.window.BIKE_MARKET_FILTERS;
 const gravel=rows.filter(x=>x.category==='gravel');
@@ -159,4 +159,24 @@ for(const x of lux){
  const data=fs.readFileSync(x.image);
  assert.equal(data.toString('ascii',8,12),'WEBP');
  assert.ok(data.length<80000);
+}
+
+for (const [ids, year, pattern, category, sizeCount, geometry] of [
+  [['4158','4159','4160','4161'], 2025, /^Grand Canyon AL /, 'mtb', 5,[622,450,1181]],
+  [['4402','4403','4404','4405'], 2027, /^Lux Trail CF /, 'mtb', 5,[605,450,1200]],
+  [['4387','4388','4389'], 2027, /^Spectral:ON CF /, 'emtb', 4,[644,470,1259]]
+]) {
+  const batch = rows.filter(x => x.brand === 'Canyon' && x.year === year && pattern.test(x.model));
+  assert.deepEqual(Array.from(batch.map(x => x.sku).sort()),ids);
+  for (const x of batch) {
+    assert.equal(x.category,category);
+    assert.equal(x.electric,category === 'emtb');
+    assert.equal(Object.keys(x.geometry).length,sizeCount);
+    assert.deepEqual([x.geometry.M.stack,x.geometry.M.reach,x.geometry.M.wheelbase],geometry);
+    assert.ok(x.weightKg > 0 && x.priceDisplay && x.detailedSpecs.fork);
+    assert.ok(x.image.endsWith('.webp') && fs.statSync(x.image).size < 160000);
+    if (x.sku < '4200') assert.equal(x.geometry.XS.wheels,'27.5"');
+    if(x.electric) assert.equal(x.summarySpecs.motor,'Avinox M2S');
+    else assert.ok(!x.summarySpecs.motor);
+  }
 }
