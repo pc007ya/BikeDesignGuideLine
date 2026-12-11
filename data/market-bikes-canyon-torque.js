@@ -29,7 +29,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 40,
         "handlebar": 760,
         "crank": 170.0,
-        "wheels": "27.5\""
+        "wheels": "27.5\"",
+        "frontTravel": 180,
+        "rearTravel": 170
       },
       "S": {
         "seatTube": 405,
@@ -46,7 +48,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 40,
         "handlebar": 780,
         "crank": 170.0,
-        "wheels": "29\" / 27.5\""
+        "wheels": "29\" / 27.5\"",
+        "frontTravel": 180,
+        "rearTravel": 180
       },
       "M": {
         "seatTube": 405,
@@ -63,7 +67,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 40,
         "handlebar": 780,
         "crank": 170.0,
-        "wheels": "29\" / 27.5\""
+        "wheels": "29\" / 27.5\"",
+        "frontTravel": 180,
+        "rearTravel": 180
       },
       "L": {
         "seatTube": 420,
@@ -80,7 +86,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 40,
         "handlebar": 780,
         "crank": 170.0,
-        "wheels": "29\" / 27.5\""
+        "wheels": "29\" / 27.5\"",
+        "frontTravel": 180,
+        "rearTravel": 180
       },
       "XL": {
         "seatTube": 450,
@@ -97,7 +105,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 40,
         "handlebar": 780,
         "crank": 170.0,
-        "wheels": "29\" / 27.5\""
+        "wheels": "29\" / 27.5\"",
+        "frontTravel": 180,
+        "rearTravel": 180
       }
     },
     "fitRangesCm": {
@@ -207,7 +217,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 45,
         "handlebar": 780,
         "crank": 165.0,
-        "wheels": "29\" / 27.5\""
+        "wheels": "29\" / 27.5\"",
+        "frontTravel": 190,
+        "rearTravel": 180
       },
       "M": {
         "seatTube": 405,
@@ -224,7 +236,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 45,
         "handlebar": 780,
         "crank": 165.0,
-        "wheels": "29\" / 27.5\""
+        "wheels": "29\" / 27.5\"",
+        "frontTravel": 190,
+        "rearTravel": 180
       },
       "L": {
         "seatTube": 420,
@@ -241,7 +255,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 45,
         "handlebar": 780,
         "crank": 165.0,
-        "wheels": "29\" / 27.5\""
+        "wheels": "29\" / 27.5\"",
+        "frontTravel": 190,
+        "rearTravel": 180
       },
       "XL": {
         "seatTube": 450,
@@ -258,7 +274,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 45,
         "handlebar": 780,
         "crank": 165.0,
-        "wheels": "29\" / 27.5\""
+        "wheels": "29\" / 27.5\"",
+        "frontTravel": 190,
+        "rearTravel": 180
       }
     },
     "fitRangesCm": {
@@ -364,7 +382,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 40,
         "handlebar": 760,
         "crank": 170.0,
-        "wheels": "27.5\""
+        "wheels": "27.5\"",
+        "frontTravel": 180,
+        "rearTravel": 170
       },
       "S": {
         "seatTube": 405,
@@ -381,7 +401,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 40,
         "handlebar": 780,
         "crank": 170.0,
-        "wheels": "29\" / 27.5\""
+        "wheels": "29\" / 27.5\"",
+        "frontTravel": 180,
+        "rearTravel": 180
       },
       "M": {
         "seatTube": 405,
@@ -398,7 +420,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 40,
         "handlebar": 780,
         "crank": 170.0,
-        "wheels": "29\" / 27.5\""
+        "wheels": "29\" / 27.5\"",
+        "frontTravel": 180,
+        "rearTravel": 180
       },
       "L": {
         "seatTube": 420,
@@ -415,7 +439,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 40,
         "handlebar": 780,
         "crank": 170.0,
-        "wheels": "29\" / 27.5\""
+        "wheels": "29\" / 27.5\"",
+        "frontTravel": 180,
+        "rearTravel": 180
       },
       "XL": {
         "seatTube": 450,
@@ -432,7 +458,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 40,
         "handlebar": 780,
         "crank": 170.0,
-        "wheels": "29\" / 27.5\""
+        "wheels": "29\" / 27.5\"",
+        "frontTravel": 180,
+        "rearTravel": 180
       }
     },
     "fitRangesCm": {
@@ -542,7 +570,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 40,
         "handlebar": 760,
         "crank": 170.0,
-        "wheels": "27.5\""
+        "wheels": "27.5\"",
+        "frontTravel": 180,
+        "rearTravel": 170
       },
       "S": {
         "seatTube": 405,
@@ -559,7 +589,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 40,
         "handlebar": 780,
         "crank": 170.0,
-        "wheels": "29\" / 27.5\""
+        "wheels": "29\" / 27.5\"",
+        "frontTravel": 180,
+        "rearTravel": 180
       },
       "M": {
         "seatTube": 405,
@@ -576,7 +608,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 40,
         "handlebar": 780,
         "crank": 170.0,
-        "wheels": "29\" / 27.5\""
+        "wheels": "29\" / 27.5\"",
+        "frontTravel": 180,
+        "rearTravel": 180
       },
       "L": {
         "seatTube": 420,
@@ -593,7 +627,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 40,
         "handlebar": 780,
         "crank": 170.0,
-        "wheels": "29\" / 27.5\""
+        "wheels": "29\" / 27.5\"",
+        "frontTravel": 180,
+        "rearTravel": 180
       },
       "XL": {
         "seatTube": 450,
@@ -610,7 +646,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 40,
         "handlebar": 780,
         "crank": 170.0,
-        "wheels": "29\" / 27.5\""
+        "wheels": "29\" / 27.5\"",
+        "frontTravel": 180,
+        "rearTravel": 180
       }
     },
     "fitRangesCm": {

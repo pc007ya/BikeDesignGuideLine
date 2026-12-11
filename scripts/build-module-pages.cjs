@@ -16,8 +16,8 @@ const modules = {
   market: ['market', '參考市售產品', [
     'data/market-bikes.js', 'data/market-bikes-archive.js', 'data/market-bikes-archive-r2.js',
     'data/market-bike-specs-aventon-r3.js', 'data/market-bikes-gravel.js', 'data/market-bike-specs-cube-r4.js', 'data/market-bike-specs-repair-1211.js',
-    'data/market-bikes-canyon-r124.js','data/market-bikes-canyon-lux.js','data/market-bikes-canyon-trail.js','data/market-bikes-canyon-exceed.js','data/market-bikes-canyon-neuron.js?v=neuron-gear-1','data/market-bikes-canyon-spectral-24.js','data/market-bikes-canyon-sender.js','data/market-bikes-canyon-torque.js','data/market-bikes-canyon-strive.js','data/market-bike-fit-canyon.js','data/market-bike-transmission.js',
-    'js/market-filters.js?v=market-open-fit-1', 'js/market-view.js?v=market-bike-detail-r4', 'js/app.js?v=market-data-1211'
+    'data/market-bikes-canyon-r124.js','data/market-bikes-canyon-lux.js','data/market-bikes-canyon-trail.js','data/market-bikes-canyon-exceed.js','data/market-bikes-canyon-neuron.js?v=neuron-gear-1','data/market-bikes-canyon-spectral-24.js','data/market-bikes-canyon-sender.js','data/market-bikes-canyon-torque.js?v=torque-travel-1','data/market-bikes-canyon-strive.js','data/market-bike-fit-canyon.js','data/market-bike-transmission.js',
+    'js/market-filters.js?v=market-open-fit-1', 'js/market-view.js?v=market-bike-detail-r5', 'js/app.js?v=market-data-1211'
   ]]
 };
 for (const [id, [slug, title, assets]] of Object.entries(modules)) {

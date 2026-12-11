@@ -483,7 +483,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
           <text x="16" y="${pad.top + plotH / 2}" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-secondary)" transform="rotate(-90 16 ${pad.top + plotH / 2})">Spec Level 配置等級 (1–10)</text>
 
           <!-- Trend band -->
-          <line x1="${trendX1.toFixed(1)}" y1="${trendY1.toFixed(1)}" x2="${trendX2.toFixed(1)}" y2="${trendY2.toFixed(1)}" stroke="var(--border-strong)" stroke-width="1.4" stroke-dasharray="5 4"/>
+          ${pool.length>=5?`<line aria-label="示意參考線，非統計趨勢" x1="${trendX1.toFixed(1)}" y1="${trendY1.toFixed(1)}" x2="${trendX2.toFixed(1)}" y2="${trendY2.toFixed(1)}" stroke="var(--border-strong)" stroke-width="1.4" stroke-dasharray="5 4"/>`:''}
 
           ${heatBlobs}
           ${bgDots}
@@ -829,45 +829,32 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
   // =========================================================================
   // Ride Feel Analysis (99spokes Feel.png — Rider Position & Terrain Violins)
   // =========================================================================
-  function computeRideFeel(bike, size, options={}) {
-    const sz = size ?? getSelectedSize(bike);
-    const g = (bike.geometry && bike.geometry[sz]) || {};
-    const sr = g.stack && g.reach ? g.stack / g.reach : (bike.category === 'road' ? 1.42 : bike.category === 'urban-ebike' ? 1.62 : 1.38);
-    const hta = g.headTubeAngle || (bike.category === 'road' ? 73 : bike.category === 'urban-ebike' ? 70 : 65);
-    const ftMatch = String((bike.summarySpecs && bike.summarySpecs.frontTravel) || '').match(/(\d+)/);
-    const rtMatch = String((bike.summarySpecs && bike.summarySpecs.rearTravel) || '').match(/(\d+)/);
-    const fTravel = ftMatch ? parseInt(ftMatch[1], 10) : 0;
-    const rTravel = rtMatch ? parseInt(rtMatch[1], 10) : 0;
-
-    // Rider Position (0 = relaxed upright, 100 = aggressive aero/race)
-    let pos;
-    if (bike.category === 'road') {
-      // Road S/R ~ 1.35 (very aggressive) to 1.58 (relaxed endurance)
-      pos = 95 - ((sr - 1.34) / 0.28) * 45;
-    } else if (bike.category === 'urban-ebike') {
-      // Urban upright S/R ~ 1.45 to 1.85
-      pos = 48 - ((sr - 1.42) / 0.45) * 38;
-    } else {
-      // MTB / E-MTB: XC (100-120mm, steeper HTA, lower S/R) = more aggressive; Enduro = more upright/relaxed
-      pos = 72 - ((sr - 1.28) / 0.25) * 28 - Math.max(0, (fTravel - 110) / 70) * 16;
+  // Same verified input and formula for detail and comparison. Cohorts may differ.
+  function computeRideFeel(bike, size) {
+    const g=bike.geometry?.[size]||{}, specs=bike.summarySpecs||{};
+    const valid=v=>Number.isFinite(v)&&v>0;
+    if(!valid(g.stack)||!valid(g.reach))return null;
+    const fixedTravel=value=>Number(String(value??'').match(/^\s*(\d+(?:\.\d+)?)\s*(?:mm)?\s*$/i)?.[1]);
+    const hardtail=/\bhardtail\b|硬尾/i.test(String(specs.suspension||bike.subcategory||''));
+    const rigid=/\brigid\b|硬叉/i.test(String(specs.suspension||''));
+    const f=valid(g.frontTravel)?g.frontTravel:rigid?0:fixedTravel(specs.frontTravel);
+    const r=valid(g.rearTravel)?g.rearTravel:hardtail||rigid?0:fixedTravel(specs.rearTravel);
+    const sr=g.stack/g.reach;
+    const clamp=(x,max)=>Math.max(6,Math.min(max,x));
+    const road=bike.category==='road',urban=bike.category==='urban-ebike';
+    const pos=clamp(road?95-((sr-1.34)/.28)*45:urban?48-((sr-1.42)/.45)*38:
+      72-((sr-1.28)/.25)*28-(valid(f)?Math.max(0,(f-110)/70)*16:0),94);
+    let ter=null;
+    if(valid(g.headTubeAngle)){
+      if(road)ter=clamp(8+Math.max(0,(73.5-g.headTubeAngle)*4),96);
+      else if(urban&&Number.isFinite(f)&&(valid(bike.stockTireWidthMm)||bike.detailedSpecs?.tires)){
+        const wide=bike.stockTireWidthMm>=57||/\b(?:4\.0|2\.4|2\.35|2\.25)\b/.test(bike.detailedSpecs?.tires||'');
+        ter=clamp(18+Math.min(20,f*.2)+(wide?14:0),96);
+      }else if(!urban&&Number.isFinite(f)&&Number.isFinite(r)){
+        ter=clamp(46+(((f+r)/2-90)/90)*44+Math.max(0,(68-g.headTubeAngle)*1.4),96);
+      }
     }
-    pos = Math.max(6, Math.min(94, pos));
-
-    // Terrain (0 = smooth tarmac, 100 = rugged enduro/DH)
-    let ter;
-    if (bike.category === 'road') {
-      ter = 8 + Math.max(0, (73.5 - hta) * 4);
-    } else if (bike.category === 'urban-ebike') {
-      const fatTire = /4\.0|2\.4|2\.35|2\.25/.test(String((bike.detailedSpecs && bike.detailedSpecs.tires) || ''));
-      ter = 18 + (fTravel > 0 ? Math.min(20, fTravel * 0.2) : 0) + (fatTire ? 14 : 0);
-    } else {
-      // MTB / E-MTB: 100mm XC (~55) -> 140mm Trail (~74) -> 170mm Enduro (~93)
-      const avgT = (fTravel + (rTravel || (options.noRearEstimate ? 0 : fTravel * 0.7))) / 2;
-      ter = 46 + ((avgT - 90) / 90) * 44 + Math.max(0, (68 - hta) * 1.4);
-    }
-    ter = Math.max(6, Math.min(96, ter));
-
-    return { pos, ter };
+    return {pos,ter,frontTravel:Number.isFinite(f)?f:null,rearTravel:Number.isFinite(r)?r:null};
   }
 
   function buildViolinTrackSvg(label, leftLbl, rightLbl, valuesPool, comparedPoints) {
@@ -929,11 +916,9 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     const pool = cats.size === 1 ? allBikes.filter(b => cats.has(b.category)) : allBikes;
     const catName = cats.size === 1 ? getCategoryLabel(comparedBikes[0].category) : '市售車款';
 
-    const knownFeel = b => !b.archiveStatus || (b.category!=='gravel' && canDrawArchive(b) && (b.category==='road'||Boolean(b.summarySpecs.frontTravel)));
-    const evaluate=options.evaluate || (b=>knownFeel(b)?computeRideFeel(b):null);
-    const poolFeels=(options.pool || pool).map(evaluate).filter(Boolean);
+    const poolFeels=(options.pool||pool).map(b=>computeRideFeel(b,options.size||getDefaultSize(b))).filter(Boolean);
     const cmpFeels=comparedBikes.map((bike,idx)=>{
-      const f=evaluate(bike);
+      const f=computeRideFeel(bike,getSelectedSize(bike));
       return f ? {bike,col:SLOT_COLORS[idx],...f}:null;
     }).filter(Boolean);
     if(!cmpFeels.length)return '<p class="market-archive-notice">幾何或避震資料不足，未計算騎乘體感。</p>';
@@ -946,7 +931,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
         <div style="text-align:center;margin-bottom:14px;">
           <div class="section-kicker">RIDE FEEL</div>
           <h3 style="margin:0;font-size:1.3rem;">騎乘體感定位 (Ride Feel)</h3>
-          <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:3px;">${options.evaluate?"依所選尺碼的已知資料推估，不是實騎舒適度分數。":"依據車架幾何（Stack/Reach、頭管角）與避震/輪胎規格計算之相對位置"}</div>
+          <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:3px;">${"依所選尺碼的已知資料推估，不是實騎舒適度分數。"}</div>
         </div>
         <div class="feel-tracks-wrap">
           ${track('pos','Rider Position 騎乘姿勢','relaxed（直立舒適）','aggressive（前傾競技）')}
@@ -956,7 +941,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
           ${cmpFeels.map(f => `
             <span class="hm-legend-item"><span class="slot-dot" style="background:${f.col};"></span> ${f.bike.brand} ${f.bike.model}</span>
           `).join('')}
-          <span class="hm-legend-item"><span class="feel-violin-icon">|||</span> 其他 ${catName} 分佈 (Other ${catName})</span>
+          <span class="hm-legend-item"><span class="feel-violin-icon">|||</span> 其他 ${catName} 分佈（${options.size?'同尺碼標示':'各車預設尺碼'}）</span>
         </div>
       </div>
     `;
@@ -1376,27 +1361,15 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
   function detailRideFeel(b,size) {
     const selected=archiveSafe(b);
     const pool=getBikes().filter(p=>p.category===b.category&&p.geometry?.[size]&&p.id!==b.id);
-    const travel=v=>Number(String(v??'').match(/^\s*(\d+(?:\.\d+)?)\s*mm\s*$/i)?.[1]);
-    const knownNumber=x=>Number.isFinite(x)&&x>0;
-    const evaluate=p=>{
-      const g=p.geometry?.[size]||{}, summary=p.summarySpecs||{};
-      if(!knownNumber(g.stack)||!knownNumber(g.reach))return null;
-      const f=knownNumber(g.frontTravel)?g.frontTravel:travel(summary.frontTravel);
-      const r=knownNumber(g.rearTravel)?g.rearTravel:travel(summary.rearTravel);
-      const hardtail=/hardtail|硬尾/i.test(String(summary.suspension||p.subcategory||''));
-      const simple=p.category==='road';
-      const enough=knownNumber(g.headTubeAngle)&&(simple||knownNumber(f)&&(knownNumber(r)||hardtail));
-      const raw=computeRideFeel({...p,geometry:{[size]:g},defaultSize:size,
-        summarySpecs:{...summary,frontTravel:knownNumber(f)?f+' mm':'',rearTravel:knownNumber(r)?r+' mm':''}},size,{noRearEstimate:true});
-      return {pos:raw.pos,ter:enough?raw.ter:null};
-    };
     const g=b.geometry?.[size]||{};
+    const knownNumber=x=>Number.isFinite(x)&&x>0;
+    const charts=computeRideFeel(selected,size);
     const summary=[knownNumber(g.stack)&&knownNumber(g.reach)?'Stack / Reach '+(g.stack/g.reach).toFixed(2):null,
       knownNumber(g.headTubeAngle)?'頭管角 '+g.headTubeAngle+'°':null,
-      knownNumber(g.wheelbase)?'軸距 '+Math.round(g.wheelbase)+' mm':null].filter(Boolean);
-    const charts=evaluate(selected);
+      knownNumber(g.wheelbase)?'軸距 '+Math.round(g.wheelbase)+' mm':null,
+      Number.isFinite(charts?.rearTravel)?'後行程 '+charts.rearTravel+' mm':null].filter(Boolean);
     return `<div data-detail-ride-size="${h(size||'')}">${charts?
-      buildRideFeelSection([selected],pool,{pool,evaluate})+'<p class="bdg-bike-muted">'+h(size+' 碼 · '+summary.join(' · '))+(charts.ter===null?' · 地形資料不足，未估算。':'')+'</p>':
+      buildRideFeelSection([selected],pool,{pool,size})+'<p class="bdg-bike-muted">'+h(size+' 碼 · '+summary.join(' · '))+(charts.ter===null?' · 地形資料不足，未估算。':'')+'</p>':
       '<p class="market-archive-notice">缺少此尺碼的 Stack 或 Reach；不推估騎姿。</p>'}</div>`;
   }
 
