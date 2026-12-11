@@ -377,7 +377,10 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
   // =========================================================================
   // Spec Level Scatter / Density Heatmap SVG (99spokes Spec_Level.png)
   // =========================================================================
-  function buildSpecHeatmapSvg(comparedBikes, allBikes) {
+  function buildSpecHeatmapSvg(comparedBikes, allBikes, options = {}) {
+    const { currency='USD', poolOverride=null, priceOf=b=>b.priceUsd, tipId='hm-tooltip', detail=false }=options;
+    const units={USD:'$',EUR:'€',GBP:'£'}[currency]||'';
+    const plotted=b=>Number.isFinite(b.specLevel)&&Number.isFinite(priceOf(b))&&priceOf(b)>0;
     const W = 820;
     const H = 370;
     const pad = { top: 24, right: 30, bottom: 48, left: 56 };
@@ -385,11 +388,11 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     const plotH = H - pad.top - pad.bottom;
 
     const cats = new Set(comparedBikes.map(b => b.category));
-    const pool = (uiState.heatmapScope === 'category' && cats.size > 0
+    const pool = poolOverride || (uiState.heatmapScope === 'category' && cats.size > 0
       ? allBikes.filter(b => cats.has(b.category))
       : allBikes).filter(plotSpec);
 
-    const prices = pool.map(b => b.priceUsd);
+    const prices = pool.map(priceOf);
     const minP = Math.max(0, Math.floor((Math.min(...prices, 2000) - 800) / 1000) * 1000);
     const maxP = Math.ceil((Math.max(...prices, 13000) + 1000) / 1000) * 1000;
 
@@ -404,7 +407,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
 
     // Subtle 2D density heatmap clouds behind pool points
     const heatBlobs = pool.map(b => {
-      const cx = xOf(b.priceUsd);
+      const cx = xOf(priceOf(b));
       const cy = yOf(b.specLevel);
       return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="26" fill="url(#spec-heat-grad)" opacity="0.28" pointer-events="none"/>`;
     }).join('');
@@ -412,7 +415,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     // Grey market dots
     const comparedSet = new Set(comparedBikes.map(b => b.id));
     const bgDots = pool.filter(b => !comparedSet.has(b.id)).map(b => {
-      const cx = xOf(b.priceUsd);
+      const cx = xOf(priceOf(b));
       const cy = yOf(b.specLevel);
       const tip = `${b.year} ${b.brand} ${b.model}｜${formatPrice(b)}｜Spec ${b.specLevel.toFixed(1)}`;
       return `<circle class="hm-dot-bg" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5.5" fill="var(--text-muted)" opacity="0.34" data-tip="${tip.replace(/"/g, '&quot;')}" data-pick-bike="${b.id}"/>`;
@@ -426,13 +429,13 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
 
     // Highlighted compared bikes
     const fgDots = comparedBikes.map((b, idx) => {
-      if (!plotSpec(b)) return '';
-      const cx = xOf(b.priceUsd);
+      if (!plotted(b)) return '';
+      const cx = xOf(priceOf(b));
       const cy = yOf(b.specLevel);
       const col = SLOT_COLORS[idx];
       const tip = `${b.year} ${b.brand} ${b.model}｜${formatPrice(b)}｜Spec ${b.specLevel.toFixed(1)}｜${b.weightKg ? b.weightKg + ' kg' : '重量未公布'}`;
       return `
-        <g class="hm-dot-fg" data-tip="${tip.replace(/"/g, '&quot;')}">
+        <g class="hm-dot-fg" ${detail ? "data-detail-spec-point" : ""} data-tip="${tip.replace(/"/g, '&quot;')}">
           <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="14" fill="${col}" opacity="0.2"/>
           <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="8.5" fill="${col}" stroke="var(--bg-surface)" stroke-width="2.4"/>
           <text x="${cx.toFixed(1)}" y="${(cy - 14).toFixed(1)}" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" font-weight="700" fill="${col}">
@@ -465,7 +468,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
             const x = xOf(p);
             return `
               <line x1="${x.toFixed(1)}" y1="${pad.top}" x2="${x.toFixed(1)}" y2="${H - pad.bottom}" stroke="var(--border-subtle)" stroke-width="1"/>
-              <text x="${x.toFixed(1)}" y="${H - pad.bottom + 20}" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="var(--text-muted)">$${p.toLocaleString()}</text>
+              <text x="${x.toFixed(1)}" y="${H - pad.bottom + 20}" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="var(--text-muted)">${units}${p.toLocaleString()}</text>
             `;
           }).join('')}
 
@@ -474,9 +477,9 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
           <line x1="${pad.left}" y1="${H - pad.bottom}" x2="${W - pad.right}" y2="${H - pad.bottom}" stroke="var(--text-secondary)" stroke-width="1.4"/>
 
           <!-- Axis labels & Value Quadrant Hints -->
-          <text x="${pad.left + 8}" y="${pad.top + 14}" font-size="10.5" fill="var(--status-ok)" font-weight="600">▲ 高規格 / 高 CP 值區 (越左上越超值)</text>
-          <text x="${W - pad.right - 8}" y="${H - pad.bottom - 10}" text-anchor="end" font-size="10.5" fill="var(--text-muted)">溢價 / 品牌精品區 ▶</text>
-          <text x="${pad.left + plotW / 2}" y="${H - 8}" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-secondary)">建議售價 MSRP (USD)</text>
+          ${detail?'':`<text x="${pad.left + 8}" y="${pad.top + 14}" font-size="10.5" fill="var(--status-ok)" font-weight="600">▲ 高規格 / 高 CP 值區 (越左上越超值)</text>
+          <text x="${W - pad.right - 8}" y="${H - pad.bottom - 10}" text-anchor="end" font-size="10.5" fill="var(--text-muted)">溢價 / 品牌精品區 ▶</text>`}
+          <text x="${pad.left + plotW / 2}" y="${H - 8}" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-secondary)">原幣標示售價 (${currency})</text>
           <text x="16" y="${pad.top + plotH / 2}" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-secondary)" transform="rotate(-90 16 ${pad.top + plotH / 2})">Spec Level 配置等級 (1–10)</text>
 
           <!-- Trend band -->
@@ -486,7 +489,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
           ${bgDots}
           ${fgDots}
         </svg>
-        <div class="heatmap-tooltip" id="hm-tooltip">滑鼠移至圓點檢視市售車款定位；點擊灰色圓點可直接加入比較</div>
+        <div class="heatmap-tooltip" id="${tipId}" aria-live="polite">${detail ? "點選圓點看車款與配置等級" : "滑鼠移至圓點檢視市售車款定位；點擊灰色圓點可直接加入比較"}</div>
       </div>
     `;
   }
@@ -826,8 +829,8 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
   // =========================================================================
   // Ride Feel Analysis (99spokes Feel.png — Rider Position & Terrain Violins)
   // =========================================================================
-  function computeRideFeel(bike) {
-    const sz = getSelectedSize(bike);
+  function computeRideFeel(bike, size, options={}) {
+    const sz = size ?? getSelectedSize(bike);
     const g = (bike.geometry && bike.geometry[sz]) || {};
     const sr = g.stack && g.reach ? g.stack / g.reach : (bike.category === 'road' ? 1.42 : bike.category === 'urban-ebike' ? 1.62 : 1.38);
     const hta = g.headTubeAngle || (bike.category === 'road' ? 73 : bike.category === 'urban-ebike' ? 70 : 65);
@@ -859,7 +862,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       ter = 18 + (fTravel > 0 ? Math.min(20, fTravel * 0.2) : 0) + (fatTire ? 14 : 0);
     } else {
       // MTB / E-MTB: 100mm XC (~55) -> 140mm Trail (~74) -> 170mm Enduro (~93)
-      const avgT = (fTravel + (rTravel || fTravel * 0.7)) / 2;
+      const avgT = (fTravel + (rTravel || (options.noRearEstimate ? 0 : fTravel * 0.7))) / 2;
       ter = 46 + ((avgT - 90) / 90) * 44 + Math.max(0, (68 - hta) * 1.4);
     }
     ter = Math.max(6, Math.min(96, ter));
@@ -921,38 +924,33 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     `;
   }
 
-  function buildRideFeelSection(comparedBikes, allBikes) {
+  function buildRideFeelSection(comparedBikes, allBikes, options={}) {
     const cats = new Set(comparedBikes.map(b => b.category));
     const pool = cats.size === 1 ? allBikes.filter(b => cats.has(b.category)) : allBikes;
     const catName = cats.size === 1 ? getCategoryLabel(comparedBikes[0].category) : '市售車款';
 
     const knownFeel = b => !b.archiveStatus || (b.category!=='gravel' && canDrawArchive(b) && (b.category==='road'||Boolean(b.summarySpecs.frontTravel)));
-    const poolFeels = pool.filter(knownFeel).map(computeRideFeel);
-    const cmpFeels = comparedBikes.map((b, idx) => knownFeel(b) ? ({ bike: b, col: SLOT_COLORS[idx], ...computeRideFeel(b) }) : null).filter(Boolean);
+    const evaluate=options.evaluate || (b=>knownFeel(b)?computeRideFeel(b):null);
+    const poolFeels=(options.pool || pool).map(evaluate).filter(Boolean);
+    const cmpFeels=comparedBikes.map((bike,idx)=>{
+      const f=evaluate(bike);
+      return f ? {bike,col:SLOT_COLORS[idx],...f}:null;
+    }).filter(Boolean);
     if(!cmpFeels.length)return '<p class="market-archive-notice">幾何或避震資料不足，未計算騎乘體感。</p>';
-
+    const track=(key,title,left,right)=>{
+      const points=cmpFeels.filter(f=>Number.isFinite(f[key])).map(f=>({val:f[key],col:f.col}));
+      return points.length ? buildViolinTrackSvg(title,left,right,poolFeels.map(f=>f[key]).filter(Number.isFinite),points) : '';
+    };
     return `
       <div class="surface surface-pad" style="margin-bottom:22px;">
         <div style="text-align:center;margin-bottom:14px;">
           <div class="section-kicker">RIDE FEEL</div>
           <h3 style="margin:0;font-size:1.3rem;">騎乘體感定位 (Ride Feel)</h3>
-          <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:3px;">依據車架幾何（Stack/Reach、頭管角）與避震/輪胎規格計算之相對位置</div>
+          <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:3px;">${options.evaluate?"依所選尺碼的已知資料推估，不是實騎舒適度分數。":"依據車架幾何（Stack/Reach、頭管角）與避震/輪胎規格計算之相對位置"}</div>
         </div>
         <div class="feel-tracks-wrap">
-          ${buildViolinTrackSvg(
-            'Rider Position 騎乘姿勢',
-            'relaxed（直立舒適）',
-            'aggressive（前傾競技）',
-            poolFeels.map(f => f.pos),
-            cmpFeels.map(f => ({ val: f.pos, col: f.col }))
-          )}
-          ${buildViolinTrackSvg(
-            'Terrain 地形取向',
-            'smooth（平整公路）',
-            'rugged（重度越野）',
-            poolFeels.map(f => f.ter),
-            cmpFeels.map(f => ({ val: f.ter, col: f.col }))
-          )}
+          ${track('pos','Rider Position 騎乘姿勢','relaxed（直立舒適）','aggressive（前傾競技）')}
+          ${track('ter','Terrain 地形取向','smooth（平整公路）','rugged（重度越野）')}
         </div>
         <div class="hm-legend" style="justify-content:center;margin-top:14px;">
           ${cmpFeels.map(f => `
@@ -1354,76 +1352,52 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
   }
 
   function detailHeatmap(b) {
-    const point=detailPricePoint(b);
-    const all=detailMarketPoints(b.category);
+    const point=detailPricePoint(b), all=detailMarketPoints(b.category);
     const currencies=['USD','EUR','GBP'];
     const counts=Object.fromEntries(currencies.map(c=>[c,all.filter(x=>x.currency===c).length]));
     const currency=(point&&counts[point.currency]>0)?point.currency:currencies.reduce((best,c)=>counts[c]>counts[best]?c:best,'USD');
-    const rows=all.filter(x=>x.currency===currency);
-    const focus=rows.find(x=>x.bike.id===b.id);
-    if(!rows.length)return '<p class="bdg-bike-muted">同車種未有可同時核對原幣價格與配置等級的樣本，暫不畫熱力圖。</p>';
-    const W=560,H=255,L=34,R=26,T=17,B=48;
-    const pw=W-L-R,ph=H-T-B;
-    const top=Math.max(1000,Math.ceil(Math.max(...rows.map(x=>x.value))/1000)*1000);
-    const x=v=>L+v/top*pw,y=v=>T+(10-v)/9*ph;
-    const tick=val=>String(Math.round(val)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
-    const cells=new Map();
-    const nx=14,ny=9;
-    for(const p of rows){
-      const xi=Math.min(nx-1,Math.floor(p.value/top*nx));
-      const yi=Math.min(ny-1,Math.floor((10-p.bike.specLevel)/9*ny));
-      const slot=yi*nx+xi;cells.set(slot,(cells.get(slot)||0)+1);
-    }
-    const hottest=Math.max(...cells.values());
-    const miss=focus?'':!Number.isFinite(b.specLevel)?'本車尚未評級，圖上只顯示同類車，不替它估分。':
-      !point?'本車缺可核對的原幣售價，未標點。':'本車沒有這張圖的同幣別資料，未標點。';
-    return `
-      <div class="bdg-detail-heatmap" data-detail-heatmap="${currency}" data-detail-market-count="${rows.length}">
-        <p class="bdg-bike-muted">${h(getCategoryLabel(b.category))} · ${currency} · ${rows.length} 筆有價有評級。顏色越深代表同區車款越多。不同年式或地區的價格僅供定位。</p>
-        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${currency} 售價與配置等級熱力圖">
-          ${[2,4,6,8,10].map(v=>`<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}" stroke="var(--border-subtle)"/><text x="${L-5}" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('')}
-          ${[0,.25,.5,.75,1].map(v=>`<line x1="${x(v*top)}" y1="${T}" x2="${x(v*top)}" y2="${H-B}" stroke="var(--border-subtle)"/><text x="${x(v*top)}" y="${H-B+19}" text-anchor="middle">${tick(top*v)}</text>`).join('')}
-          ${[...cells].map(([slot,n])=>`<rect x="${L+(slot%nx)*pw/nx}" y="${T+Math.floor(slot/nx)*ph/ny}" width="${pw/nx}" height="${ph/ny}" rx="2" fill="#1ba5ad" opacity="${(.18+.58*n/hottest).toFixed(2)}"/>`).join('')}
-          ${rows.map(p=>`<circle cx="${x(p.value)}" cy="${y(p.bike.specLevel)}" r="3" fill="var(--text-secondary)" opacity=".42"><title>${h(p.bike.year+' '+p.bike.brand+' '+p.bike.model)} · ${currency} ${tick(p.value)} · ${p.bike.specLevel.toFixed(1)}</title></circle>`).join('')}
-          ${focus?`<circle data-detail-spec-point cx="${x(focus.value)}" cy="${y(focus.bike.specLevel)}" r="7" fill="#ca3757" stroke="var(--bg-surface)" stroke-width="2"><title>本車 ${h(b.model)} · ${currency} ${tick(focus.value)} · ${b.specLevel.toFixed(1)}</title></circle>`:''}
-          <text x="${L}" y="11">配置等級</text><text x="${L+pw/2}" y="${H-5}" text-anchor="middle">原幣標示售價（${currency}）</text>
-        </svg>
-        ${focus?`<p class="bdg-detail-plot-key"><span aria-hidden="true"></span> 本車：${currency} ${tick(focus.value)} · 配置等級 ${b.specLevel.toFixed(1)}</p>`:`<p class="bdg-bike-muted">${miss}</p>`}
+    const priced=all.filter(x=>x.currency===currency);
+    const focus=priced.find(x=>x.bike.id===b.id);
+    const pool=priced.map(x=>archiveSafe(x.bike));
+    const byId=new Map(priced.map(x=>[x.bike.id,x.value]));
+    const miss=focus?'':!Number.isFinite(b.specLevel)?'本車尚未評級，圖上不標本車。':!point?'本車缺可核對的原幣售價，未標點。':'本車沒有這張圖的同幣別資料，未標點。';
+    return `<div class="surface surface-pad" data-detail-heatmap="${currency}" data-detail-market-count="${pool.length}">
+        <div class="section-kicker">SPEC LEVEL HEATMAP</div>
+        <h3 style="margin:0;font-size:1.25rem;">等級熱力圖 (Spec Level vs. Price)</h3>
+        <p class="bdg-bike-muted">${h(getCategoryLabel(b.category))} · ${currency} · ${pool.length} 筆有價有評級</p>
+        ${pool.length?buildSpecHeatmapSvg([archiveSafe(b)],pool,{currency,poolOverride:pool,priceOf:b=>byId.get(b.id),tipId:'detail-hm-tooltip',detail:true}):'<p class="bdg-bike-muted">同類車缺可核對的原幣價格及評級，未繪圖。</p>'}
+        <div class="hm-legend">
+          ${focus?`<span class="hm-legend-item bdg-detail-plot-key"><span class="slot-dot" style="background:${SLOT_COLORS[0]}"></span>${h(b.brand+' '+b.model)} · ${currency} ${focus.value.toLocaleString()} · ${b.specLevel.toFixed(1)}</span>`:`<span>${miss}</span>`}
+          ${pool.length?'<span class="hm-legend-item"><span class="slot-dot" style="background:var(--text-muted);opacity:.45"></span> 同車種背景</span>':''}
+        </div>
       </div>`;
   }
 
   function detailRideFeel(b,size) {
-    const g=b.geometry?.[size]||{}, specs=b.summarySpecs||{};
-    const finite=v=>Number.isFinite(v)&&v>0;
-    const ratio=finite(g.stack)&&finite(g.reach)?g.stack/g.reach:null;
-    const peers=(window.BIKE_GUIDE_DATA.marketBikes||[]).filter(p=>p.id!==b.id&&p.category===b.category&&p.geometry?.[size])
-      .map(p=>p.geometry[size]).filter(x=>finite(x.stack)&&finite(x.reach));
-    const series=peers.map(x=>x.stack/x.reach);
-    const chart=Number.isFinite(ratio)&&series.length>=4;
-    const rangeVals=chart?[ratio,...series]:[];
-    const lo=chart?Math.min(...rangeVals)-.025:0,hi=chart?Math.max(...rangeVals)+.025:1;
-    const pos=x=>23+(x-lo)/(hi-lo)*274;
-    const delta=chart?(series.filter(x=>x<ratio).length+.5*series.filter(x=>Math.abs(x-ratio)<1e-8).length)/series.length:null;
-    const position=chart?(delta<.28?'同類參考中較低趴':delta>.72?'同類參考中相對直立':'接近同類車的中段'):null;
-    const terrain=[available(specs.wheelSize)?(available(g.wheels)?g.wheels:specs.wheelSize):g.wheels,
-      available(specs.frontTravel)?'前行程 '+specs.frontTravel:null,available(specs.rearTravel)?'後行程 '+specs.rearTravel:null].filter(available);
-    return `
-      <p class="bdg-bike-muted">幾何推估，不是實騎舒適度分數。騎士比例、把位、胎壓與避震設定都會改變體感。</p>
-      <div class="bdg-detail-ride-grid" data-detail-ride-size="${h(size||'')}">
-        <div class="bdg-insight-item"><h3>騎姿與舒適取向</h3>
-          ${Number.isFinite(ratio)?`<p><strong>Stack / Reach ${ratio.toFixed(2)}</strong> · ${h(size)} 碼</p>`:'<p>缺少此尺碼的 Stack 或 Reach；不推估騎姿。</p>'}
-          ${chart?`<svg viewBox="0 0 320 58" role="img" aria-label="同車種同標示尺碼之 Stack / Reach 分布">
-            <line x1="23" y1="23" x2="297" y2="23" stroke="var(--border-strong)" stroke-width="2"/>
-            ${series.map(v=>`<line x1="${pos(v)}" y1="17" x2="${pos(v)}" y2="29" stroke="var(--text-muted)" opacity=".32"/>`).join('')}
-            <circle cx="${pos(ratio)}" cy="23" r="6.5" fill="#ca3757"/>
-            <text x="23" y="52">車架較低長</text><text x="297" y="52" text-anchor="end">車架較高短</text>
-          </svg><p class="bdg-bike-muted">${position} · 同車種同尺碼名稱 ${series.length} 筆；不代表適合相同身高。</p>`:''}
-        </div>
-        <div class="bdg-insight-item"><h3>操控與地形</h3>
-          <p>${[finite(g.headTubeAngle)?'頭管角 '+g.headTubeAngle+'°':null,finite(g.wheelbase)?'軸距 '+Math.round(g.wheelbase)+' mm':null].filter(Boolean).join(' · ')||'此尺碼缺操控幾何。'}</p>
-          ${terrain.length?`<p class="bdg-bike-muted">${terrain.map(h).join(' · ')}</p>`:''}
-        </div>
-      </div>`;
+    const selected=archiveSafe(b);
+    const pool=getBikes().filter(p=>p.category===b.category&&p.geometry?.[size]&&p.id!==b.id);
+    const travel=v=>Number(String(v??'').match(/^\s*(\d+(?:\.\d+)?)\s*mm\s*$/i)?.[1]);
+    const knownNumber=x=>Number.isFinite(x)&&x>0;
+    const evaluate=p=>{
+      const g=p.geometry?.[size]||{}, summary=p.summarySpecs||{};
+      if(!knownNumber(g.stack)||!knownNumber(g.reach))return null;
+      const f=knownNumber(g.frontTravel)?g.frontTravel:travel(summary.frontTravel);
+      const r=knownNumber(g.rearTravel)?g.rearTravel:travel(summary.rearTravel);
+      const hardtail=/hardtail|硬尾/i.test(String(summary.suspension||p.subcategory||''));
+      const simple=p.category==='road';
+      const enough=knownNumber(g.headTubeAngle)&&(simple||knownNumber(f)&&(knownNumber(r)||hardtail));
+      const raw=computeRideFeel({...p,geometry:{[size]:g},defaultSize:size,
+        summarySpecs:{...summary,frontTravel:knownNumber(f)?f+' mm':'',rearTravel:knownNumber(r)?r+' mm':''}},size,{noRearEstimate:true});
+      return {pos:raw.pos,ter:enough?raw.ter:null};
+    };
+    const g=b.geometry?.[size]||{};
+    const summary=[knownNumber(g.stack)&&knownNumber(g.reach)?'Stack / Reach '+(g.stack/g.reach).toFixed(2):null,
+      knownNumber(g.headTubeAngle)?'頭管角 '+g.headTubeAngle+'°':null,
+      knownNumber(g.wheelbase)?'軸距 '+Math.round(g.wheelbase)+' mm':null].filter(Boolean);
+    const charts=evaluate(selected);
+    return `<div data-detail-ride-size="${h(size||'')}">${charts?
+      buildRideFeelSection([selected],pool,{pool,evaluate})+'<p class="bdg-bike-muted">'+h(size+' 碼 · '+summary.join(' · '))+(charts.ter===null?' · 地形資料不足，未估算。':'')+'</p>':
+      '<p class="market-archive-notice">缺少此尺碼的 Stack 或 Reach；不推估騎姿。</p>'}</div>`;
   }
 
   function detailRelated(b) {
@@ -1518,9 +1492,9 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
           </div>
         </header>
         ${available(b.analysis)?`<section class="bdg-bike-panel"><h2>車款說明</h2><p class="bdg-bike-analysis">${h(b.analysis)}</p></section>`:''}
-        <section class="bdg-bike-panel" id="bike-detail-ride"><h2>騎乘感受</h2><div id="market-detail-ride">${detailRideFeel(b,sz)}</div></section>
+        <section class="bdg-bike-panel" id="bike-detail-ride"><div id="market-detail-ride">${detailRideFeel(b,sz)}</div></section>
         ${hasGear?`<section class="bdg-bike-panel" id="bike-detail-gearing"><h2>齒比</h2><div id="market-detail-gear">${buildGearRangeSection([sb])}</div></section>`:''}
-        <section class="bdg-bike-panel" id="bike-detail-heatmap"><h2>配置等級熱力圖</h2>${detailHeatmap(b)}</section>
+        <section class="bdg-bike-panel" id="bike-detail-heatmap">${detailHeatmap(b)}</section>
         ${sizeRows.length?`<section class="bdg-bike-panel" id="bike-detail-sizing"><h2>尺碼</h2><div class="bdg-bike-size-bands">
           ${sizeRows.map(([size,r])=>geom[size]?`<button type="button" data-detail-fit-size="${h(size)}" aria-pressed="${size===sz}"><strong>${h(size)}</strong><span>${h(fitText(r))}</span></button>`:`<div><strong>${h(size)}</strong><span>${h(fitText(r))}</span></div>`).join('')}
         </div></section>`:''}
@@ -1549,6 +1523,14 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       addToCompare(b.id,container.querySelector('.bdg-bike-photo'),container);
       syncDetailButton(container);
     });
+    const heat=container.querySelector('#bike-detail-heatmap');
+    const heatTip=heat?.querySelector('#detail-hm-tooltip');
+    const seeHeatPoint=e=>{
+      const point=e.target.closest('[data-tip]');
+      if(point&&heatTip)heatTip.textContent=point.dataset.tip;
+    };
+    heat?.addEventListener('pointerover',seeHeatPoint);
+    heat?.addEventListener('click',seeHeatPoint);
     const geoPanel=container.querySelector('#market-detail-geometry-values');
     const selector=container.querySelector('#market-detail-size');
     const goToSize=(size,refocus=false)=>{

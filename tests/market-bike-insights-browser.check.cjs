@@ -25,9 +25,20 @@ for(const cf of [{...devices['iPhone 13'],viewport:{width:375,height:667}},{view
  a.ok(Number(await chart.getAttribute('data-detail-market-count'))>4);
  a.equal(await chart.locator('[data-detail-spec-point]').count(),1);
  a.match(await chart.locator('.bdg-detail-plot-key').innerText(),/USD 10,199/);
+ const heatBox=await chart.locator('.heatmap-stage svg').getAttribute('viewBox');
+ const heatGradient=await chart.locator('#spec-heat-grad stop').evaluateAll(els=>els.map(e=>[e.getAttribute('offset'),e.getAttribute('stop-color')]));
+ const position=await p.locator('#market-detail-ride .feel-track-card svg').first().getAttribute('viewBox');
+ const mainColor=await chart.locator('[data-detail-spec-point] circle').last().getAttribute('fill');
+ await use(p.locator('#market-detail-add'));
+ await use(p.locator('#dock-enter-compare'));
+ a.equal(await p.locator('.heatmap-stage svg').getAttribute('viewBox'),heatBox);
+ a.deepEqual(await p.locator('#spec-heat-grad stop').evaluateAll(els=>els.map(e=>[e.getAttribute('offset'),e.getAttribute('stop-color')])),heatGradient);
+ a.equal(await p.locator('.feel-track-card svg').first().getAttribute('viewBox'),position);
+ a.equal(await p.locator('.hm-dot-fg circle').last().getAttribute('fill'),mainColor);
+
  await open('2025-canyon-endurace-allroad');
  a.match(await p.locator('#market-detail-ride').innerText(),/不推估騎姿/);
- a.equal(await p.locator('.bdg-detail-ride-grid svg').count(),0);
+ a.equal(await p.locator('#market-detail-ride svg').count(),0);
  a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  a.deepEqual(errors,[]);console.log(cf.viewport,'size-linked ride, single-currency heatmap, unrated no pin, related navigation passed');await p.close();
 }
