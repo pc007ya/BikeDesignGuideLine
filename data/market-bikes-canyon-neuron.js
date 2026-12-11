@@ -1,6 +1,7 @@
 window.BIKE_GUIDE_DATA.marketBikes.push(...[
   {
     "id": "2025-canyon-neuron-5",
+    "gearing": { "chainrings": [30], "cassette": [11, 50], "sourceUrl": "https://www.canyon.com/en-de/productpdf/geometry/?pid=4003" },
     "sku": "4003",
     "year": 2025,
     "yearKind": "model",

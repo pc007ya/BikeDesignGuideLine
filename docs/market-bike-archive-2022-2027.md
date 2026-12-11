@@ -138,3 +138,9 @@
 - 新增 [Torque AL 四款](https://media-centre.canyon.com/en-INT/264505-canyon-unveils-all-new-torque-al-long-travel-bruiser/)：7（4321）、DH（4322）、8（4323）、9（4324）。使用各自英國原廠配備與價格、M 車重、同料號幾何和 MY2027 原廠產品圖。
 - DH 是 S–XL、190 mm 雙肩前叉與 20×110 mm 前軸；7／8／9 為 180 mm 單肩前叉，XS 前後 27.5 吋、後行程 170 mm；其餘 29／27.5 吋、後行程 180 mm。四款的 M 軸距表列 1254 mm，未把車架共用尺寸拿來替換配備。AL 8 的原廠安裝尺寸只有 250×70 的標示，不從 7／9 補寫。
 - 全站 957 筆，Canyon 83 筆（非電輔 MTB 42、E-MTB 21、Gravel 7、Road 2、都會電輔 11）。舊年式仍待逐款驗證；後續優先補 Strive:ON／Strive、Stoic 和其他山地系列，再進行公路確切料號批次。
+
+### Canyon 2022–2027 增補｜第八批：2027 Strive:ON 與齒比
+- [Strive:ON M188](https://media-centre.canyon.com/en-INT/264504-canyon-launches-new-more-powerful-strive-on/) 三款：CFR 4293、CF 9 4294、CF 8 4295。原廠同料號產品照、配備、德國牌價、M 車重和 S–XL 尺碼；混輪 29／27.5、前後行程 170／160 mm、Bosch PowerTube 750 Wh。CF 8／9 的查核日原廠促銷價與牌價分開。
+- CFR 是 CX-R，[Bosch 公告](https://www.bosch-ebike.com/en/news/newfeatures-2026-05) 標準供應 100 Nm，非整車量測；CF 8／9 原廠標示 CX 85 Nm。最高 120 Nm 是相容條件內的可選升級。CFR 零件表重複的 SRAM 電池欄未採；CF 9 後輪軸欄與同車車架規格矛盾，未採用可疑的 15×110 mm 後軸。
+- 比較頁用所選尺碼的原配後輪算 90 rpm 速域，後輪周長未核實則只列齒比；齒數不足則不顯示估算。沒有從車種類或可選輪組推測裝車輪徑。以 Exceed CFR Gravel、Amflow PL Carbon Pro 與 Neuron 5 的實際頁面比較驗證。圖中標稱輪徑速度不是量測極速、助力上限或道路建議。
+- 全站 960 筆，Canyon 86 筆（非電輔 MTB 42、E-MTB 24）。2023 Strive:ON 歷史配置與其餘山地車仍待驗收。

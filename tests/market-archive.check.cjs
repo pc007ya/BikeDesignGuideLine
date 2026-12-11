@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const scope={window:{}};
 vm.createContext(scope);
-for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js','data/market-bike-specs-repair-1211.js','data/market-bikes-canyon-r124.js','data/market-bikes-canyon-lux.js','data/market-bikes-canyon-trail.js','data/market-bikes-canyon-exceed.js','data/market-bikes-canyon-neuron.js','data/market-bikes-canyon-spectral-24.js','data/market-bikes-canyon-sender.js','data/market-bikes-canyon-torque.js','data/market-bike-fit-canyon.js','data/market-bike-transmission.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
+for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js','data/market-bike-specs-repair-1211.js','data/market-bikes-canyon-r124.js','data/market-bikes-canyon-lux.js','data/market-bikes-canyon-trail.js','data/market-bikes-canyon-exceed.js','data/market-bikes-canyon-neuron.js','data/market-bikes-canyon-spectral-24.js','data/market-bikes-canyon-sender.js','data/market-bikes-canyon-torque.js','data/market-bikes-canyon-strive.js','data/market-bike-fit-canyon.js','data/market-bike-transmission.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
 const rows=scope.window.BIKE_GUIDE_DATA.marketBikes;
 const slots=new Set();
 for(const r of rows){
@@ -47,7 +47,7 @@ for(const b of rows.filter(r=>r.image?.startsWith('assets/bikes/archive/aventon/
  assert.equal(raw.toString('ascii',8,12),'WEBP',b.id);
  assert.ok(raw.length<=90000,b.id);
 }
-assert.equal(rows.length,957);
+assert.equal(rows.length,960);
 vm.runInContext(fs.readFileSync('js/market-filters.js','utf8'),scope);
 const f=scope.window.BIKE_MARKET_FILTERS;
 const gravel=rows.filter(x=>x.category==='gravel');
@@ -266,3 +266,16 @@ for(const b of torque){
  }
 }
 console.log('Torque AL four exact trims, model year and size-specific DH/XS wheel and travel distinction passed');
+
+const strive=rows.filter(x=>x.id.startsWith('2027-canyon-strive-on-'));
+assert.equal(strive.length,3);
+for(const b of strive){
+ assert.equal(b.category,'emtb');
+ assert.equal(b.electric,true);
+ assert.equal(b.geometry.M.wheelbase,1274);
+ assert.equal(b.geometry.M.wheels,'29" / 27.5"');
+ assert.equal(b.summarySpecs.battery,'Bosch PowerTube 750 Wh');
+ assert.match(b.summarySpecs.motor,b.sku==='4293'?/CX-R.*100 Nm/:/CX.*85 Nm/);
+ assert.match(b.detailedSpecs.motorTorqueOptional,/120 Nm/);
+ assert.equal(fs.readFileSync(b.image).toString('ascii',8,12),'WEBP');
+}

@@ -499,12 +499,13 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
   // Overlaid Parametric Geometry Wireframe SVG (99spokes Rigid + Thin Red Line)
   // =========================================================================
   // Rendering proxies, not mounted tire diameters. Parse front/rear independently.
-  function overlayWheelPair(sizeValue, modelValue, category, stockWidth) {
+  function overlayWheelPair(sizeValue, modelValue, category, stockWidth, knownOnly = false) {
     function parseWheelPair(value, familySummary) {
       const clean = String(value || '').toLowerCase().replace(/[″”]/g, '"').replace(/／/g, '/');
       if (familySummary && /size split|[（(]\s*(?:xs|s|m|l|xl|s[1-6])\b|\b(?:xs|s|m|l|xl|s[1-6])\b\s*(?:[：:]|[-–、/])/i.test(clean)) return null;
       const tokens = [...clean.matchAll(/(?:^|[^\d.])(700(?:\s*[x×]\s*\d{2})?\s*c|650b|29(?:er)?|27\.5|26)(?![\d.])/g)]
         .map(m => m[1].startsWith('700') ? '700c' : m[1] === '650b' ? '27.5' : m[1].replace('er', ''));
+      if (knownOnly && tokens.length > 1 && /compatible|相容/.test(clean)) return null;
       if (tokens.length === 2) {
         // Combined 700C / 29 labeling denotes the shared diameter class, not MX.
         if (tokens.includes('700c') && tokens.includes('29')) return ['700c','700c'];
@@ -515,7 +516,9 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       if (mx && tokens.length <= 1) return ['29','27.5'];
       return null;
     }
-    const [front, rear] = parseWheelPair(sizeValue, false) || parseWheelPair(modelValue, true) ||
+    const explicit = parseWheelPair(sizeValue, false) || parseWheelPair(modelValue, true);
+    if (knownOnly && !explicit) return null;
+    const [front, rear] = explicit ||
       (['road','gravel'].includes(category) ? ['700c','700c'] : ['29','29']);
     const radius = kind => kind === '700c' && Number.isFinite(stockWidth) && stockWidth >= 18 && stockWidth <= 80
       ? 311 + stockWidth : ({'700c':342,'29':372,'27.5':354,'26':332}[kind]);
@@ -968,115 +971,52 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
   // =========================================================================
   // Gear Range Comparison (99spokes GearRange.png — Lowest vs Highest Speed)
   // =========================================================================
-  function computeGearRange(bike) {
-    const ds = bike.detailedSpecs || {};
-    const ss = bike.summarySpecs || {};
-    const crankStr = String(ds.crank || '');
-    const cassStr = String(ds.cassette || '');
-    const grpStr = `${ss.groupset || ''} ${ds.rearDerailleur || ''} ${cassStr}`.toLowerCase();
-    const wheelStr = String(ss.wheelSize || '');
-
-    // Wheel outer diameter (mm)
-    const isRoad = ['road','gravel'].includes(bike.category) || wheelStr.includes('700');
-    const is26 = wheelStr.includes('26');
-    const isMX = /mx|mullet|27\.5/i.test(wheelStr) && !wheelStr.startsWith('29" / 29');
-    const wheelDiaMm = isRoad ? 682 : is26 ? 690 : (isMX ? 710 : 744);
-    const circM = (Math.PI * wheelDiaMm) / 1000;
-
-    // Parse chainring(s)
-    let frontMin = null;
-    let frontMax = null;
-    const doubleMatch = crankStr.match(/\b(\d{2})\s*\/\s*(\d{2})\s*T?\b/i);
-    if (doubleMatch) {
-      const a = parseInt(doubleMatch[1], 10);
-      const b = parseInt(doubleMatch[2], 10);
-      frontMax = Math.max(a, b);
-      frontMin = Math.min(a, b);
-    } else {
-      const singleMatch = crankStr.match(/\b([2-6]\d)\s*T\b/i);
-      if (singleMatch) {
-        frontMin = frontMax = parseInt(singleMatch[1], 10);
-      }
-    }
-    if (!frontMin) {
-      if (isRoad) { frontMin = 36; frontMax = 52; }
-      else if (bike.category === 'urban-ebike') { frontMin = frontMax = 46; }
-      else if (bike.category === 'mtb') { frontMin = frontMax = 32; }
-      else { frontMin = frontMax = 34; }
-    }
-
-    // Parse cassette or IGH
-    let lowRatio, highRatio, detailLabel;
-    const cassRange = cassStr.match(/\b(9|10|11|12|13)\s*[–\-]\s*(\d{2})\s*T?\b/i);
-    if (cassRange) {
-      const minCog = parseInt(cassRange[1], 10);
-      const maxCog = parseInt(cassRange[2], 10);
-      lowRatio = frontMin / maxCog;
-      highRatio = frontMax / minCog;
-      detailLabel = frontMin === frontMax
-        ? `${frontMax}T × ${minCog}–${maxCog}T`
-        : `${frontMax}/${frontMin}T × ${minCog}–${maxCog}T`;
-    } else {
-      // Belt / IGH / Single-speed
-      const rearSprocket = cassStr.match(/\b([1-4]\d)\s*T\b/i);
-      const rearT = rearSprocket ? parseInt(rearSprocket[1], 10) : 24;
-      const baseRatio = frontMax / rearT;
-      if (grpStr.includes('enviolo')) {
-        lowRatio = baseRatio * 0.50;
-        highRatio = baseRatio * 1.90;
-        detailLabel = `${frontMax}T/${rearT}T · Enviolo 380%`;
-      } else if (grpStr.includes('inter-5e') || grpStr.includes('inter 5e') || grpStr.includes('nexus')) {
-        lowRatio = baseRatio * 1.0;
-        highRatio = baseRatio * 2.63;
-        detailLabel = `${frontMax}T/${rearT}T · Inter-5E 263%`;
-      } else if (grpStr.includes('alfine 8')) {
-        lowRatio = baseRatio * 0.527;
-        highRatio = baseRatio * 1.615;
-        detailLabel = `${frontMax}T/${rearT}T · Alfine 8 (307%)`;
-      } else if (grpStr.includes('alfine 11')) {
-        lowRatio = baseRatio * 0.527;
-        highRatio = baseRatio * 2.153;
-        detailLabel = `${frontMax}T/${rearT}T · Alfine 11 (409%)`;
-      } else if (grpStr.includes('rohloff')) {
-        lowRatio = baseRatio * 0.279;
-        highRatio = baseRatio * 1.467;
-        detailLabel = `${frontMax}T/${rearT}T · Rohloff 526%`;
-      } else {
-        // Single-speed (e.g. Canyon Roadlite:ON CF 60T/22T)
-        lowRatio = baseRatio;
-        highRatio = baseRatio;
-        detailLabel = `${frontMax}T/${rearT}T · 單速直驅`;
-      }
-    }
-
-    // 99spokes reference cadence = 90 RPM (produces ~58–62 km/h for 52/11 road, ~39–43 km/h for 34/10 MTB)
-    const cad = 90;
-    const lowKmh = (lowRatio * circM * cad * 60) / 1000;
-    const highKmh = (highRatio * circM * cad * 60) / 1000;
-    const rangePct = Math.round((highRatio / Math.max(0.01, lowRatio)) * 100);
-
-    return { lowRatio, highRatio, lowKmh, highKmh, rangePct, detailLabel };
+  function computeGearRange(bike, size) {
+    const d=bike.detailedSpecs||{},g=bike.geometry?.[size]||{};
+    const teeth=n=>Number.isInteger(n)&&n>=9&&n<=80;
+    const gear=bike.gearing||{},spec={...gear,...gear.bySize?.[size]};
+    const crank=String(d.crank||'');
+    const double=crank.match(/\b(\d{2})\s*[/×x-]\s*(\d{2})\s*T\b/i);
+    const singles=[...new Set([...crank.matchAll(/\b(\d{2})\s*T\b/gi)].map(m=>+m[1]))];
+    // Do not infer a double from distinct tooth counts for different sizes.
+    const rings=Array.isArray(spec.chainrings)?spec.chainrings:
+      singles.length!==1?[]:double?[+double[1],+double[2]]:singles;
+    if(!rings.length||!rings.every(teeth))return null;
+    const cas=String(d.cassette||'');
+    const ranges=[...new Set([...cas.matchAll(/\b(9|10|11|12|13)\s*[–—-]\s*(\d{2})(?:\s*T\b|\b)/gi)].map(m=>m[1]+'-'+m[2]))];
+    const cogs=Array.isArray(spec.cassette)?spec.cassette:ranges.length===1?ranges[0].split('-').map(Number):null;
+    let min,max,hubMin=1,hubMax=1;
+    if(cogs?.length>=2&&cogs.every(teeth)&&Math.min(...cogs)<Math.max(...cogs)){
+      min=Math.min(...cogs);max=Math.max(...cogs);
+    }else if(teeth(spec.rearSprocket)&&(spec.direct===true||
+      Array.isArray(spec.hubRatios)&&spec.hubRatios.length===2&&spec.hubRatios.every(n=>Number.isFinite(n)&&n>0))){
+      min=max=spec.rearSprocket;
+      if(spec.direct!==true){hubMin=Math.min(...spec.hubRatios);hubMax=Math.max(...spec.hubRatios);}
+    }else return null;
+    const frontMin=Math.min(...rings),frontMax=Math.max(...rings);
+    const lowRatio=frontMin/max*hubMin,highRatio=frontMax/min*hubMax;
+    const detailLabel=(frontMin===frontMax?frontMax:frontMax+'/'+frontMin)+'T × '+(min===max?min:min+'–'+max)+'T';
+    const r=overlayWheelPair(g.wheels,bike.summarySpecs?.wheelSize,bike.category,bike.stockTireWidthMm,true)?.[1];
+    const measured=Number.isFinite(spec.rolloutMm)&&spec.rolloutMm>=1000&&spec.rolloutMm<=3000;
+    const rollout=measured?spec.rolloutMm:r?2*Math.PI*r:null;
+    const speed=ratio=>rollout===null?null:ratio*rollout*90*60/1e6;
+    return {lowRatio,highRatio,lowKmh:speed(lowRatio),highKmh:speed(highRatio),measured,rangePct:Math.round(highRatio/lowRatio*100),detailLabel};
   }
 
   function buildGearRangeSection(comparedBikes) {
-    const items = comparedBikes.map((b, idx) => {
-      const d=b.detailedSpecs||{};
-      if(b.archiveStatus&&(!/\b\d{2}(?:\s*\/\s*\d{2})?\s*T\b/i.test(d.crank||'')||
-          !/\b(?:9|10|11|12|13)\s*[–-]\s*\d{2}\s*T?\b/i.test(d.cassette||'')||
-          !b.summarySpecs.wheelSize))return null;
-      return {bike:b,col:SLOT_COLORS[idx],...computeGearRange(b)};
-    }).filter(Boolean);
-    if(!items.length)return '<p class="market-archive-notice">缺少可核對的齒數或輪徑，未估算齒比和速度。</p>';
-
-    // Shared visual scale: 0 to maxScale km/h (at least 65 km/h so road & MTB compare honestly)
-    const maxScale = Math.max(66, Math.ceil(Math.max(...items.map(i => i.highKmh)) / 5) * 5 + 4);
+    const items=comparedBikes.map((bike,idx)=>{
+      const size=getSelectedSize(bike);
+      return {bike,size,col:SLOT_COLORS[idx],result:computeGearRange(bike,size)};
+    });
+    if(!items.some(i=>i.result))return '<p class="market-archive-notice">原廠齒數資料不足，未估算齒比或速度。</p>';
+    const maxScale=Math.max(66,Math.ceil(Math.max(0,...items.map(i=>i.result?.highKmh??0))/5)*5+4);
 
     return `
       <div class="surface surface-pad" style="margin-bottom:22px;">
         <div style="text-align:center;margin-bottom:18px;">
           <div class="section-kicker">GEAR RANGE</div>
           <h3 style="margin:0;font-size:1.3rem;">齒比與巡航速域範圍 (Gear Range)</h3>
-          <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:3px;">長條越往左延伸代表爬坡檔越輕巧，越往右延伸代表下坡與高速巡航極速越高（基準：90 RPM 迴轉速）。</div>
+          <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:3px;">依所選尺碼與原配後輪換算 90 rpm 的速度；標稱輪徑為估算，不是實測極速或助力上限。</div>
         </div>
 
         <div class="gear-range-layout">
@@ -1093,22 +1033,27 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
           </div>
 
           <div class="gear-range-bars">
-            ${items.map(it => {
+            ${items.map(({bike,size,col,result}) => {
+              const title=h(bike.brand+' '+bike.model+(size ? ' · '+size : ''));
+              if(!result)return `<div class="gear-bar-item" data-gear-bike="${h(bike.id)}"><div class="gear-bar-foot"><strong>${title}</strong><span>齒數未核實</span></div></div>`;
+              const it={col,...result};
+              const ratio=it.lowRatio.toFixed(2)+'–'+it.highRatio.toFixed(2)+':1';
+              if(it.highKmh===null)return `<div class="gear-bar-item" data-gear-bike="${h(bike.id)}"><div class="gear-bar-foot"><strong>${title}</strong><span>${ratio} · 後輪周長未核實</span></div></div>`;
               const leftPct = Math.max(2, Math.min(92, (it.lowKmh / maxScale) * 100));
               const rightPct = Math.max(leftPct + 2.5, Math.min(99, (it.highKmh / maxScale) * 100));
               const widthPct = rightPct - leftPct;
               return `
-                <div class="gear-bar-item">
+                <div class="gear-bar-item" data-gear-bike="${h(bike.id)}">
                   <div class="gear-bar-labels">
                     <span class="mono" style="font-size:0.74rem;color:var(--text-muted);">${it.detailLabel} · 齒比範圍 ${it.rangePct}%</span>
-                    <span class="mono" style="font-size:0.8rem;font-weight:700;color:var(--text-primary);">${Math.round(it.highKmh)} km/h</span>
+                    <span class="mono" style="font-size:0.8rem;font-weight:700;color:var(--text-primary);">${it.measured ? "" : "約 "}${Math.round(it.highKmh)} km/h</span>
                   </div>
                   <div class="gear-track">
                     <div class="gear-fill" style="left:${leftPct.toFixed(1)}%;width:${widthPct.toFixed(1)}%;background:${it.col};"></div>
                   </div>
                   <div class="gear-bar-foot">
-                    <span style="font-weight:700;font-size:0.82rem;color:var(--text-primary);">${it.bike.brand} ${it.bike.model}</span>
-                    <span class="mono" style="font-size:0.74rem;color:var(--text-muted);">最輕檔 ${it.lowKmh.toFixed(1)} km/h (${it.lowRatio.toFixed(2)}:1)</span>
+                    <span style="font-weight:700;font-size:0.82rem;color:var(--text-primary);">${title}</span>
+                    <span class="mono" style="font-size:0.74rem;color:var(--text-muted);">低檔 ${it.lowKmh.toFixed(1)} km/h · ${ratio}</span>
                   </div>
                 </div>
               `;
@@ -1124,7 +1069,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
               </svg>
             </div>
             <div class="gear-edge-title">Highest gear</div>
-            <div class="gear-edge-sub">(descending 極速)</div>
+            <div class="gear-edge-sub">(high gear 高檔)</div>
           </div>
         </div>
       </div>
