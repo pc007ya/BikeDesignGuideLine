@@ -16,7 +16,7 @@ const modules = {
   market: ['market', '參考市售產品', [
     'data/market-bikes.js', 'data/market-bikes-archive.js', 'data/market-bikes-archive-r2.js',
     'data/market-bike-specs-aventon-r3.js', 'data/market-bikes-gravel.js', 'data/market-bike-specs-cube-r4.js', 'data/market-bike-specs-repair-1211.js',
-    'data/market-bikes-canyon-r124.js','data/market-bikes-canyon-lux.js','data/market-bikes-canyon-trail.js','data/market-bike-transmission.js',
+    'data/market-bikes-canyon-r124.js','data/market-bikes-canyon-lux.js','data/market-bikes-canyon-trail.js','data/market-bikes-canyon-exceed.js','data/market-bikes-canyon-neuron.js','data/market-bike-transmission.js',
     'js/market-filters.js?v=chain-belt-1', 'js/market-view.js?v=market-chain-belt-1', 'js/app.js?v=market-data-1211'
   ]]
 };

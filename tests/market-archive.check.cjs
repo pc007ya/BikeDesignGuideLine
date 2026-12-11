@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const scope={window:{}};
 vm.createContext(scope);
-for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js','data/market-bike-specs-repair-1211.js','data/market-bikes-canyon-r124.js','data/market-bikes-canyon-lux.js','data/market-bikes-canyon-trail.js','data/market-bike-transmission.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
+for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js','data/market-bike-specs-repair-1211.js','data/market-bikes-canyon-r124.js','data/market-bikes-canyon-lux.js','data/market-bikes-canyon-trail.js','data/market-bikes-canyon-exceed.js','data/market-bikes-canyon-neuron.js','data/market-bike-transmission.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
 const rows=scope.window.BIKE_GUIDE_DATA.marketBikes;
 const slots=new Set();
 for(const r of rows){
@@ -47,13 +47,13 @@ for(const b of rows.filter(r=>r.image?.startsWith('assets/bikes/archive/aventon/
  assert.equal(raw.toString('ascii',8,12),'WEBP',b.id);
  assert.ok(raw.length<=90000,b.id);
 }
-assert.equal(rows.length,933);
+assert.equal(rows.length,941);
 vm.runInContext(fs.readFileSync('js/market-filters.js','utf8'),scope);
 const f=scope.window.BIKE_MARKET_FILTERS;
 const gravel=rows.filter(x=>x.category==='gravel');
 const whitelist=['Amflow','Aventon','BH','Canyon','Cannondale','Cube','Norco','Orbea','Santa Cruz','Scott','Specialized','Trek','Unno','Yeti'];
 assert.deepEqual([...new Set(rows.map(r=>r.brand))].sort(),whitelist.sort());
-assert.equal(gravel.length,22);
+assert.equal(gravel.length,23);
 const cubeGravel=gravel.filter(x=>x.brand==='Cube');
 const otherCube=rows.filter(x=>x.brand==='Cube'&&x.sku&&x.category!=='gravel');
 for(const b of [...gravel,...otherCube]){
@@ -180,3 +180,29 @@ for (const [ids, year, pattern, category, sizeCount, geometry] of [
     else assert.ok(!x.summarySpecs.motor);
   }
 }
+
+const neuron = rows.filter(x=>x.brand==='Canyon'&&x.year===2025&&/^Neuron /.test(x.model));
+assert.deepEqual(Array.from(neuron.map(x=>x.sku).sort()),['4003','4004','4005','4006','4007','4009']);
+assert.equal(new Set(neuron.map(x=>x.image)).size,6);
+for (const x of neuron) {
+  assert.equal(x.category,'mtb');
+  assert.equal(x.electric,false);
+  assert.equal(Object.keys(x.geometry).length,5);
+  assert.deepEqual([x.geometry.M.stack,x.geometry.M.reach,x.geometry.M.wheelbase],[626,455,1203]);
+  assert.equal(x.geometry.XS.wheels,'27.5"');
+  assert.equal(x.geometry.S.wheels,'27.5"');
+  assert.equal(x.geometry.M.wheels,'29"');
+  assert.ok(x.detailedSpecs.shock && x.detailedSpecs.fork && x.detailedSpecs.brakes);
+  assert.ok(fs.statSync(x.image).size<110000);
+}
+assert.equal(neuron.find(x=>x.sku==='4007').weightKg,null);
+const ex = rows.find(x=>x.sku==='4401'&&x.brand==='Canyon');
+const exg = rows.find(x=>x.sku==='4583'&&x.brand==='Canyon');
+assert.equal(ex.category,'mtb');
+assert.equal(exg.category,'gravel');
+assert.equal(ex.summarySpecs.frontTravel,'100 mm');
+assert.equal(exg.summarySpecs.frontTravel,'60 mm');
+assert.equal(ex.geometry.M.wheelbase,1156);
+assert.equal(exg.geometry.M.wheelbase,1126);
+assert.ok(!exg.geometry.XS && ex.geometry.XS);
+assert.ok(ex.image!==exg.image);

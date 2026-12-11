@@ -115,3 +115,9 @@
 - 原位補齊 2027 [Spectral:ON CF 8 AXS、CF 9 AXS、CF LTD](https://media-centre.canyon.com/en-INT/276251-canyon-boosts-e-mtb-line-up-with-avinox-powered-spectral-on-cf-8/)（4387–4389，M204）：加入各配置的照片和四尺碼幾何及德國頁價格，配備依各自的資料表；不沿用前一代電池與馬達。2027 年式均依同 SKU 影像標記而非文章日期。
 - 全站 933 筆；Canyon 59 筆（非電輔 MTB 19、E-MTB 21、Gravel 6、公路 2、都會電輔 11）。追加 11 張公網 WebP 共約 0.73 MB；Drive 按年式、品牌、車款保存原廠檔與可讀預覽／規格 MD。未寫入沒有來源的分數、價格換算或尺碼。
 - 後續優先補 Canyon Exceed、Neuron、非電輔 Spectral、Sender 與其餘缺口。首發配置完成不代表整個系列的所有年份與地區配置完成。
+
+### Canyon 2022–2027 增補｜第四批：Neuron 與 Exceed
+- 加入 [2025 Neuron 原廠六款配置](https://media-centre.canyon.com/en-INT/240831-adventure-updated-canyon-refreshes-the-neuron-its-ultimate-mtb-all-rounder/)（4003/4004/4005/4006/4007/4009）。獨立核對六張同料號原廠 PNG、六張尺碼與配備表。XS 與 S 皆為 27.5 吋，M–XL 為 29 吋。採原廠發表價，非現行售價；CF 9 找不到可信的 M 車重，保留空欄。
+- 加入 [2027 Exceed CFR 4401 與 CFR Gravel 4583](https://media-centre.canyon.com/en-INT/267627-beyond-the-tape-canyon-expands-exceed-family-into-a-comprehensive-racing-lineup-that-covers-all-distances/)。兩款原廠產品照片標為 2027；新聞稿發表於 2026 年。同平台分開記錄：平把 MTB、100 mm 前叉、M 軸距 1156 mm；彎把 Gravel、60 mm 前叉、M 軸距 1126 mm。兩款皆使用量產 SKU 產品照，不採新聞稿的 Gravel 原型車照片。
+- 全站 941 筆，Canyon 67 筆（非電輔 MTB 26、E-MTB 21、Gravel 7、公路 2、都會電輔 11），全站 Gravel 23 筆。99spokes 搜尋未提供足以驗證的逐款結果，新增資料以原廠核對。
+- 下一批包含非電輔 Spectral 各輪徑與 Sender；同料號的 Mullet 與 29er 不能共用幾何，重量只標在原廠明示的輪徑、尺碼。
