@@ -22,11 +22,22 @@ for(const cfg of [{...devices['iPhone 13'],viewport:{width:375,height:667}},{vie
  a.equal(new URL(p.url()).searchParams.get('bike'),id);
  a.equal(await p.locator('#market-detail-add').getAttribute('aria-pressed'),'false');
  const body=await p.locator('[data-market-detail]').innerText();
- for(const phrase of [/750 Wh/,/100 Nm/,/120 Nm/,/尺碼與幾何/,/料號 4293/,/24.8 kg/])a.match(body,phrase);
+ for(const phrase of [/750 Wh/,/100 Nm/,/120 Nm/,/尺碼與幾何/,/料號\s+4293/,/24.8 kg/])a.match(body,phrase);
  a.ok(await p.locator('.bdg-bike-photo img').evaluate(async im=>{await im.decode();return im.naturalWidth===1200}));
  await p.locator('#market-detail-size').selectOption('XL');
  a.match(await p.locator('#market-detail-geometry-values').innerText(),/≥ 189 cm/);
  a.match(await p.locator('#market-detail-geometry-values').innerText(),/1336 mm/);
+ a.equal(await p.locator('.bdg-bike-geo-table thead button').count(),4);
+ const jump = p.locator('[data-bike-jump="geometry"]');
+ await use(jump);
+ await use(p.locator('[data-detail-geo-size="M"]'));
+ a.equal(await p.locator('#market-detail-size').inputValue(),'M');
+ a.equal(await p.locator('[data-detail-geo-size="M"]').getAttribute('aria-pressed'),'true');
+ await use(p.locator('[data-detail-geo-measure="wheelbase"]'));
+ a.equal(await p.locator('[data-detail-geo-measure="wheelbase"]').getAttribute('aria-pressed'),'true');
+ a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await use(p.locator('[data-bike-jump="overview"]'));
+
  await use(p.locator('#market-detail-add')); // Full basket must not silently replace any row.
  a.equal(await p.locator('#market-detail-add').getAttribute('aria-pressed'),'false');
  a.deepEqual(await p.locator('[data-dock-rm]').evaluateAll(e=>e.map(b=>b.dataset.dockRm)),saved);
