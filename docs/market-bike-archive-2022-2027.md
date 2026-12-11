@@ -90,3 +90,9 @@
 
 - 原廠美規歷史商品頁共核實 6 台：2022 Crux Comp（199962）、Diverge Sport Carbon（199964）、Diverge Comp Carbon（199965）；2023 Diverge STR Expert（200578）；2024 Diverge STR Comp（200579）、Crux Comp（221364）。同名 Crux Comp 的 SRAM 與 Shimano 配備確為不同年式及料號。
 - 全站 914 筆，其中 Gravel 16 筆。各台均有原廠整車側照、配置及尺碼幾何；歷史美國報價不是當期售價。2022 Diverge Comp E5（199975）的尺碼表欄數不一致（含軸距），本批不收錄，避免對錯欄。
+
+## 第八批：Trek Checkpoint Gravel MY2023–2024
+
+- 新增 MY2023 ALR 5 Driftless（5268087）、MY2024 ALR 5 AXS（5307804）、MY2024 SL 5 Gen 2（5298078）。原廠側照逐款精確對應料號，六尺碼幾何與零件配置從各料號的 Trek 官方資料核對。全站累計 917 筆，Gravel 19 筆。
+- 三車尺碼 56 的 Stack／Reach／軸距同為 592／407／1048 mm，車架材質或傳動不同，不合併。同名 SL 5 Gen 2 的早期 GRX 2×11 配置不套用；Driftless 用 MY23 原廠資料確認年份，不從舊圖檔名推定 MY2022。未確認原廠售價／最大胎寬留空。
+- 回歸測試按 Gravel 全類別檢查實際 WebP、基本配備與幾何；只在 CUBE 130200／130400 檢查對應胎寬及尺碼案例。
