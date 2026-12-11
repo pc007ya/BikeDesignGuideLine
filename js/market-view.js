@@ -1577,7 +1577,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     document.title='市售車款趨勢 | BikeDesignGuideLine';
     container.innerHTML='<p role="status">載入市場趨勢…</p>';
     try {
-      const trends=await import(new URL('js/market-trends.mjs?v=1',document.baseURI).href);
+      const trends=await import(new URL('js/market-trends.mjs?v=2',document.baseURI).href);
       if(!trendActive())return;
       trends.mount(container,{rows:window.BIKE_GUIDE_DATA.marketBikes||[],categories:CATEGORY_META,category:uiState.category,
         transmission:b=>F.facts(b).transmission,listURL:marketLink(),bikeURL:id=>marketLink('bike',id)});

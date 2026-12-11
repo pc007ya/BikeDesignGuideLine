@@ -15,7 +15,10 @@ const range=(n,a,b)=>typeof n==='number'&&Number.isFinite(n)&&n>=a&&n<=b?n:null;
 const fit=(field,a,z)=>(b,s,d,size)=>range(b.geometry?.[sizeKey(b,size)]?.[field],a,z);
 function wheel(b,s,d,size) {
   const g=b.geometry?.[sizeKey(b,size)];
-  const v=g?.wheels || s.wheelSize;
+  // A model-level wheel specification never establishes that the selected size exists.
+  if(!g)return null;
+  // If OEM supplies size-specific wheel data anywhere, do not fill another size from the summary.
+  const v=g.wheels || (Object.values(b.geometry).some(other=>other.wheels) ? null : s.wheelSize);
   if(!v || /compatible|相容|size split|\b(?:xs|s|m|l|xl)\s*[:–]|\bor\b/i.test(v))return null;
   const w=[...new Set((String(v).match(/(?<![\d.])(?:700\s*c|650\s*b|29|27\.5|26|24|20)(?![\d.])/gi)||[]).map(x=>x.replace(/\s/g,'').toUpperCase()))];
   if(/\b(?:mullet|mx)\b/i.test(v)||w.length===2&&w.includes('29')&&w.includes('27.5'))return '混輪 29 / 27.5';
@@ -107,7 +110,7 @@ export function mount(container,{rows,categories,category,transmission,listURL,b
       <label data-size>尺碼<select name="size">${sizes.map(k=>option(k,k)).join('')}</select></label>
     </form>
     <section class="mt-result surface" aria-labelledby="mt-chart-title"></section>
-    <details class="mt-method"><summary>統計口徑與設計參考</summary><p>每個現有車款版本算一筆，不是銷量、市占率或 99spokes 的數值。類別百分比以「有資料」的版本為分母，並列出每年涵蓋率。數值用中位數和全距；尺寸欄只使用選定尺碼有明載的資料，角度範圍不取平均。同款混輪、地域版本或不同配備若在車庫各自列項，會分開統計。標示售價和重量不是現在成交價或統一尺碼實測。2027 仍在收錄中。</p><a href="https://99spokes.com/en/trends" target="_blank" rel="noopener noreferrer">參考：99spokes Bicycle Design Evolution &amp; Trends ↗</a></details>
+    <details class="mt-method"><summary>統計口徑與設計參考</summary><p>每個現有車款版本算一筆，不是銷量、市占率或 99spokes 的數值。類別百分比以「有資料」的版本為分母，並列出每年涵蓋率。數值用中位數和全距；尺寸欄先確認車款有選定尺碼，輪徑有分尺碼時不拿車款通用規格補值；角度範圍不取平均。同款混輪、地域版本或不同配備若在車庫各自列項，會分開統計。標示售價和重量不是現在成交價或統一尺碼實測。2027 仍在收錄中。</p><a href="https://99spokes.com/en/trends" target="_blank" rel="noopener noreferrer">參考：99spokes Bicycle Design Evolution &amp; Trends ↗</a></details>
   </div>`;
   const form=container.querySelector('form'), results=container.querySelector('.mt-result');
   const c=form.elements;
@@ -133,7 +136,7 @@ export function mount(container,{rows,categories,category,transmission,listURL,b
     const enough=points.filter(p=>p.n>=5&&p.n/p.total>=.5);
     const first=enough[0],last=enough.at(-1),common=ordered[0]?.[0];
     const delta=first&&last&&first!==last?(unit?last.median-first.median:pct(last.counts.get(common)||0,last.n)-pct(first.counts.get(common)||0,first.n)):null;
-    const note=delta!==null?`在涵蓋率至少一半且樣本不少於 5 筆的年份中，${first.year} → ${last.year}${unit?' 中位數':`「${h(common)}」占比`}${Math.abs(delta)<1e-9?'持平':` ${delta>0?'增加':'減少'} ${h(fmt(Math.abs(delta),unit||' 個百分點'))}`}。`:'符合樣本與涵蓋率門檻的年份不足，先看各年數字，不下趨勢結論。';
+    const note=delta!==null?`收錄樣本對照（每年至少 5 筆且涵蓋率至少 50%）：${first.year} → ${last.year}${unit?' 中位數':`「${h(common)}」占比`}${Math.abs(delta)<1e-9?'持平':` ${delta>0?'增加':'減少'} ${h(fmt(Math.abs(delta),unit||' 個百分點'))}`}。各年收錄車系及配置可能不同，差值不是同車系的設計變化。`:'符合樣本與涵蓋率門檻的年份不足，先看各年數字，不下趨勢結論。';
     const models=current.facts.slice().sort((a,b)=>`${a.b.brand} ${a.b.model}`.localeCompare(`${b.b.brand} ${b.b.model}`));
     results.innerHTML=`<header class="mt-chart-head"><div><h3 id="mt-chart-title">${h(m[1])}</h3><p>${h(read)} · ${unit?'中位數／最小至最大':'年度配備占比'}</p></div><div class="mt-coverage"><strong>${overall[0]} / ${overall[1]}</strong><span>有資料／收錄版本</span></div></header>
     ${overall[0]?graph(points,colors,m,selected):'<p class="mt-empty">這組篩選沒有可用資料。試試其他車種、品牌或尺碼。</p>'}

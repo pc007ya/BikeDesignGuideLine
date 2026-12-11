@@ -7,6 +7,9 @@ const url=process.env.MARKET_TEST_URL||'http://127.0.0.1:9332/BikeDesignGuideLin
  const t=[{id:'one',year:2027,geometry:{M:{headTubeAngle:64,chainstay:433,wheels:'29 / 27.5'},XS:{headTubeAngle:63,chainstay:430}}},{id:'two',year:2027,summarySpecs:{wheelSize:'29 / MX Compatible'}},{id:'three',year:2027,geometry:{L:{headTubeAngle:66,chainstay:440}}}];
  a.deepEqual(summarize(t,m('head'),'M',undefined,2027,2027).map(p=>[p.total,p.n,p.median]),[[3,1,64]]);
  a.equal(summarize(t,m('head'),'XS',undefined,2027,2027)[0].median,63);
+ const stock={year:2027,summarySpecs:{wheelSize:'29'},geometry:{M:{wheels:'29'},XS:{headTubeAngle:63}}};
+ for(const size of ['S1','XS'])a.equal(summarize([stock],m('wheel'),size,undefined,2027,2027)[0].n,0);
+ a.equal(summarize([stock],m('wheel'),'M',undefined,2027,2027)[0].n,1);
  a.deepEqual([...summarize(t,m('wheel'),'M',undefined,2027,2027)[0].counts],[['混輪 29 / 27.5',1]]);
  a.deepEqual([...summarize(t,m('rearCenter'),'M',undefined,2027,2027)[0].counts],[['隨尺碼變化',1]]);
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
@@ -23,10 +26,16 @@ const url=process.env.MARKET_TEST_URL||'http://127.0.0.1:9332/BikeDesignGuideLin
   a.equal(await p.locator('.mt-coverage strong').innerText().then(t=>t.split(' / ')[1]),'960');
   await p.locator('select[name="category"]').selectOption('mtb');
   await p.locator('select[name="brand"]').selectOption('Canyon');
+  await p.locator('select[name="metric"]').selectOption('wheel');
+  await p.locator('select[name="size"]').selectOption('S1');
+  a.equal(await p.locator('.mt-coverage strong').innerText(),'0 / 42');
+  await p.locator('select[name="size"]').selectOption('XS');
+  console.log('Canyon MTB exact XS wheel coverage:',await p.locator('.mt-coverage strong').innerText());
   await p.locator('select[name="metric"]').selectOption('head');
   await p.locator('select[name="size"]').selectOption('M');
   await use(p.locator('[data-year="2027"]'));
   a.match(await p.locator('.mt-breakdown').innerText(),/中位數 .*°/);
+  a.match(await p.locator('.mt-note').innerText(),/不是同車系的設計變化/);
   await use(p.locator('.mt-models summary'));
   await p.locator('.mt-models li a').first().waitFor();
   a.match(await p.locator('.mt-models li a').first().getAttribute('href'),/\?bike=2027-canyon-/);
