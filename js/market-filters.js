@@ -87,5 +87,5 @@ window.BIKE_MARKET_FILTERS=(()=>{
   p.forEach(x=>b[Math.min(n-1,Math.floor(n*(x-lo)/Math.max(1,hi-lo)))]++);
   return {lo,hi,b,total:p.length};
  }
- return {groups,facetNames,fieldsByGroup,fieldSet,match,active,counts,histogram,matchingSizes};
+ return {facts:specs,groups,facetNames,fieldsByGroup,fieldSet,match,active,counts,histogram,matchingSizes};
 })();

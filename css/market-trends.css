@@ -1,0 +1,31 @@
+.mt-wrap{max-width:1080px;margin-inline:auto;color:#183049}
+.mt-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.mt-title h2{margin:4px 0 0;font-size:clamp(1.45rem,4vw,2.25rem);line-height:1.15;color:inherit}
+.mt-title a{white-space:nowrap}.mt-filters{display:grid;grid-template-columns:1.5fr 1fr 1fr .7fr .7fr .7fr;gap:10px;padding:13px;margin-bottom:16px}
+.mt-filters label{display:grid;min-width:0;gap:4px;font-weight:650;font-size:.8rem;color:#384f69}.mt-filters label[hidden]{display:none}
+.mt-filters select{color:#183049;background:#fff;min-height:40px;min-width:0;width:100%;padding:4px 7px;border:1px solid #b9c9da;border-radius:8px;font:inherit}
+.mt-result{padding:clamp(11px,3vw,25px)}.mt-chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mt-chart-head h3{font-size:clamp(1.05rem,3vw,1.5rem);margin:0}.mt-chart-head p{margin:4px 0 8px;color:#4e657f;font-size:.85rem}
+.mt-coverage{display:grid;text-align:right;line-height:1.2;flex-shrink:0}.mt-coverage strong{font-size:clamp(1.08rem,3vw,1.42rem);color:#075a9f}.mt-coverage span{font-size:.73rem;color:#4e657f}
+.mt-chart{display:block;width:100%;height:auto;margin:8px 0}.mt-chart text{font-size:15px;font-family:inherit;fill:#405c78}
+.mt-legend,.mt-breakdown-values{display:flex;flex-wrap:wrap;gap:6px 15px;padding:0;list-style:none;margin:8px 0;font-size:.86rem}
+.mt-legend li,.mt-breakdown-values li{display:flex;align-items:center;gap:6px}.mt-legend i{display:inline-block;background:var(--mt-key);border-radius:3px;width:11px;height:11px}
+.mt-note{background:#eff6fc;border-radius:8px;padding:8px 10px;font-size:.85rem;color:#304f71;margin:10px 0}
+.mt-years{display:grid;grid-template-columns:repeat(auto-fit,minmax(40px,1fr));gap:5px;margin-top:9px}
+.mt-years button{border:1px solid #c5d4e4;color:#254561;background:#fff;min-height:42px;padding:4px 2px;cursor:pointer;border-radius:7px;display:grid;align-content:center;line-height:1.15}
+.mt-years button[aria-pressed=true]{color:#fff;background:#145a92;border-color:#145a92}.mt-years b{font-size:.86rem}.mt-years span{font-size:.68rem}
+.mt-breakdown{border-top:1px solid #d8e1eb;margin-top:14px;padding-top:10px}.mt-breakdown h4,.mt-breakdown p{margin:0 0 6px}.mt-breakdown small{color:#4e657f}
+.mt-models summary,.mt-method summary{cursor:pointer;color:#135d97;font-weight:620}.mt-models ul{list-style:none;padding:0;max-height:24rem;overflow:auto}.mt-models li{display:flex;justify-content:space-between;gap:8px;padding:7px 1px;border-bottom:1px solid #e6edf4}.mt-models li span{white-space:nowrap}
+.mt-method{margin-top:13px;padding:10px;font-size:.85rem}.mt-method p{max-width:75ch}.mt-empty{padding:22px 0;color:#4e657f}.mt-entry{align-self:center;white-space:nowrap}
+@media(max-width:660px){.mt-title .section-kicker{font-size:.65rem}.mt-title a{font-size:.78rem;padding:7px}.mt-filters{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:9px;margin-bottom:10px}.mt-chart text{font-size:23px}.mt-entry{font-size:.8rem;padding-inline:6px}.mt-breakdown h4{font-size:.86rem}}
+@media(max-width:360px){.mt-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+[data-theme=dark] .mt-wrap{color:var(--text-primary)}
+[data-theme=dark] .mt-filters label,[data-theme=dark] .mt-chart-head p,[data-theme=dark] .mt-coverage span,[data-theme=dark] .mt-empty,[data-theme=dark] .mt-breakdown small{color:var(--text-secondary)}
+[data-theme=dark] .mt-chart{background:#f1f7fc;border-radius:9px;padding:4px}
+[data-theme=dark] .mt-coverage strong,[data-theme=dark] .mt-models summary,[data-theme=dark] .mt-method summary{color:#8dccff}
+[data-theme=dark] .mt-filters select,[data-theme=dark] .mt-years button:not([aria-pressed=true]){color:var(--text-primary);background:var(--bg-subtle);border-color:var(--border-strong)}
+[data-theme=dark] .mt-breakdown,[data-theme=dark] .mt-models li{border-color:var(--border-strong)}
+body:has(.mt-wrap) #global-cat-pills,body:has(.mt-wrap) .cat-filter-label{display:none}
+@media(max-width:660px){body:has(.mt-wrap) .topbar-left{display:flex;min-height:0;width:auto}}
+.mt-models a{color:#135d97;text-decoration-thickness:1px;text-underline-offset:3px}
+[data-theme=dark] .mt-models a{color:#8dccff}

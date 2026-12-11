@@ -1567,6 +1567,26 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     btn.textContent=isAdded?'✓ 已加入比較':'＋ 加入比較';
   }
 
+  const trendActive=()=>new URL(location.href).searchParams.get('view')==='trends';
+  const marketLink=(key,value)=>{
+    const u=new URL('modules/market/',document.baseURI);
+    if(key)u.searchParams.set(key,value);
+    return u.pathname+u.search;
+  };
+  async function renderTrends(container) {
+    document.title='市售車款趨勢 | BikeDesignGuideLine';
+    container.innerHTML='<p role="status">載入市場趨勢…</p>';
+    try {
+      const trends=await import(new URL('js/market-trends.mjs?v=1',document.baseURI).href);
+      if(!trendActive())return;
+      trends.mount(container,{rows:window.BIKE_GUIDE_DATA.marketBikes||[],categories:CATEGORY_META,category:uiState.category,
+        transmission:b=>F.facts(b).transmission,listURL:marketLink(),bikeURL:id=>marketLink('bike',id)});
+    } catch (err) {
+      console.error(err);
+      if(trendActive())container.innerHTML='<p role="alert">趨勢載入失敗。<a href="">重新載入</a></p>';
+    }
+  }
+
   function renderBrowse(container) {
     const allBikes = getBikes();
     const years = Array.from(new Set(allBikes.map(b => b.year))).sort((a, b) => b - a);
@@ -1609,6 +1629,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
           <h2>市售車款比較</h2>
           <p class="section-desc">${yearRangeText} 市售與歷年車款。篩選品牌、規格和尺碼，最多選 3 台比較配備及幾何。</p>
         </div>
+        <a class="btn-secondary mt-entry" href="${marketLink('view','trends')}">市場趨勢 ↗</a>
       </div>
 
       <!-- Filter Bar -->
@@ -2231,6 +2252,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       if(CATEGORY_META.some(x=>x.id===c)){uiState.category=c;uiState.page=1;}
     }
     wireDetailRoute(container,focusId);
+    if (trendActive() && !detailId) { renderTrends(container); return; }
     if (uiState.mode === 'detail' && detailId) {
       renderBikeDetail(container);
       renderCompareDock(container);
