@@ -3089,3 +3089,584 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
     "analysis": "2024 美國原廠歷史商品頁，整車規格為 Shimano GRX RX820 1×12。舊年式官網刊載價格，非當前在售價。"
   }
 ]);
+
+// 原廠 Trek 歷史葛拉弗配置；整車照片與六尺碼幾何均已核對。
+window.BIKE_GUIDE_DATA.marketBikes.push(...[
+  {
+    "id": "2024-trek-checkpoint-alr-5-axs",
+    "year": 2024,
+    "yearKind": "model",
+    "brand": "Trek",
+    "model": "Checkpoint ALR 5 AXS",
+    "category": "gravel",
+    "subcategory": "Gravel",
+    "specLevel": null,
+    "market": "US",
+    "sku": "5307804",
+    "brandUrl": "https://www.trekbikes.com/us/en_US/bikes/bikepacking-touring-bikes/checkpoint/checkpoint-alr/checkpoint-alr-5-axs/a/5307804/",
+    "yearSourceUrl": "https://res.cloudinary.com/trekbikes/image/upload/CheckpointALR5AXS-24-42277-A-Primary",
+    "sourceUrls": [
+      "https://www.trekbikes.com/us/en_US/bikes/bikepacking-touring-bikes/checkpoint/checkpoint-alr/checkpoint-alr-5-axs/a/5307804/",
+      "https://api.trekbikes.com/occ/v2/us/products/5307804/specifications",
+      "https://api.trekbikes.com/occ/v2/us/products/5307804/sizing",
+      "https://api.trekbikes.com/occ/v2/us/products/5307804/specs",
+      "https://res.cloudinary.com/trekbikes/image/upload/CheckpointALR5AXS-24-42277-A-Primary"
+    ],
+    "electric": false,
+    "image": "assets/bikes/archive/trek/2024-trek-checkpoint-alr-5-axs.webp",
+    "imageSourceUrl": "https://res.cloudinary.com/trekbikes/image/upload/CheckpointALR5AXS-24-42277-A-Primary",
+    "summarySpecs": {
+      "frame": "300 Series Alpha Aluminum 鋁合金",
+      "fork": "Checkpoint, full carbon, tapered carbon steerer, rack mounts, fender mounts, flat mount disc, 12x100mm thru axle",
+      "groupset": "SRAM Apex AXS 1×12",
+      "brakes": "SRAM Apex 液壓碟煞",
+      "wheels": "Bontrager Paradigm, Tubeless Ready, 24-hole, 21mm width, Presta valve",
+      "wheelSize": "700C"
+    },
+    "detailedSpecs": {
+      "fork": "Checkpoint, full carbon, tapered carbon steerer, rack mounts, fender mounts, flat mount disc, 12x100mm thru axle",
+      "shifters": "SRAM Apex AXS, 12 speed",
+      "rearDerailleur": "SRAM Apex XPLR eTap AXS, 44T max cog",
+      "crank": "SRAM Apex 1, 40T, DUB Wide, 170mm length",
+      "cassette": "SRAM XPLR PG-1231, 11-44, 12 speed",
+      "chain": "SRAM Apex, 12 speed",
+      "rotors": "SRAM Paceline, rounded, centerlock, 160mm",
+      "brakes": "SRAM Apex 液壓碟煞",
+      "rims": "Bontrager Paradigm, Tubeless Ready, 24-hole, 21mm width, Presta valve",
+      "tires": "Bontrager GR1 Team Issue, Tubeless Ready, Inner Strength casing, aramid bead, 120 tpi, 700x40mm",
+      "seatpost": "Easton EA70 AX, 27.2mm, 0mm offset, 50mm travel",
+      "saddle": "Bontrager Verse Comp, steel rails, 155mm width",
+      "handlebar": "Bontrager Elite Gravel, 40cm width",
+      "stem": "Bontrager Elite, 31.8mm, Blendr compatible, 7 degree, 80mm length",
+      "frame": "300 Series Alpha Aluminum 鋁合金"
+    },
+    "weightKg": 9.86,
+    "weightSize": "56；含補胎液、不含內胎",
+    "priceUsd": null,
+    "priceDisplay": null,
+    "geometry": {
+      "49": {
+        "wheels": "700C",
+        "seatTube": 490.0,
+        "seatTubeAngle": 74.1,
+        "headTube": 90.0,
+        "headTubeAngle": 71.2,
+        "topTube": 541.0,
+        "bbDrop": 78.0,
+        "chainstay": 435.0,
+        "forkOffset": 45.0,
+        "trail": 74.0,
+        "wheelbase": 1025.0,
+        "standover": 735.0,
+        "reach": 393.0,
+        "stack": 538.0,
+        "stem": 70.0
+      },
+      "52": {
+        "wheels": "700C",
+        "seatTube": 520.0,
+        "seatTubeAngle": 73.7,
+        "headTube": 105.0,
+        "headTubeAngle": 71.6,
+        "topTube": 555.0,
+        "bbDrop": 78.0,
+        "chainstay": 435.0,
+        "forkOffset": 45.0,
+        "trail": 71.0,
+        "wheelbase": 1033.0,
+        "standover": 765.0,
+        "reach": 399.0,
+        "stack": 553.0,
+        "stem": 80.0
+      },
+      "54": {
+        "wheels": "700C",
+        "seatTube": 540.0,
+        "seatTubeAngle": 73.2,
+        "headTube": 125.0,
+        "headTubeAngle": 71.8,
+        "topTube": 570.0,
+        "bbDrop": 76.0,
+        "chainstay": 435.0,
+        "forkOffset": 45.0,
+        "trail": 70.0,
+        "wheelbase": 1041.0,
+        "standover": 789.0,
+        "reach": 403.0,
+        "stack": 571.0,
+        "stem": 80.0
+      },
+      "56": {
+        "wheels": "700C",
+        "seatTube": 560.0,
+        "seatTubeAngle": 72.8,
+        "headTube": 145.0,
+        "headTubeAngle": 72.2,
+        "topTube": 584.0,
+        "bbDrop": 76.0,
+        "chainstay": 435.0,
+        "forkOffset": 45.0,
+        "trail": 67.0,
+        "wheelbase": 1048.0,
+        "standover": 809.0,
+        "reach": 407.0,
+        "stack": 592.0,
+        "stem": 90.0
+      },
+      "58": {
+        "wheels": "700C",
+        "seatTube": 580.0,
+        "seatTubeAngle": 72.5,
+        "headTube": 165.0,
+        "headTubeAngle": 72.3,
+        "topTube": 597.0,
+        "bbDrop": 74.0,
+        "chainstay": 435.0,
+        "forkOffset": 45.0,
+        "trail": 66.0,
+        "wheelbase": 1058.0,
+        "standover": 829.0,
+        "reach": 411.0,
+        "stack": 609.0,
+        "stem": 90.0
+      },
+      "61": {
+        "wheels": "700C",
+        "seatTube": 610.0,
+        "seatTubeAngle": 72.1,
+        "headTube": 195.0,
+        "headTubeAngle": 72.6,
+        "topTube": 617.0,
+        "bbDrop": 74.0,
+        "chainstay": 435.0,
+        "forkOffset": 45.0,
+        "trail": 65.0,
+        "wheelbase": 1070.0,
+        "standover": 859.0,
+        "reach": 417.0,
+        "stack": 639.0,
+        "stem": 100.0
+      }
+    },
+    "defaultSize": "56",
+    "fitRangesCm": {
+      "49": [
+        156.0,
+        163.0
+      ],
+      "52": [
+        163.0,
+        168.0
+      ],
+      "54": [
+        168.0,
+        174.0
+      ],
+      "56": [
+        174.0,
+        180.0
+      ],
+      "58": [
+        180.0,
+        185.0
+      ],
+      "61": [
+        185.0,
+        191.0
+      ]
+    },
+    "geometryNotes": "原廠幾何 cm 換算 mm；原表把龍頭以 mm 列數字，不再乘 10。原配 700×40；最大胎寬與當年售價未核實，不代填。",
+    "frameMaterial": "鋁合金",
+    "stockTireWidthMm": 40,
+    "maxTireClearanceMm": null,
+    "checkedAt": "2026-12-11",
+    "archiveStatus": "verified",
+    "analysis": "Crystal White，原廠料號 5307804。車架、傳動與座管依各 SKU 分開記錄。"
+  },
+  {
+    "id": "2024-trek-checkpoint-sl-5-gen-2",
+    "year": 2024,
+    "yearKind": "model",
+    "brand": "Trek",
+    "model": "Checkpoint SL 5 Gen 2",
+    "category": "gravel",
+    "subcategory": "Gravel",
+    "specLevel": null,
+    "market": "US",
+    "sku": "5298078",
+    "brandUrl": "https://www.trekbikes.com/us/en_US/bikes/bikepacking-touring-bikes/checkpoint/checkpoint-sl/checkpoint-sl-5-gen-2/a/5298078/",
+    "yearSourceUrl": "https://res.cloudinary.com/trekbikes/image/upload/CheckpointSL5-24-41398-A-Primary",
+    "sourceUrls": [
+      "https://www.trekbikes.com/us/en_US/bikes/bikepacking-touring-bikes/checkpoint/checkpoint-sl/checkpoint-sl-5-gen-2/a/5298078/",
+      "https://api.trekbikes.com/occ/v2/us/products/5298078/specifications",
+      "https://api.trekbikes.com/occ/v2/us/products/5298078/sizing",
+      "https://api.trekbikes.com/occ/v2/us/products/5298078/specs",
+      "https://res.cloudinary.com/trekbikes/image/upload/CheckpointSL5-24-41398-A-Primary"
+    ],
+    "electric": false,
+    "image": "assets/bikes/archive/trek/2024-trek-checkpoint-sl-5-gen-2.webp",
+    "imageSourceUrl": "https://res.cloudinary.com/trekbikes/image/upload/CheckpointSL5-24-41398-A-Primary",
+    "summarySpecs": {
+      "frame": "500 Series OCLV Carbon, IsoSpeed, internal cable routing, downtube storage door, 3S chain keeper, T47 BB, rack and fender mounts, integrated frame bag mounts, flat mount disc, dropper post compatible, 142x12mm thru axle",
+      "fork": "Trek Checkpoint, full carbon, tapered carbon steerer, rack mounts, fender mounts, flat mount disc, 12x100mm thru axle",
+      "groupset": "Shimano GRX 2×12",
+      "brakes": "Shimano GRX 液壓碟煞",
+      "wheels": "Bontrager Paradigm SL, Tubeless Ready, 24-hole, 21mm width, Presta valve",
+      "wheelSize": "700C"
+    },
+    "detailedSpecs": {
+      "frame": "500 Series OCLV Carbon, IsoSpeed, internal cable routing, downtube storage door, 3S chain keeper, T47 BB, rack and fender mounts, integrated frame bag mounts, flat mount disc, dropper post compatible, 142x12mm thru axle",
+      "fork": "Trek Checkpoint, full carbon, tapered carbon steerer, rack mounts, fender mounts, flat mount disc, 12x100mm thru axle",
+      "shifters": "Shimano GRX RX610, 12 speed",
+      "rearDerailleur": "Shimano GRX RX820, 36T max cog",
+      "frontDerailleur": "Shimano GRX RX820, braze-on, down swing",
+      "crank": "Shimano GRX RX610, 46/30, 165mm length",
+      "cassette": "Shimano 105 7100, 11-36, 12 speed",
+      "chain": "Shimano SLX M7100, 12 speed",
+      "rotors": "Shimano RT70, centerlock, 160mm",
+      "rims": "Bontrager Paradigm SL, Tubeless Ready, 24-hole, 21mm width, Presta valve",
+      "tires": "Bontrager GR1 Team Issue, Tubeless Ready, Inner Strength casing, aramid bead, 120 tpi, 700x40mm",
+      "seatpost": "Bontrager carbon, 27.2mm, 8mm offset, 330mm length",
+      "saddle": "Bontrager Verse Comp, steel rails, 155mm width",
+      "handlebar": "Bontrager Elite Gravel, 38cm width",
+      "stem": "Bontrager Elite, 31.8mm, Blendr compatible, 7 degree, 70mm length",
+      "brakes": "Shimano GRX 液壓碟煞"
+    },
+    "weightKg": 9.76,
+    "weightSize": "56；含補胎液、不含內胎",
+    "priceUsd": null,
+    "priceDisplay": null,
+    "geometry": {
+      "49": {
+        "wheels": "700C",
+        "seatTube": 490.0,
+        "seatTubeAngle": 74.1,
+        "headTube": 90.0,
+        "headTubeAngle": 71.2,
+        "topTube": 541.0,
+        "bbDrop": 78.0,
+        "chainstay": 435.0,
+        "forkOffset": 45.0,
+        "trail": 74.0,
+        "wheelbase": 1025.0,
+        "standover": 735.0,
+        "reach": 393.0,
+        "stack": 538.0,
+        "stem": 70.0
+      },
+      "52": {
+        "wheels": "700C",
+        "seatTube": 520.0,
+        "seatTubeAngle": 73.7,
+        "headTube": 105.0,
+        "headTubeAngle": 71.6,
+        "topTube": 555.0,
+        "bbDrop": 78.0,
+        "chainstay": 435.0,
+        "forkOffset": 45.0,
+        "trail": 71.0,
+        "wheelbase": 1033.0,
+        "standover": 765.0,
+        "reach": 399.0,
+        "stack": 553.0,
+        "stem": 80.0
+      },
+      "54": {
+        "wheels": "700C",
+        "seatTube": 540.0,
+        "seatTubeAngle": 73.2,
+        "headTube": 125.0,
+        "headTubeAngle": 71.8,
+        "topTube": 570.0,
+        "bbDrop": 76.0,
+        "chainstay": 435.0,
+        "forkOffset": 45.0,
+        "trail": 70.0,
+        "wheelbase": 1041.0,
+        "standover": 789.0,
+        "reach": 403.0,
+        "stack": 571.0,
+        "stem": 80.0
+      },
+      "56": {
+        "wheels": "700C",
+        "seatTube": 560.0,
+        "seatTubeAngle": 72.8,
+        "headTube": 145.0,
+        "headTubeAngle": 72.2,
+        "topTube": 584.0,
+        "bbDrop": 76.0,
+        "chainstay": 435.0,
+        "forkOffset": 45.0,
+        "trail": 67.0,
+        "wheelbase": 1048.0,
+        "standover": 809.0,
+        "reach": 407.0,
+        "stack": 592.0,
+        "stem": 90.0
+      },
+      "58": {
+        "wheels": "700C",
+        "seatTube": 580.0,
+        "seatTubeAngle": 72.5,
+        "headTube": 165.0,
+        "headTubeAngle": 72.3,
+        "topTube": 597.0,
+        "bbDrop": 74.0,
+        "chainstay": 435.0,
+        "forkOffset": 45.0,
+        "trail": 66.0,
+        "wheelbase": 1058.0,
+        "standover": 829.0,
+        "reach": 411.0,
+        "stack": 609.0,
+        "stem": 90.0
+      },
+      "61": {
+        "wheels": "700C",
+        "seatTube": 610.0,
+        "seatTubeAngle": 72.1,
+        "headTube": 195.0,
+        "headTubeAngle": 72.6,
+        "topTube": 617.0,
+        "bbDrop": 74.0,
+        "chainstay": 435.0,
+        "forkOffset": 45.0,
+        "trail": 65.0,
+        "wheelbase": 1070.0,
+        "standover": 859.0,
+        "reach": 417.0,
+        "stack": 639.0,
+        "stem": 100.0
+      }
+    },
+    "defaultSize": "56",
+    "fitRangesCm": {
+      "49": [
+        156.0,
+        163.0
+      ],
+      "52": [
+        163.0,
+        168.0
+      ],
+      "54": [
+        168.0,
+        174.0
+      ],
+      "56": [
+        174.0,
+        180.0
+      ],
+      "58": [
+        180.0,
+        185.0
+      ],
+      "61": [
+        185.0,
+        191.0
+      ]
+    },
+    "geometryNotes": "原廠幾何 cm 換算 mm；原表把龍頭以 mm 列數字，不再乘 10。原配 700×40；最大胎寬與當年售價未核實，不代填。",
+    "frameMaterial": "碳纖",
+    "stockTireWidthMm": 40,
+    "maxTireClearanceMm": null,
+    "checkedAt": "2026-12-11",
+    "archiveStatus": "verified",
+    "analysis": "Deep Smoke，原廠料號 5298078。車架、傳動與座管依各 SKU 分開記錄。"
+  },
+  {
+    "id": "2023-trek-checkpoint-alr-5-driftless",
+    "year": 2023,
+    "yearKind": "model",
+    "brand": "Trek",
+    "model": "Checkpoint ALR 5 Driftless",
+    "category": "gravel",
+    "subcategory": "Gravel",
+    "specLevel": null,
+    "market": "IE",
+    "sku": "5268087",
+    "brandUrl": "https://www.trekbikes.com/ie/en_IE/bikes/bikepacking-and-touring-bikes/checkpoint/checkpoint-alr/checkpoint-alr-5-driftless/a/5268087/",
+    "yearSourceUrl": "https://media.trekbikes.com/image/upload/TK22_Model_Changes_june22.pdf",
+    "sourceUrls": [
+      "https://www.trekbikes.com/ie/en_IE/bikes/bikepacking-and-touring-bikes/checkpoint/checkpoint-alr/checkpoint-alr-5-driftless/a/5268087/",
+      "https://api.trekbikes.com/occ/v2/ie/products/5268087/specifications",
+      "https://api.trekbikes.com/occ/v2/ie/products/5268087/sizing",
+      "https://api.trekbikes.com/occ/v2/ie/products/5268087/specs",
+      "https://res.cloudinary.com/trekbikes/image/upload/CheckpointALR5Driftless_22_35814_A_Primary",
+      "https://media.trekbikes.com/image/upload/TK22_Model_Changes_june22.pdf",
+      "https://www.trekbikes.com/us/en_US/pre-owned-bikes/pre-owned-road-bikes/checkpoint-alr-5-driftless--2023-58cm/p/66067/"
+    ],
+    "electric": false,
+    "image": "assets/bikes/archive/trek/2023-trek-checkpoint-alr-5-driftless.webp",
+    "imageSourceUrl": "https://res.cloudinary.com/trekbikes/image/upload/CheckpointALR5Driftless_22_35814_A_Primary",
+    "summarySpecs": {
+      "frame": "300 Series Alpha Aluminium, tapered head tube, Internal cable routing, 3S chain keeper, T47 BB, rack and mudguard mounts, integrated frame bag mounts, flat-mount disc, 142x12 mm thru-axle",
+      "fork": "Checkpoint carbon, tapered carbon steerer, rack mounts, mudguard mounts, flat-mount disc, 12x100 mm thru axle",
+      "groupset": "Shimano GRX 1×11",
+      "brakes": "Shimano GRX RX810 液壓碟煞",
+      "wheels": "Bontrager Paradigm SL, Tubeless Ready, 24-hole, 21 mm width, Presta valve ／ Bontrager Paradigm, Tubeless Ready, 24-hole, 21 mm width, Presta valve",
+      "wheelSize": "700C"
+    },
+    "detailedSpecs": {
+      "frame": "300 Series Alpha Aluminium, tapered head tube, Internal cable routing, 3S chain keeper, T47 BB, rack and mudguard mounts, integrated frame bag mounts, flat-mount disc, 142x12 mm thru-axle",
+      "fork": "Checkpoint carbon, tapered carbon steerer, rack mounts, mudguard mounts, flat-mount disc, 12x100 mm thru axle",
+      "shifters": "Shimano GRX RX810 hydraulic disc ／ Shimano GRX RX810, 11 speed",
+      "rearDerailleur": "Shimano GRX RX812, long cage, 42T max cog",
+      "crank": "Shimano GRX RX600, 40T ring, 175 mm length",
+      "cassette": "Shimano SLX M7000, 11-42, 11-speed",
+      "chain": "Shimano HG601, 11-speed",
+      "rotors": "Shimano RT70, CentreLock, 160 mm",
+      "brakes": "Shimano GRX RX810 液壓碟煞",
+      "rims": "Bontrager Paradigm SL, Tubeless Ready, 24-hole, 21 mm width, Presta valve ／ Bontrager Paradigm, Tubeless Ready, 24-hole, 21 mm width, Presta valve",
+      "tires": "Bontrager GR2 Team Issue, Tubeless Ready, Inner Strength casing, aramid bead, 120 tpi, 700x40 mm",
+      "seatpost": "Easton EA70 AX, 27.2 mm, 0 mm offset, 50 mm travel",
+      "saddle": "Bontrager Verse Comp, steel rails, 145 mm width",
+      "handlebar": "Bontrager Elite Gravel, alloy, 44 cm width",
+      "stem": "Bontrager Elite, 31.8 mm, Blendr-compatible, 7-degree, 100 mm length",
+      "accessories": "原廠配色車架包；不計入標示車重。"
+    },
+    "weightKg": 9.6,
+    "weightSize": "56；不含車架包",
+    "priceUsd": null,
+    "priceDisplay": null,
+    "geometry": {
+      "49": {
+        "wheels": "700C",
+        "seatTube": 490.0,
+        "seatTubeAngle": 74.1,
+        "headTube": 90.0,
+        "headTubeAngle": 71.2,
+        "topTube": 541.0,
+        "bbDrop": 78.0,
+        "chainstay": 435.0,
+        "forkOffset": 45.0,
+        "trail": 74.0,
+        "wheelbase": 1025.0,
+        "standover": 735.0,
+        "reach": 393.0,
+        "stack": 538.0,
+        "stem": 70.0
+      },
+      "52": {
+        "wheels": "700C",
+        "seatTube": 520.0,
+        "seatTubeAngle": 73.7,
+        "headTube": 105.0,
+        "headTubeAngle": 71.6,
+        "topTube": 555.0,
+        "bbDrop": 78.0,
+        "chainstay": 435.0,
+        "forkOffset": 45.0,
+        "trail": 71.0,
+        "wheelbase": 1033.0,
+        "standover": 765.0,
+        "reach": 399.0,
+        "stack": 553.0,
+        "stem": 80.0
+      },
+      "54": {
+        "wheels": "700C",
+        "seatTube": 540.0,
+        "seatTubeAngle": 73.2,
+        "headTube": 125.0,
+        "headTubeAngle": 71.8,
+        "topTube": 570.0,
+        "bbDrop": 76.0,
+        "chainstay": 435.0,
+        "forkOffset": 45.0,
+        "trail": 70.0,
+        "wheelbase": 1041.0,
+        "standover": 789.0,
+        "reach": 403.0,
+        "stack": 571.0,
+        "stem": 80.0
+      },
+      "56": {
+        "wheels": "700C",
+        "seatTube": 560.0,
+        "seatTubeAngle": 72.8,
+        "headTube": 145.0,
+        "headTubeAngle": 72.2,
+        "topTube": 584.0,
+        "bbDrop": 76.0,
+        "chainstay": 435.0,
+        "forkOffset": 45.0,
+        "trail": 67.0,
+        "wheelbase": 1048.0,
+        "standover": 809.0,
+        "reach": 407.0,
+        "stack": 592.0,
+        "stem": 90.0
+      },
+      "58": {
+        "wheels": "700C",
+        "seatTube": 580.0,
+        "seatTubeAngle": 72.5,
+        "headTube": 165.0,
+        "headTubeAngle": 72.3,
+        "topTube": 597.0,
+        "bbDrop": 74.0,
+        "chainstay": 435.0,
+        "forkOffset": 45.0,
+        "trail": 66.0,
+        "wheelbase": 1058.0,
+        "standover": 829.0,
+        "reach": 411.0,
+        "stack": 609.0,
+        "stem": 90.0
+      },
+      "61": {
+        "wheels": "700C",
+        "seatTube": 610.0,
+        "seatTubeAngle": 72.1,
+        "headTube": 195.0,
+        "headTubeAngle": 72.6,
+        "topTube": 617.0,
+        "bbDrop": 74.0,
+        "chainstay": 435.0,
+        "forkOffset": 45.0,
+        "trail": 65.0,
+        "wheelbase": 1070.0,
+        "standover": 859.0,
+        "reach": 417.0,
+        "stack": 639.0,
+        "stem": 100.0
+      }
+    },
+    "defaultSize": "56",
+    "fitRangesCm": {
+      "49": [
+        156.0,
+        163.0
+      ],
+      "52": [
+        163.0,
+        168.0
+      ],
+      "54": [
+        168.0,
+        174.0
+      ],
+      "56": [
+        174.0,
+        180.0
+      ],
+      "58": [
+        180.0,
+        185.0
+      ],
+      "61": [
+        185.0,
+        191.0
+      ]
+    },
+    "geometryNotes": "原廠幾何 cm 換算 mm；原表把龍頭以 mm 列數字，不再乘 10。原配 700×40；最大胎寬與當年售價未核實，不代填。",
+    "frameMaterial": "鋁合金",
+    "stockTireWidthMm": 40,
+    "maxTireClearanceMm": null,
+    "checkedAt": "2026-12-11",
+    "archiveStatus": "verified",
+    "analysis": "Satin Cobra Blood，原廠料號 5268087。車架、傳動與座管依各 SKU 分開記錄。"
+  }
+]);
