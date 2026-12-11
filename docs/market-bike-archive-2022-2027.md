@@ -127,3 +127,9 @@
 - Mullet M：後下叉／軸距 429／1243 mm，XS–XL；29er M：437／1251 mm，S–XL。發表車重只列於 M 29er，不套給 Mullet。採原廠發表價格，非當前售價。全站 949 筆；Canyon 75 筆，其中非電輔 MTB 有 34 筆車款／輪徑配置。
 - 幾何疊圖前後輪分開處理，單一 27.5 不當成混輪。輪胎外徑是示意，不當成量測值；未公布五通高度不畫精確紅線，已公布的一律照官方值。選擇五通或地面對齊後，點選尺寸列不再偷偷改對齊。原始尺寸表不作改寫。
 - 375×667 與 1440×900 Chromium：檢查 27.5 小尺碼雙輪、Exceed 跨分類比較、Turbo Levo SL 2 S1 的五通高度 343 mm、以及 Spectral 雙輪徑的尺寸／輪廓和比較。
+
+### Canyon 2022–2027 增補｜第六批：Sender 與身高篩選
+- 新增四款官方 Sender CFR：MY2025 Underdog 3651、Team 3655；MY2027 CLLCTV 4447、Underdog 4448。用官方圖片檔名及同料號配備表分開判定年式與版本。同名 Underdog 分別為 Fox 40 Performance / DHX2 Performance 與 RockShox Boxxer Select / Vivid Coil，不能互換。
+- 各 SKU 原廠 S–XL 幾何與 M 車重獨立查核；M 軸距皆 1273 mm，原廠表頭角 63°，未合成 62.7° 低設定表。價格保留官方市場與幣別：紐西蘭、德國、美國、英國，不互相換算。網頁採個別 WebP，Drive 保存各自原廠 PSD 與 MD。
+- 按確切 SKU 與輪徑配置確認 38 筆既有 Canyon 配置的 72 個單邊尺碼區間。≤／≥ 以空端表示，仍須讓身高、Stack、Reach 由同一尺碼同時符合。Spectral Mullet 有 XS，29er 沒有，不把官網共用圖欄當成 29er 生產尺碼。這批不更改原有幾何。
+- 全站 953 筆，Canyon 79 筆，其中非電輔 MTB 38 筆。Canyon 歷史系列與其他品牌仍有缺口；這是已查核新增量，不是全目錄完成宣告。

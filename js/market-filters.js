@@ -58,12 +58,18 @@ window.BIKE_MARKET_FILTERS=(()=>{
   if(!inR(b.priceUsd,p1,p2))return false;
   return !active(f,'fit') || matchingSizes(b,f).length>0;
  }
+ function inHeightRange(hr,h){
+  if(!Array.isArray(hr)||hr.length!==2)return false;
+  const [lo,hi]=hr;
+  if(lo!==null&&!first(lo)||hi!==null&&!first(hi)||lo===null&&hi===null)return false;
+  return (lo===null||h>=lo)&&(hi===null||h<=hi);
+ }
  function matchingSizes(b,f){
   const h=value(f,'height'),s1=value(f,'stackMin'),s2=value(f,'stackMax'),r1=value(f,'reachMin'),r2=value(f,'reachMax');
   const sizes=new Set([...Object.keys(b.geometry||{}),...Object.keys(b.fitRangesCm||{})]);
   return [...sizes].filter(k=>{
    const g=b.geometry?.[k]||{},hr=b.fitRangesCm?.[k];
-   return (h===null||Array.isArray(hr)&&first(hr[0])&&first(hr[1])&&h>=hr[0]&&h<=hr[1])&&inR(g.stack,s1,s2)&&inR(g.reach,r1,r2);
+   return (h===null||inHeightRange(hr,h))&&inR(g.stack,s1,s2)&&inR(g.reach,r1,r2);
   });
  }
  function counts(rows,f,k){

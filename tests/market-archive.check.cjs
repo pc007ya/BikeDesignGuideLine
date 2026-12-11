@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const scope={window:{}};
 vm.createContext(scope);
-for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js','data/market-bike-specs-repair-1211.js','data/market-bikes-canyon-r124.js','data/market-bikes-canyon-lux.js','data/market-bikes-canyon-trail.js','data/market-bikes-canyon-exceed.js','data/market-bikes-canyon-neuron.js','data/market-bikes-canyon-spectral-24.js','data/market-bike-transmission.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
+for(const f of ['data/market-bikes.js','data/market-bikes-archive.js','data/market-bikes-archive-r2.js','data/market-bike-specs-aventon-r3.js','data/market-bikes-gravel.js','data/market-bike-specs-cube-r4.js','data/market-bike-specs-repair-1211.js','data/market-bikes-canyon-r124.js','data/market-bikes-canyon-lux.js','data/market-bikes-canyon-trail.js','data/market-bikes-canyon-exceed.js','data/market-bikes-canyon-neuron.js','data/market-bikes-canyon-spectral-24.js','data/market-bikes-canyon-sender.js','data/market-bike-fit-canyon.js','data/market-bike-transmission.js'])vm.runInContext(fs.readFileSync(f,'utf8'),scope);
 const rows=scope.window.BIKE_GUIDE_DATA.marketBikes;
 const slots=new Set();
 for(const r of rows){
@@ -47,7 +47,7 @@ for(const b of rows.filter(r=>r.image?.startsWith('assets/bikes/archive/aventon/
  assert.equal(raw.toString('ascii',8,12),'WEBP',b.id);
  assert.ok(raw.length<=90000,b.id);
 }
-assert.equal(rows.length,949);
+assert.equal(rows.length,953);
 vm.runInContext(fs.readFileSync('js/market-filters.js','utf8'),scope);
 const f=scope.window.BIKE_MARKET_FILTERS;
 const gravel=rows.filter(x=>x.category==='gravel');
@@ -221,3 +221,30 @@ for (const sku of ['3637','3640','3643','3770']){
   assert.equal(mx.weightKg,null);
   assert.ok(w29.weightKg > 14 && mx.electric===false && w29.electric===false);
 }
+
+const findBike = id => rows.find(b=>b.id===id);
+const validSizes = (id,facets) => Array.from(f.matchingSizes(findBike(id),facets));
+const mullet = '2024-canyon-spectral-cf-7-mullet', equalWheels='2024-canyon-spectral-cf-7-29er';
+assert.deepEqual(validSizes(mullet,{height:160}),['XS']);
+assert.deepEqual(validSizes(equalWheels,{height:160}),[]);
+assert.deepEqual(validSizes(mullet,{height:168}),['XS','S']);
+assert.deepEqual(validSizes(mullet,{height:169}),['S']);
+assert.deepEqual(validSizes(mullet,{height:195}),['XL']);
+assert.deepEqual(validSizes(equalWheels,{height:195}),['XL']);
+assert.deepEqual(validSizes(mullet,{height:160,reachMin:440}),[]);
+assert.deepEqual(validSizes('2025-canyon-neuron-5',{height:200}),['XL']);
+assert.deepEqual(validSizes('2027-canyon-grizl-5',{height:160}),['2XS']);
+assert.deepEqual(Array.from(f.matchingSizes({fitRangesCm:{a:[null,null],b:[undefined,170],c:[160,undefined]}},{height:165})),[]);
+const sender=rows.filter(b=>b.sku && ['3651','3655','4447','4448'].includes(b.sku));
+assert.equal(sender.length,4);
+assert.deepEqual(Array.from(sender.map(b=>b.year)),[2025,2025,2027,2027]);
+assert.equal(new Set(sender.map(b=>b.detailedSpecs.fork)).size,4);
+assert.equal(new Set(sender.map(b=>b.image)).size,4);
+for(const b of sender){
+ assert.equal(b.category,'mtb');
+ assert.equal(b.geometry.M.wheelbase,1273);
+ assert.deepEqual(validSizes(b.id,{height:159}),['S']);
+ assert.deepEqual(validSizes(b.id,{height:201}),['XL']);
+ assert.equal(fs.readFileSync(b.image).toString('ascii',8,12),'WEBP');
+}
+console.log('Open-ended fit ranges, same-size intersection, and exact Sender configurations passed');
