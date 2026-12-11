@@ -3148,5 +3148,191 @@
     "checkedAt": "2026-12-11",
     "electric": true,
     "frameMaterial": "鋁合金"
+  },
+  "2025-specialized-turbo-levo-sl-2-comp-alloy": {
+    "sku": "96825-50",
+    "image": "assets/bikes/archive/specialized/2025-specialized-turbo-levo-sl-2-comp-alloy.webp",
+    "imageSourceUrl": "https://resources.specialized.com/media-libraries/mleF1gIlpsGs/images/containers/3DL0dkvtq9FVdAmimWM6hznuAil/96825-50_LEVO-SL-COMP-ALLOY-UL-CSTBLUMET-DKNVY-WHTMTN_HERO-PDP.webp",
+    "sourceUrls": [
+      "https://www.specialized.com/gb/en/turbo-levo-sl-2-comp-alloy/p/4221303?color=5401526-4221303",
+      "https://www.specialized.com/gb/en/bike-archive",
+      "https://resources.specialized.com/media-libraries/mleF1gIlpsGs/images/containers/3DL0dkvtq9FVdAmimWM6hznuAil/96825-50_LEVO-SL-COMP-ALLOY-UL-CSTBLUMET-DKNVY-WHTMTN_HERO-PDP.webp"
+    ],
+    "summarySpecs": {
+      "frame": "M5 鋁合金，後行程 150 mm",
+      "fork": "FOX 36 Rhythm GRIP，S1 150 mm，S2–S6 160 mm",
+      "brakes": "SRAM Maven Bronze 四活塞液壓，200/200 mm",
+      "groupset": "SRAM Eagle 12 速（X01 後變、GX 指撥）",
+      "motor": "Specialized 1.2 SL，50 Nm／320 W",
+      "battery": "320 Wh",
+      "wheelSize": "前 29 吋／後 27.5 吋"
+    },
+    "detailedSpecs": {
+      "motor": "Specialized 1.2 SL Custom RX Trail Tuned Motor, 50Nm power, 320W power",
+      "battery": "Specialized SL1-320, fully integrated, 320Wh",
+      "frame": "Levo SL Alloy Frame, M5 alloy, 150mm travel, adjustable head angle, BB height, and compatible with 27.5 or 29\" wheels",
+      "fork": "FOX FLOAT 36 Rhythm, GRIP damper, two position Sweep adjustment, 15x110mm QR axle, 44mm offset, S1:150mm of travel, S2-S6:160mm of travel",
+      "brakes": "SRAM Maven Bronze, 4-piston caliper, hydraulic disc, 200mm Centerline rotor",
+      "rearBrake": "SRAM Maven Bronze, 4-piston caliper, hydraulic disc, 200mm Centerline rotor",
+      "rearShock": "FOX FLOAT X Performance with Specialized GENIE Shock Tech, Ride Dynamics Trail Tune, 2-position lever w/3 setting Open mode tuning range, LSR adjustment, S2-S6:210x55mm, S1: FOX FLOAT Performance 210x52.5mm",
+      "shifters": "SRAM GX Eagle, trigger, 12-speed, single click",
+      "rearDerailleur": "Sram X01 Eagle, 12-speed",
+      "cassette": "Sram XG-1275, 12-speed, 10-52t",
+      "chain": "SRAM GX Eagle, 12-speed",
+      "crank": "SRAM S1000 Crankset, 32T ring, Integrated Guard, 55mm Chainline, 165mm",
+      "rims": "Specialized 29/27.5, hookless alloy, 30mm inner width, tubeless ready",
+      "tires": "Butcher, GRID TRAIL casing, GRIPTON® T9 compound, 2Bliss Ready, 29x2.3\"",
+      "rearTire": "Eliminator, GRID GRAVITY casing, GRIPTON® T9/T7 compound, 2Bliss Ready, 27.5x2.3\"",
+      "frontHub": "Alloy, sealed cartridge bearings, 15x110mm thru-axle, 28h",
+      "rearHub": "Alloy, sealed cartridge bearings, 12x148mm thru-axle, 32h",
+      "saddle": "Bridge Comp, Hollow Cr-mo rails 155/143",
+      "seatpost": "X-Fusion Manic, infinite adjustable, two-bolt head, bottom mount cable routing, remote SLR LE lever, 34.9, S1: 100mm, S2: 125mm, S3: 150mm, S4: 170mm, S5/S6: 190mm",
+      "stem": "Alloy Trail Stem, 35mm bar bore",
+      "handlebar": "Specialized, 6000 series alloy, 6-degree upsweep, 8-degree backsweep. S1-S2: 780 width, 20mm rise: S3-S4: 800 width, 30mm rise: S5-S6: 800 width, 40mm rise"
+    },
+    "geometry": {
+      "S1": {
+        "stack": 609.0,
+        "reach": 405.0,
+        "headTube": 95.0,
+        "headTubeAngle": 64.6,
+        "bbHeight": 343.0,
+        "bbDrop": -34.0,
+        "trail": 132.0,
+        "forkLength": 560.0,
+        "frontCenter": 726.0,
+        "chainstay": 433.0,
+        "wheelbase": 1158.0,
+        "topTube": 560.0,
+        "standover": 727.0,
+        "seatTube": 385.0,
+        "seatTubeAngle": 75.8
+      },
+      "S2": {
+        "stack": 617.0,
+        "reach": 425.0,
+        "headTube": 100.0,
+        "headTubeAngle": 64.6,
+        "bbHeight": 348.0,
+        "bbDrop": -29.0,
+        "trail": 132.0,
+        "forkLength": 570.0,
+        "frontCenter": 752.0,
+        "chainstay": 432.0,
+        "wheelbase": 1184.0,
+        "topTube": 582.0,
+        "standover": 763.0,
+        "seatTube": 385.0,
+        "seatTubeAngle": 75.8
+      },
+      "S3": {
+        "stack": 626.0,
+        "reach": 445.0,
+        "headTube": 110.0,
+        "headTubeAngle": 64.6,
+        "bbHeight": 348.0,
+        "bbDrop": -29.0,
+        "trail": 132.0,
+        "forkLength": 570.0,
+        "frontCenter": 776.0,
+        "chainstay": 432.0,
+        "wheelbase": 1208.0,
+        "topTube": 604.0,
+        "standover": 766.0,
+        "seatTube": 405.0,
+        "seatTubeAngle": 75.8
+      },
+      "S4": {
+        "stack": 635.0,
+        "reach": 470.0,
+        "headTube": 120.0,
+        "headTubeAngle": 64.6,
+        "bbHeight": 348.0,
+        "bbDrop": -29.0,
+        "trail": 132.0,
+        "forkLength": 570.0,
+        "frontCenter": 806.0,
+        "chainstay": 432.0,
+        "wheelbase": 1238.0,
+        "topTube": 631.0,
+        "standover": 767.0,
+        "seatTube": 425.0,
+        "seatTubeAngle": 75.8
+      },
+      "S5": {
+        "stack": 645.0,
+        "reach": 495.0,
+        "headTube": 130.0,
+        "headTubeAngle": 64.6,
+        "bbHeight": 348.0,
+        "bbDrop": -29.0,
+        "trail": 132.0,
+        "forkLength": 570.0,
+        "frontCenter": 835.0,
+        "chainstay": 432.0,
+        "wheelbase": 1267.0,
+        "topTube": 659.0,
+        "standover": 773.0,
+        "seatTube": 445.0,
+        "seatTubeAngle": 75.8
+      },
+      "S6": {
+        "stack": 654.0,
+        "reach": 525.0,
+        "headTube": 140.0,
+        "headTubeAngle": 64.6,
+        "bbHeight": 348.0,
+        "bbDrop": -29.0,
+        "trail": 132.0,
+        "forkLength": 570.0,
+        "frontCenter": 869.0,
+        "chainstay": 432.0,
+        "wheelbase": 1301.0,
+        "topTube": 691.0,
+        "standover": 778.0,
+        "seatTube": 465.0,
+        "seatTubeAngle": 75.8
+      }
+    },
+    "geometryNotes": "英國原廠 S1–S6 幾何。Offset：原廠幾何表 42 mm，但前叉規格 44 mm；對照欄暫不填。保留原廠 BB Drop 正負號。",
+    "defaultSize": "S4",
+    "weightKg": 20.26,
+    "weightSize": "S4",
+    "frameMaterial": "鋁合金",
+    "electric": true,
+    "checkedAt": "2026-12-11",
+    "analysis": "2025 UK Cast Blue Metallic / Dark Navy / White Mountains。原始定價未核實。"
+  },
+  "2022-norco-scene-vlt": {
+    "image": "assets/bikes/archive/norco/2022-norco-scene-vlt.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my21_scene_vlt_grey-full.jpg"
+  },
+  "2022-norco-sight-a1": {
+    "image": "assets/bikes/archive/norco/2022-norco-sight-a1.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my21_sight_a1_29_green_yellow-full.jpg"
+  },
+  "2022-norco-sight-a2": {
+    "image": "assets/bikes/archive/norco/2022-norco-sight-a2.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my21_sight_a2_29_red_silver-full.jpg"
+  },
+  "2022-norco-sight-c3": {
+    "image": "assets/bikes/archive/norco/2022-norco-sight-c3.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my21_sight_c3_29_red_green-full.jpg"
+  },
+  "2023-norco-fluid-vlt-a2": {
+    "image": "assets/bikes/archive/norco/2023-norco-fluid-vlt-a2.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/fluid_vlt_a2_green_black_clipped-full.jpg"
+  },
+  "2023-norco-optic-c1": {
+    "image": "assets/bikes/archive/norco/2023-norco-optic-c1.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/22_opic_c_1-blue-chrome-main-full.jpg"
+  },
+  "2024-norco-fluid-vlt-c1-130": {
+    "image": "assets/bikes/archive/norco/2024-norco-fluid-vlt-c1-130.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-fluid-vlt-c1-130-black-full.jpg"
+  },
+  "2024-norco-fluid-vlt-c1-140": {
+    "image": "assets/bikes/archive/norco/2024-norco-fluid-vlt-c1-140.webp",
+    "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my24-fluid-vlt-c1-140-silver-full.jpg"
   }
 }; for(const row of window.BIKE_GUIDE_DATA.marketBikes){if(Object.hasOwn(patch,row.id))Object.assign(row,patch[row.id]);}})();
