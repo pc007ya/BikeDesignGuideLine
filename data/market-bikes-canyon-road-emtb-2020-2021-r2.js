@@ -1336,6 +1336,7 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
   {
     "id": "2021-canyon-spectral-on-cf-7",
     "sku": "2697",
+    "wheelConfiguration": "Mullet",
     "year": 2021,
     "yearKind": "model",
     "brand": "Canyon",
@@ -1518,6 +1519,7 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
   {
     "id": "2021-canyon-spectral-on-cf-6",
     "sku": "2940",
+    "wheelConfiguration": "Mullet",
     "year": 2021,
     "yearKind": "model",
     "brand": "Canyon",
@@ -1700,6 +1702,7 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
   {
     "id": "2020-canyon-spectral-on-cf-8-0",
     "sku": "2261",
+    "wheelConfiguration": "Mullet",
     "year": 2020,
     "yearKind": "model",
     "brand": "Canyon",
@@ -1874,6 +1877,7 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
   {
     "id": "2020-canyon-spectral-on-cf-9-0",
     "sku": "2262",
+    "wheelConfiguration": "Mullet",
     "year": 2020,
     "yearKind": "model",
     "brand": "Canyon",

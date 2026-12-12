@@ -46,7 +46,7 @@
     'data/market-bikes-sc-archive-2020-21-b.js',
     'data/market-bikes-trek-2020-2021-r2.js',
     'data/market-bike-specs-trek-us-prices-r2.js',
-    'data/market-bikes-canyon-road-emtb-2020-2021-r2.js',
+    'data/market-bikes-canyon-road-emtb-2020-2021-r2.js?v=wheel-type1',
     'data/market-bikes-cube-road-2020-21.js',
     'data/market-bikes-orbea-terra-2021.js',
     'data/market-bikes-scott-cannondale-2020-21-r2.js',
@@ -58,6 +58,9 @@
     'data/market-bikes-sc-c-de21-275.js',
     'data/market-bikes-sc-c-de21-mx.js',
     'data/market-bikes-cannondale-neo-2020-21.js',
+    'data/market-bikes-canyon-2020-2021-r3.js',
+    'data/market-bikes-cube-stereo-attain-2020.js',
+    'data/market-bikes-orbea-occam-oiz-wild-2021.js',
   ]);
   if (typeof module !== 'undefined' && module.exports) module.exports = files;
   else window.BIKE_MARKET_DATA_FILES = files;
