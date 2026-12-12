@@ -3,7 +3,7 @@
 (() => {
   const files = Object.freeze([
     'data/market-bikes.js',
-    'data/market-bikes-archive.js',
+    'data/market-bikes-archive.js?v=diem-25-r1',
     'data/market-bikes-archive-r2.js',
     'data/market-bike-specs-aventon-r3.js',
     'data/market-bikes-gravel.js',

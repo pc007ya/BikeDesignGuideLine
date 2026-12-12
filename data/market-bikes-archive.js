@@ -17629,18 +17629,19 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
     "brandUrl": "https://www.orbea.com/en-ro/diem-20?color=WM",
     "sourceUrls": [
       "https://www.orbea.com/en-ro/diem-20?color=WM",
-      "https://www.orbea.com/en-ro/catalog/bikes-urban_active-diem"
+      "https://www.orbea.com/en-ro/catalog/bikes-urban_active-diem",
+      "https://www.tulankide.com/eu/diem_-mongragon.pdf#page=7"
     ],
     "summarySpecs": {
       "frame": "Orbea Diem Hydroformed 6061 Alloy, Patented Diamond Glide Flex Tech",
       "fork": "Orbea Diem Full Carbon Rigid Fork, 12x100mm Thru-Axle",
-      "wheels": "Alloy 25c, 32H, 700c",
+      "wheels": "Alloy Tubeless, 25c, 32H, 700c",
       "wheelSize": "700c",
-      "brakes": "Shimano MT200",
+      "brakes": "Shimano MT201 Hydraulic Disc",
       "motor": "Shimano EP600",
       "battery": "Orbea Internal 630Wh",
-      "groupset": "Shimano Inter-5E Di2",
-      "drivetrain": "Gates CDX belt, 42T/34T, 5-speed Shimano UR510 Di2",
+      "groupset": "Shimano Nexus Inter-5",
+      "drivetrain": "Gates CDX belt, 42T/34T, Shimano Nexus Inter-5",
       "suspension": "Rigid Carbon Fork + Diamond Glide Compliant Frame",
       "frontTravel": "0mm (Rigid)",
       "rearTravel": "0mm (Rigid)"
@@ -17648,13 +17649,15 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
     "detailedSpecs": {
       "frame": "Orbea Diem Hydroformed 6061 Alloy, Patented Diamond Glide Flex Tech",
       "fork": "Orbea Diem Full Carbon Rigid Fork, 12x100mm Thru-Axle",
-      "handlebar": "Orbea Urban 720 mm，整合車燈",
-      "saddle": "Selle Royal Essenza 271 × 185 mm",
-      "crank": "Shimano Steps EM600 165 mm",
-      "brakes": "Shimano MT200",
-      "tires": "Schwalbe Marathon 50-622",
+      "handlebar": "Orbea Urban 700 mm，Rise 54 mm，整合車燈",
+      "saddle": "Selle Royal Vivo Ergo",
+      "crank": "Shimano Steps EM600 165 mm, Gates CDX 42T",
+      "brakes": "Shimano MT201 Hydraulic Disc",
+      "tires": "Vittoria e-Randonneur 50-622, Reflective band",
       "motor": "Shimano EP600",
-      "battery": "Orbea Internal 630Wh"
+      "battery": "Orbea Internal 630Wh",
+      "shifters": "Microshift TN71 for Nexus Inter 5",
+      "belt": "Gates CDX belt, 34T rear sprocket"
     },
     "defaultSize": "M",
     "geometry": {
@@ -17731,16 +17734,18 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "handlebar": 720
       }
     },
-    "analysis": "Diem 20 配置 630 Wh 電池和 Shimano 五速內變速搭配皮帶，與原有 Diem 10 使用的 Enviolo 無段變速分開建檔。",
+    "analysis": "Orbea OBOOK 2025（S377）。Diem 20 配置 630 Wh 電池和 Shimano 五速內變速搭配皮帶，與原有 Diem 10 使用的 Enviolo 無段變速分開建檔。",
     "archiveStatus": "verified",
     "yearKind": "model",
     "family": null,
     "market": null,
     "weightSize": null,
-    "yearSourceUrl": "https://www.orbea.com/en-ro/diem-20?color=WM",
-    "geometryNotes": null,
-    "checkedAt": "2026-12-10",
-    "id": "2025-orbea-diem-20"
+    "yearSourceUrl": "https://www.tulankide.com/eu/diem_-mongragon.pdf#page=3",
+    "geometryNotes": "尺碼表沿用 Orbea 產品頁的幾何與 720 mm 車把欄位。MY2025 型錄列標準車把寬 700 mm，未分尺碼。",
+    "checkedAt": "2026-12-12",
+    "id": "2025-orbea-diem-20",
+    "sku": "S377",
+    "stockTireWidthMm": 50
   },
   {
     "year": 2025,
@@ -17757,18 +17762,19 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
     "brandUrl": "https://www.orbea.com/en-int/diem-30",
     "sourceUrls": [
       "https://www.orbea.com/en-int/diem-30",
-      "https://www.orbea.com/en-ro/catalog/bikes-urban_active-diem"
+      "https://www.orbea.com/en-ro/catalog/bikes-urban_active-diem",
+      "https://www.tulankide.com/eu/diem_-mongragon.pdf#page=8"
     ],
     "summarySpecs": {
       "frame": "Orbea Diem Hydroformed 6061 Alloy, Patented Diamond Glide Flex Tech",
       "fork": "Orbea Diem Full Carbon Rigid Fork, 12x100mm Thru-Axle",
-      "wheels": "Alloy 26c, 32H, 700c",
+      "wheels": "Alloy Tubeless, 25c, 32H, 700c",
       "wheelSize": "700c",
-      "brakes": "Shimano MT200",
+      "brakes": "Shimano MT201 Hydraulic Disc",
       "motor": "Shimano EP600",
       "battery": "Orbea 540Wh",
       "groupset": "Shimano CUES U4000",
-      "drivetrain": "Shimano CS-LG300 11–46T, 9-speed, KMC eGlide chain",
+      "drivetrain": "40T, Shimano CS-LG300 11–46T, 9-speed, KMC eGlide chain",
       "suspension": "Rigid Carbon Fork + Diamond Glide Compliant Frame",
       "frontTravel": "0mm (Rigid)",
       "rearTravel": "0mm (Rigid)"
@@ -17776,13 +17782,17 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
     "detailedSpecs": {
       "frame": "Orbea Diem Hydroformed 6061 Alloy, Patented Diamond Glide Flex Tech",
       "fork": "Orbea Diem Full Carbon Rigid Fork, 12x100mm Thru-Axle",
-      "handlebar": "Orbea Urban 720 mm，整合車燈",
-      "saddle": "Selle Royal Essenza 271 × 185 mm",
-      "crank": "Shimano Steps EM600 165 mm",
-      "brakes": "Shimano MT200",
-      "tires": "Schwalbe Marathon 50-622",
+      "handlebar": "Orbea Urban 700 mm，Rise 54 mm，整合車燈",
+      "saddle": "Selle Royal Vivo Ergo",
+      "crank": "Shimano Steps EM600 165 mm, Alloy 40T",
+      "brakes": "Shimano MT201 Hydraulic Disc",
+      "tires": "Vittoria e-Randonneur 50-622, Reflective band",
       "motor": "Shimano EP600",
-      "battery": "Orbea 540Wh"
+      "battery": "Orbea 540Wh",
+      "shifters": "Shimano CUES SL-U4000",
+      "rearDerailleur": "Shimano CUES U4000 GS Shadow",
+      "cassette": "Shimano CS-LG300 11–46T, 9-speed",
+      "chain": "KMC eGlide"
     },
     "defaultSize": "M",
     "geometry": {
@@ -17859,16 +17869,18 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "handlebar": 720
       }
     },
-    "analysis": "Diem 30 改用 Shimano CUES 九速鏈條傳動與 540 Wh 電池，與皮帶版 Diem 10／20 分開建檔。",
+    "analysis": "Orbea OBOOK 2025（S376）。Diem 30 改用 Shimano CUES 九速鏈條傳動與 540 Wh 電池，與皮帶版 Diem 10／20 分開建檔。",
     "archiveStatus": "verified",
     "yearKind": "model",
     "family": null,
     "market": null,
     "weightSize": null,
-    "yearSourceUrl": "https://www.orbea.com/en-int/diem-30",
-    "geometryNotes": null,
-    "checkedAt": "2026-12-10",
-    "id": "2025-orbea-diem-30"
+    "yearSourceUrl": "https://www.tulankide.com/eu/diem_-mongragon.pdf#page=3",
+    "geometryNotes": "尺碼表沿用 Orbea 產品頁的幾何與 720 mm 車把欄位。MY2025 型錄列標準車把寬 700 mm，未分尺碼。",
+    "checkedAt": "2026-12-12",
+    "id": "2025-orbea-diem-30",
+    "sku": "S376",
+    "stockTireWidthMm": 50
   },
   {
     "year": 2025,

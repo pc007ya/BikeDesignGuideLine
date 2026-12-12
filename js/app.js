@@ -384,7 +384,7 @@
     }
     const market = state.section === 'market'
       ? Promise.resolve() // Already included by build-module-pages.cjs.
-      : loadScript('js/market-data-files.js?v=13')
+      : loadScript('js/market-data-files.js?v=14')
           .then(() => Promise.all(window.BIKE_MARKET_DATA_FILES.map(loadScript)));
     searchLoad = Promise.all([market, ...searchData.map(file => loadScript('data/' + file))])
       .then(() => { searchIndex = buildSearchIndex(); })
