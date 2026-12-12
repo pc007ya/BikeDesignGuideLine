@@ -31,6 +31,7 @@
     'data/market-bikes-cube-mtb-orbea-1212.js',
     'data/market-bike-specs-amflow-1212.js',
     'data/market-bike-specs-aventon-1212.js',
+    'data/market-bikes-canyon-strive-legacy.js',
   ]);
   if (typeof module !== 'undefined' && module.exports) module.exports = files;
   else window.BIKE_MARKET_DATA_FILES = files;
