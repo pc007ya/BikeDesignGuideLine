@@ -174,7 +174,9 @@
         "https://bike.shimano.com/products/components/pdp.P-FC-RX810-2.html",
         "https://bike.shimano.com/en-NA/products/components/pdp.P-CS-HG800-11.html",
         "https://www.scott.pl/photo_sizes/307/307_930.jpg",
-        "https://www.scott.pl/photo_product/20515/20515_800.jpg"
+        "https://www.scott.pl/photo_product/20515/20515_800.jpg",
+        "https://si.shimano.com/en/pdfs/dm/GARD001/DM-GARD001-02-ENG.pdf#page=16",
+        "https://si.shimano.com/en/pdfs/dm/GADBR01/DM-GADBR01-11-ENG.pdf#page=40"
       ],
       "summarySpecs": {
         "frame": "Addict Gravel Disc HMF Carbon",
@@ -189,7 +191,7 @@
         "frame": "Addict Gravel Disc HMF Carbon",
         "fork": "Addict Gravel Disc HMF Carbon, Flat Mount",
         "headset": "Syncros Integrated",
-        "rearDerailleur": "Shimano GRX RD-RX810",
+        "rearDerailleur": "Shimano GRX RD-RX810（機械變速，拉線）",
         "frontDerailleur": "Shimano GRX FD-RX810-F",
         "shifters": "Shimano GRX ST-RX810 Disc",
         "crank": "Shimano GRX FC-RX810-2",
@@ -320,7 +322,9 @@
         "https://www.scott.pl/produkty/1037",
         "https://bike.shimano.com/en-AU/products/components/pdp.P-CS-HG700-11.html",
         "https://www.scott.pl/photo_sizes/307/307_930.jpg",
-        "https://www.scott.pl/photo_product/20516/20516_800.jpg"
+        "https://www.scott.pl/photo_product/20516/20516_800.jpg",
+        "https://si.shimano.com/en/pdfs/dm/GARD001/DM-GARD001-02-ENG.pdf#page=16",
+        "https://si.shimano.com/en/pdfs/dm/GADBR01/DM-GADBR01-11-ENG.pdf#page=40"
       ],
       "summarySpecs": {
         "frame": "Addict Gravel Disc HMF Carbon",
@@ -335,7 +339,7 @@
         "frame": "Addict Gravel Disc HMF Carbon",
         "fork": "Addict Gravel Disc HMF Carbon, Flat Mount",
         "headset": "Syncros Integrated",
-        "rearDerailleur": "Shimano GRX RD-RX810",
+        "rearDerailleur": "Shimano GRX RD-RX810（機械變速，拉線）",
         "frontDerailleur": "Shimano GRX FD-RX810-F",
         "shifters": "Shimano GRX ST-RX600 Disc",
         "crank": "Shimano GRX FC-RX600-11, 46/30T",

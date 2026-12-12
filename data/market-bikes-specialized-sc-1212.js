@@ -2920,7 +2920,7 @@
       "summarySpecs": {
         "frame": "Carbon CC",
         "fork": "FOX 36 Float Factory, 160mm",
-        "brakes": "SRAM Code RSC",
+        "brakes": "SRAM Code RSC（油壓碟煞）",
         "shock": "RockShox Super Deluxe Ultimate 210x55",
         "motor": "Shimano Drive Unit DU-EP800",
         "battery": "Darfon 720Wh Integrated Battery",
@@ -2935,7 +2935,7 @@
         "frame": "Carbon CC",
         "fork": "FOX 36 Float Factory, 160mm",
         "shock": "RockShox Super Deluxe Ultimate 210x55",
-        "brakes": "SRAM Code RSC",
+        "brakes": "SRAM Code RSC（油壓碟煞）",
         "shifters": "GX AXS Controller",
         "rearDerailleur": "SRAM X01 Eagle AXS, 12spd",
         "cassette": "SRAM XG1295 Eagle, 12spd, 10-50t",
@@ -2943,6 +2943,7 @@
         "crank": "Shimano EM900 HollowTech Crank Arms 165mm",
         "tires": "Maxxis Assegai 29\"x2.5\" 3C MaxxGrip, EXO+, TR",
         "rearTire": "Maxxis Minion DHR II 29\"x2.4\"WT, 3C MaxxTerra, EXO+, TR",
+        "derailleurHanger": "Santa Cruz SCB UDH（23-23491）",
         "rims": "Reserve 30|HD 29\", 28h",
         "rearWheel": "Reserve 31|DH 29\", 32h",
         "frontHub": "i9 1/1, 15x110, 28h",
@@ -3032,7 +3033,8 @@
       "image": "assets/bikes/archive/santa-cruz/2023-santa-cruz-heckler-x01-axs-rsv-29.webp",
       "sourceUrls": [
         "https://www.santacruzbicycles.com/pages/product-support/heckler-9-my23",
-        "https://www.santacruzbicycles.com/cdn/shop/files/MY23_Heckler_CC_29_X01_AXS_RSV_Avocado.png?v=1738871033"
+        "https://www.santacruzbicycles.com/cdn/shop/files/MY23_Heckler_CC_29_X01_AXS_RSV_Avocado.png?v=1738871033",
+        "https://www.sram.com/en/service/models/db-code-rsc-a1"
       ]
     }
   },

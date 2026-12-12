@@ -1461,7 +1461,7 @@
       "frame": "Carbon Front Triangle, Seatstays, Aluminum Chainstays, 150mm Travel  27.5 & 29” options",
       "fork": "RockShox Lyrik Ultimate, Charger 2, 160mm Travel, RC2, short offset",
       "shock": "RockShox Super Deluxe Select + DebonAir",
-      "brakes": "前 SRAM Code RSC Hydraulic, 200mm / 後 SRAM Code RSC Hydraulic, 180mm",
+      "brakes": "前 SRAM Code RSC Hydraulic, 200mm / 後 SRAM Code RSC Hydraulic, 180mm（油壓碟煞）",
       "wheels": "DT Swiss M1700 wheelset",
       "wheelSize": "27.5\" / 29\"",
       "frontTravel": "160 mm",
@@ -1486,7 +1486,7 @@
       "crank": "Truvativ Descendant 7K 29” - 32T, 27.5\" - 34T, 170mm",
       "bottomBracket": "SRAM DUB PressFit",
       "rims": "DT Swiss M1700 wheelset",
-      "brakes": "前 SRAM Code RSC Hydraulic, 200mm / 後 SRAM Code RSC Hydraulic, 180mm",
+      "brakes": "前 SRAM Code RSC Hydraulic, 200mm / 後 SRAM Code RSC Hydraulic, 180mm（油壓碟煞）",
       "tires": "前 Maxxis Minion DHF 2.5” WT 3C Maxx Terra EXO+ TR, folding / 後 Maxxis Minion DHR II 2.4” WT 3C Maxx Terra EXO+ TR, folding",
       "shifters": "SRAM X0 Eagle",
       "frontTire": "Maxxis Minion DHF 2.5\" WT 3C Maxx Terra EXO+ TR, folding",
@@ -1499,7 +1499,8 @@
     "sourceUrls": [
       "https://www.norco.com/bike-archives/2020/sight-c1/",
       "https://www.pinkbike.com/news/review-norco-sight-c1.html",
-      "https://www.sram.com/en/sram/models/cs-xg-1295-a3"
+      "https://www.sram.com/en/sram/models/cs-xg-1295-a3",
+      "https://www.sram.com/en/service/models/db-code-rsc-a1"
     ],
     "electric": false,
     "analysis": "Norco 原廠年庫同款整車，尺碼及輪徑按原廠幾何欄分列。車架敘述中的 UDH 未當作獨立實裝證明。27.5 吋 34T、29 吋 32T，均為單盤，未合併為雙盤。",
@@ -2965,7 +2966,7 @@
       "frame": "Carbon All-Mountain, Aluminum CS, 150mm Travel, 27.5\" and 29\" Options, Ride Aligned™",
       "fork": "RockShox Lyrik Ultimate, Charger 2 RC2, 160mm Travel, 37mm Offset (27.5), 44mm Offset (29)",
       "shock": "RockShox Super Deluxe Select+ RT, DebonAir 2, 185x52.5mm Trunnion",
-      "brakes": "SRAM Code RSC, 4 Piston, Metallic Pads",
+      "brakes": "SRAM Code RSC, 4 Piston, Metallic Pads（油壓碟煞）",
       "wheels": "DT Swiss M1700 Wheelset",
       "wheelSize": "29\" / 27.5\"",
       "frontTravel": "160 mm",
@@ -2990,7 +2991,7 @@
       "crank": "SRAM GX Eagle DUB, 34T (27.5), 32T (29), 170mm",
       "bottomBracket": "SRAM DUB PF92",
       "rims": "DT Swiss M1700 Wheelset",
-      "brakes": "SRAM Code RSC, 4 Piston, Metallic Pads",
+      "brakes": "SRAM Code RSC, 4 Piston, Metallic Pads（油壓碟煞）",
       "tires": "前 Maxxis Assegai 2.5\" 3C Maxx Terra/EXO+/TR / 後 Maxxis Dissector 2.4\" WT 3C Maxx Terra/EXO+/TR",
       "rotors": "前 SRAM Centerline, 200mm / 後 SRAM Centerline, 180mm",
       "shifters": "SRAM X0 Eagle",
@@ -3004,7 +3005,8 @@
     "sourceUrls": [
       "https://www.norco.com/bike-archives/2021/2021-sight-c1/",
       "https://99spokes.com/bikes/norco/2021/sight-c1-29",
-      "https://www.sram.com/en/sram/models/cs-xg-1275-b1"
+      "https://www.sram.com/en/sram/models/cs-xg-1275-b1",
+      "https://www.sram.com/en/service/models/db-code-rsc-a1"
     ],
     "electric": false,
     "analysis": "Norco 原廠年庫同款整車，尺碼及輪徑按原廠幾何欄分列。27.5 吋 34T、29 吋 32T，均為單盤，未合併為雙盤。",

@@ -15,7 +15,8 @@
         "https://asset-misc.scott-sports.com/Gen/Genius_Manual_A4_2023_BIKE_SCOTT-Sports_EN_1990254_1.pdf#page=3",
         "https://www.scott-sports.com/us/en/genius",
         "https://www.scott.pl/photo_product/44847/44847_3000.jpg",
-        "https://www.scott-sports.com/us/en/product/scott-cable-shock-dt-cover-genius-23"
+        "https://www.scott-sports.com/us/en/product/scott-cable-shock-dt-cover-genius-23",
+        "https://si.shimano.com/en/pdfs/sm/2020_E-BIKE_CAT_US/SM-2020_E-BIKE_CAT-003-ENG-US.pdf#page=23"
       ],
       "summarySpecs": {
         "frame": "HMX 碳纖",
@@ -28,7 +29,7 @@
         "wheelSize": "29″",
         "groupset": "SRAM XX1 Eagle AXS",
         "drivetrain": "1×12",
-        "brakes": "Shimano XTR M9120 碟煞"
+        "brakes": "Shimano XTR M9120 碟煞（油壓碟煞）"
       },
       "detailedSpecs": {
         "frame": "HMX 碳纖 / VLK / UDH / BB92 / 12×148 mm",
@@ -40,7 +41,7 @@
         "cassette": "SRAM XX1 XG1299, 10–52T, 12-speed",
         "chain": "SRAM CN XX1 Eagle",
         "bb": "SRAM DUB PF 92 MTB Wide / shell 41x92mm",
-        "brakes": "Shimano XTR M9120 四活塞碟煞",
+        "brakes": "Shimano XTR M9120 四活塞碟煞（油壓碟煞）",
         "rotors": "Shimano RT-MT900 CL 203/180 mm",
         "grips": "Syncros Endurance",
         "shifters": "SRAM Eagle AXS Rocker Controller",
@@ -786,7 +787,8 @@
         "https://asset-misc.scott-sports.com/Gen/Genius_Manual_A4_2023_BIKE_SCOTT-Sports_EN_1990254_1.pdf#page=3",
         "https://www.scott-sports.com/us/en/genius",
         "https://www.scott.pl/photo_product/44856/44856_3000.jpg",
-        "https://www.scott-sports.com/us/en/product/scott-cable-shock-dt-cover-genius-23"
+        "https://www.scott-sports.com/us/en/product/scott-cable-shock-dt-cover-genius-23",
+        "https://si.shimano.com/en/pdfs/sm/2020_E-BIKE_CAT_US/SM-2020_E-BIKE_CAT-003-ENG-US.pdf#page=23"
       ],
       "summarySpecs": {
         "frame": "HMX 碳纖",
@@ -799,7 +801,7 @@
         "wheelSize": "29″",
         "groupset": "SRAM X01 Eagle AXS",
         "drivetrain": "1×12",
-        "brakes": "Shimano XTR M9120 碟煞"
+        "brakes": "Shimano XTR M9120 碟煞（油壓碟煞）"
       },
       "detailedSpecs": {
         "frame": "HMX 碳纖 / VLK / UDH / BB92 / 12×148 mm",
@@ -811,7 +813,7 @@
         "cassette": "SRAM X01 XG1295, 10–52T, 12-speed",
         "chain": "SRAM CN X01 Eagle",
         "bb": "SRAM DUB PF 92 MTB Wide / shell 41x92mm",
-        "brakes": "Shimano XTR M9120 四活塞碟煞",
+        "brakes": "Shimano XTR M9120 四活塞碟煞（油壓碟煞）",
         "rotors": "Shimano SM-RT76 6-bolt 203/180 mm",
         "grips": "Syncros Endurance",
         "shifters": "SRAM GX Eagle AXS Rocker Controller",
