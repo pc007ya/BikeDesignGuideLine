@@ -36,7 +36,7 @@
     'data/market-bikes-cannondale-scott-gravel-2020-21.js',
     'data/market-bikes-norco-2020-21.js',
     'data/market-bikes-trek-2020-2021.js',
-    'data/market-bikes-canyon-2020-2021-r1.js',
+    'data/market-bikes-canyon-2020-2021-r1.js?v=spectral-tires-1',
     'data/market-bikes-specialized-2020-2021.js',
     'data/market-bikes-cube-2021.js',
     'data/market-bikes-aventon-2020-2021.js',
@@ -46,6 +46,10 @@
     'data/market-bikes-sc-archive-2020-21-b.js',
     'data/market-bikes-trek-2020-2021-r2.js',
     'data/market-bike-specs-trek-us-prices-r2.js',
+    'data/market-bikes-canyon-road-emtb-2020-2021-r2.js',
+    'data/market-bikes-cube-road-2020-21.js',
+    'data/market-bikes-orbea-terra-2021.js',
+    'data/market-bikes-scott-cannondale-2020-21-r2.js',
   ]);
   if (typeof module !== 'undefined' && module.exports) module.exports = files;
   else window.BIKE_MARKET_DATA_FILES = files;

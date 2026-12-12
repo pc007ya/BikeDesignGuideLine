@@ -120,12 +120,15 @@ function shifting(b,s,d) {
   return classify(v,[[/\b(?:axs|etap|di2|eps|electronic|electrically shifted|wireless shifting)\b|電子變速|電控.{0,6}變速/i,'電子'],[/\bmechanical\b|cable[- ]actuated|機械變速|拉線變速/i,'機械']]);
 }
 function forkBrand(b,s,d) {
-  return classify(specText(s,d,['fork']),[
+  const brand=classify(specText(s,d,['fork']),[
     [/\bfox\b/i,'FOX'],[/rock\s*shox|\bzeb\b|\blyrik\b|\bpike\b|\brecon\b|\bsid\b/i,'RockShox'],
     [/suntour/i,'SR Suntour'],[/marzocchi/i,'Marzocchi'],[/manitou/i,'Manitou'],[/\bdvo\b/i,'DVO'],[/öhlins|ohlins/i,'Öhlins'],
     [/\bcube\b/i,'CUBE'],[/\bcanyon\b/i,'Canyon'],[/\borbea\b/i,'Orbea'],[/\b(?:specialized|s-works)\b/i,'Specialized'],
     [/\bamflow\b/i,'Amflow'],[/\baventon\b/i,'Aventon'],[/\bzoom\b/i,'Zoom'],[/\bx[- ]?fusion\b/i,'X-Fusion'],[/\bcannondale\b/i,'Cannondale']
   ]);
+  const rst=[s.fork,d.fork].some(v=>typeof v==='string'&&/^\s*RST(?=\s|[,，]|$)/i.test(v)
+    &&!/[?？]|相容|選配|可選|未確認|非原配|\b(?:compatible|optional|option|upgrade|not|unknown)\b/i.test(v));
+  return rst?agree([brand,'RST']):brand;
 }
 function frontTire(b,s,d) {
   let v=text(d.frontTire||d.tires||s.tires).trim().replace(/(\d),(\d)/g,'$1.$2');

@@ -153,7 +153,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
       "rotors": "SRAM Centerline Rounded · XS 200 / 180、S 200 / 180、M 200 / 180、L 200 / 180、XL 200 / 180 mm",
       "chainrings": "32T",
       "brakes": "SRAM Guide T 液壓碟煞",
-      "tires": "MAXXIS Minion DHR II 2.4″ ／ MAXXIS Aggressor 2.5″（位置未標）"
+      "tires": "前 MAXXIS Minion DHR II 27.5×2.4″ ／ 後 MAXXIS Aggressor 27.5×2.5″",
+      "frontTire": "MAXXIS Minion DHR II 27.5×2.4″",
+      "rearTire": "MAXXIS Aggressor 27.5×2.5″"
     },
     "image": "assets/bikes/archive/canyon/2020-canyon-spectral-al-5-0.webp",
     "imageSourceUrl": "https://www.canyon.com/dw/image/v2/BCML_PRD/on/demandware.static/-/Sites-canyon-master/default/dw707c7d9b/images/full/full_2020_/2020/full_2020_spectral-5-0_2229_bk-bk_P5.png",
@@ -166,7 +168,7 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
       "https://www.sram.com/en/service/models/db-gde-t-a1",
       "https://www.sram.com/en/sram/models/cs-pg-1210-a1"
     ],
-    "analysis": "原廠摘要輪組品牌與分項不一致，採具名輪組。前後胎列出兩款但未分位置。PG-1210 齒比另據 SRAM 規格。 重量原值 31.97 lbs，未明列秤重尺碼。 售罄頁報價非已核定上市價。",
+    "analysis": "原廠摘要輪組品牌與分項不一致，採具名輪組。前後胎位置按同款原廠照片的胎壁型號與尺寸核對。PG-1210 齒比另據 SRAM 規格。 重量原值 31.97 lbs，未明列秤重尺碼。 售罄頁報價非已核定上市價。",
     "geometryNotes": "依 Canyon 2229 商品頁可見幾何表與同料號附件逐尺碼核對。與同頁尺碼結構化資料有差異的欄位留空。",
     "archiveStatus": "verified",
     "specLevel": null,
@@ -337,7 +339,9 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
       "rotors": "Shimano RT66 ／ Shimano SM-RT66 · XS 180、S 180、M 180、L 180、XL 180 mm",
       "chainrings": "32T",
       "brakes": "Shimano SLX M7120 液壓碟煞",
-      "tires": "MAXXIS Minion DHR II 2.4″ ／ MAXXIS Aggressor 2.5″（位置未標）"
+      "tires": "前 MAXXIS Minion DHR II 27.5×2.4″ ／ 後 MAXXIS Aggressor 27.5×2.5″",
+      "frontTire": "MAXXIS Minion DHR II 27.5×2.4″",
+      "rearTire": "MAXXIS Aggressor 27.5×2.5″"
     },
     "image": "assets/bikes/archive/canyon/2020-canyon-spectral-al-6-0.webp",
     "imageSourceUrl": "https://www.canyon.com/dw/image/v2/BCML_PRD/on/demandware.static/-/Sites-canyon-master/default/dwaaf23f0b/images/full/full_2020_/2020/full_2020_spectral-6-0_2230_bk-bk_P5.png",
@@ -350,7 +354,7 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
       "https://bike.shimano.com/products/components/pdp.P-BR-M7120.html",
       "https://bike.shimano.com/products/components/pdp.P-CS-M7100-12.html"
     ],
-    "analysis": "前後胎列出兩款但未分位置。CS-M7100 具不同齒數組合，無法確定飛輪範圍。原廠 SLX 12s 並列 M7100 系列資訊。 重量原值 14.4 kg，原廠標示 M 碼。 售罄頁報價非已核定上市價。",
+    "analysis": "前後胎位置按同款原廠照片的胎壁型號與尺寸核對。CS-M7100 具不同齒數組合，無法確定飛輪範圍。原廠 SLX 12s 並列 M7100 系列資訊。 重量原值 14.4 kg，原廠標示 M 碼。 售罄頁報價非已核定上市價。",
     "geometryNotes": "依 Canyon 2230 商品頁可見幾何表與同料號附件逐尺碼核對。與同頁尺碼結構化資料有差異的欄位留空。",
     "archiveStatus": "verified",
     "specLevel": null,
