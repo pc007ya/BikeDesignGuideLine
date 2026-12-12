@@ -551,7 +551,9 @@
         "https://www.scott.pl/produkt/1175/8033/Rower-Addict-Gravel-20",
         "https://www.scott.pl/produkty/1175",
         "https://bike.shimano.com/en-AU/products/components/pdp.P-CS-HG700-11.html",
-        "https://www.scott.pl/photo_product/26623/26623_3000.jpg"
+        "https://www.scott.pl/photo_product/26623/26623_3000.jpg",
+        "https://si.shimano.com/en/pdfs/dm/GARD001/DM-GARD001-02-ENG.pdf#page=16",
+        "https://si.shimano.com/en/pdfs/dm/GADBR01/DM-GADBR01-11-ENG.pdf#page=40"
       ],
       "summarySpecs": {
         "frame": "Addict Gravel Disc HMF Carbon",
@@ -566,7 +568,7 @@
         "frame": "Addict Gravel Disc HMF Carbon",
         "fork": "Addict Gravel Disc HMF Carbon, Flat Mount",
         "headset": "Syncros Integrated",
-        "rearDerailleur": "Shimano GRX RD-RX810",
+        "rearDerailleur": "Shimano GRX RD-RX810（機械變速，拉線）",
         "frontDerailleur": "Shimano GRX FD-RX810-F",
         "shifters": "Shimano GRX ST-RX600 Disc",
         "crank": "Shimano GRX FC-RX600-11, 46/30T",

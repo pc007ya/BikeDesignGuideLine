@@ -103,7 +103,7 @@
       "frame": "Carbon Front Triangle/Aluminum Rear, 125mm Travel",
       "fork": "RockShox Pike Ultimate, 140mm Travel",
       "shock": "RockShox Super Deluxe Ultimate DH",
-      "brakes": "Shimano XTR M9120 Hydraulic, 180mm",
+      "brakes": "Shimano XTR M9120 Hydraulic, 180mm（油壓碟煞）",
       "wheels": "Stans Flow S1 29\"",
       "wheelSize": "29\"",
       "frontTravel": "140 mm",
@@ -128,7 +128,7 @@
       "crank": "e*thirteen TRS Race Carbon, 30T",
       "bottomBracket": "e*thirteen BB20-92",
       "rims": "Stans Flow S1 29\"",
-      "brakes": "Shimano XTR M9120 Hydraulic, 180mm",
+      "brakes": "Shimano XTR M9120 Hydraulic, 180mm（油壓碟煞）",
       "tires": "前 Schwalbe Magic Mary Super TLE, 29\" x 2.35\", Addix Soft / 後 Schwalbe Hans Dampf Snakeskin/TL 29\" x 2.35\", Addix Soft",
       "shifters": "Shimano XTR M9100, 12 speed, I-Spec EV",
       "frontTire": "Schwalbe Magic Mary Super TLE, 29\" x 2.35\", Addix Soft",
@@ -139,7 +139,8 @@
     "yearSourceUrl": "https://www.norco.com/bike-archives/2020/optic-c1/",
     "sourceUrls": [
       "https://www.norco.com/bike-archives/2020/optic-c1/",
-      "https://99spokes.com/bikes/norco/2020/optic-c1"
+      "https://99spokes.com/bikes/norco/2020/optic-c1",
+      "https://si.shimano.com/en/pdfs/sm/2020_E-BIKE_CAT_US/SM-2020_E-BIKE_CAT-003-ENG-US.pdf#page=23"
     ],
     "electric": false,
     "analysis": "Norco 原廠年庫同款整車，尺碼及輪徑按原廠幾何欄分列。相容性字樣未用作 UDH 實裝證據。",
@@ -239,7 +240,7 @@
       "frame": "Carbon 27.5, 170mm Travel, M/L/XL",
       "fork": "RockShox Lyric Ultimate, Charger 2, RC2, 180mm Travel, short offset, E-MTB",
       "shock": "RockShox Super Deluxe Coil Ultimate DH, Trunion, M 500lb, L 550lbl, XL 600lb Spring Weight",
-      "brakes": "SRAM Code RSC 4 piston, Hydraulic, 200mm",
+      "brakes": "SRAM Code RSC 4 piston, Hydraulic, 200mm（油壓碟煞）",
       "motor": "Shimano STEPS E8000",
       "battery": "In-Tube Battery, 630Wh",
       "wheels": "DT Swiss E 1700 Hybrid. E-bike rated wheelset",
@@ -268,7 +269,7 @@
       "rims": "DT Swiss E 1700 Hybrid. E-bike rated wheelset",
       "motor": "Shimano STEPS E8000",
       "battery": "In-Tube Battery, 630Wh",
-      "brakes": "SRAM Code RSC 4 piston, Hydraulic, 200mm",
+      "brakes": "SRAM Code RSC 4 piston, Hydraulic, 200mm（油壓碟煞）",
       "tires": "前 Maxxis Assegai. 2.5” 3C Maxx Terra, EXO+,TR / 後 Maxxis Assegai, 2.5”3C Maxx Grip, DD, TR",
       "shifters": "SRAM GX Eagle, 12 speed, Single Click",
       "frontTire": "Maxxis Assegai. 2.5\" 3C Maxx Terra, EXO+,TR",
@@ -280,7 +281,8 @@
     "yearSourceUrl": "https://www.norco.com/bike-archives/2020/range-vlt-c1/",
     "sourceUrls": [
       "https://www.norco.com/bike-archives/2020/range-vlt-c1/",
-      "https://99spokes.com/bikes/norco/2020/range-vlt-c1"
+      "https://99spokes.com/bikes/norco/2020/range-vlt-c1",
+      "https://www.sram.com/globalassets/document-hierarchy/spare-parts/spare-parts-catalog-archive/2021-sram-spare-parts-catalog.pdf#page=153"
     ],
     "electric": true,
     "analysis": "Norco 原廠年庫同款整車，尺碼及輪徑按原廠幾何欄分列。",
@@ -1276,7 +1278,7 @@
       "frame": "Carbon Front Triangle, Aluminum Rear, 125mm Travel, Ride Aligned™",
       "fork": "Fox Performance Elite 36 Grip2 FLOAT 140mm Travel, 42mm Offset",
       "shock": "Fox Performance Elite FLOAT DPX2, 190x45mm",
-      "brakes": "Shimano XT BR-M8020, 4 Piston",
+      "brakes": "Shimano XT BR-M8020, 4 Piston（油壓碟煞）",
       "wheels": "Stan's Flow S1 29\", 32H",
       "wheelSize": "29\"",
       "frontTravel": "140 mm",
@@ -1300,7 +1302,7 @@
       "crank": "Praxis Girder Carbon M30, 32T, 170mm",
       "bottomBracket": "Praxis M30 BB92",
       "rims": "Stan's Flow S1 29\", 32H",
-      "brakes": "Shimano XT BR-M8020, 4 Piston",
+      "brakes": "Shimano XT BR-M8020, 4 Piston（油壓碟煞）",
       "tires": "前 Vittoria Mazza 2.4\" Trail G2.0 / 後 Vittoria Martello 2.35\" Trail G2.0",
       "rotors": "前 Shimano SM-RT70 Ice Tech, 203mm / 後 Shimano SM-RT70 Ice Tech, 180mm",
       "shifters": "Shimano XT Sl-M8100 I-Spec",
@@ -1312,7 +1314,8 @@
     "yearSourceUrl": "https://www.norco.com/bike-archives/2021/2021-optic-c2-shimano/",
     "sourceUrls": [
       "https://www.norco.com/bike-archives/2021/2021-optic-c2-shimano/",
-      "https://99spokes.com/bikes/norco/2021/optic-c2-shimano"
+      "https://99spokes.com/bikes/norco/2021/optic-c2-shimano",
+      "https://si.shimano.com/en/pdfs/sm/2020_E-BIKE_CAT_US/SM-2020_E-BIKE_CAT-003-ENG-US.pdf#page=23"
     ],
     "electric": false,
     "analysis": "Norco 原廠年庫同款整車，尺碼及輪徑按原廠幾何欄分列。相容性字樣未用作 UDH 實裝證據。",

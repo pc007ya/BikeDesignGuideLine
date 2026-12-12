@@ -355,7 +355,9 @@
       "https://api.trekbikes.com/occ/v2/us/products/571502/specifications",
       "https://api.trekbikes.com/occ/v2/us/products/571502/sizing",
       "https://res.cloudinary.com/trekbikes/image/upload/CheckpointALR5WSD_20_24386_A_Primary",
-      "https://gravelbikedatabase.com/bikes/2020/trek/checkpoint/2020-trek-checkpoint-alr-5-womens/"
+      "https://gravelbikedatabase.com/bikes/2020/trek/checkpoint/2020-trek-checkpoint-alr-5-womens/",
+      "https://api.trekbikes.com/occ/v2/us/products/571502/specs",
+      "https://www.trekbikes.com/us/en_US/equipment/cycling-components/bike-hangers-dropouts/trek-cx/gravel-horizontal-sliding-dropout-kit/p/27635/"
     ],
     "archiveStatus": "verified",
     "stockTireWidthMm": 40,
@@ -390,6 +392,7 @@
       "wheelSize": "700C"
     },
     "detailedSpecs": {
+      "derailleurHanger": "Trek W539093 水平滑動式後變吊耳（非 UDH）",
       "chain": "Shimano 105 HG601, 11 speed",
       "frame": "300 Series Alpha Aluminum, tapered head tube, Control Freak internal routing, 3S chain keeper, rack and fender mounts, flat mount disc, horizontal sliding dropouts, 142x12mm thru axle",
       "fork": "Checkpoint carbon, tapered alloy steerer, rack mounts, fender mounts, flat mount disc, 12x100mm thru axle",
@@ -548,7 +551,9 @@
       "https://res.cloudinary.com/trekbikes/image/upload/CheckpointSL5_20_24387_A_Primary",
       "https://bikearchive.org/bikes/trek/checkpoint-sl/2020/checkpoint-sl-5-2020-12844",
       "https://gravelbikedatabase.com/bikes/2020/trek/checkpoint/2020-trek-checkpoint-sl-5/",
-      "https://www.bicyclebluebook.com/value-guide/road/trek/checkpoint-sl-5/2020/"
+      "https://www.bicyclebluebook.com/value-guide/road/trek/checkpoint-sl-5/2020/",
+      "https://api.trekbikes.com/occ/v2/us/products/571508/specs",
+      "https://www.trekbikes.com/us/en_US/equipment/cycling-components/bike-hangers-dropouts/trek-cx/gravel-horizontal-sliding-dropout-kit/p/27635/"
     ],
     "archiveStatus": "verified",
     "stockTireWidthMm": 40,
@@ -591,6 +596,7 @@
       "wheelSize": "700C"
     },
     "detailedSpecs": {
+      "derailleurHanger": "Trek W539093 水平滑動式後變吊耳（非 UDH）",
       "chain": "Shimano 105 HG601, 11 speed",
       "frame": "500 Series OCLV Carbon, IsoSpeed, tapered head tube, Control Freak internal routing, 3S chain keeper, BB90, rack and fender mounts, flat mount disc, horizontal sliding dropouts, 142x12mm thru axle",
       "fork": "Checkpoint, full carbon, tapered carbon steerer, rack mounts, fender mounts, flat mount disc, 12x100mm thru axle",
