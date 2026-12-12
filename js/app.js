@@ -13,7 +13,7 @@
 
   function moduleHref(sectionId, focusId) {
     const url = new URL(routes[sectionId] || routes.overview);
-    if (focusId) url.searchParams.set('focus', focusId);
+    if (focusId) url.searchParams.set(sectionId === 'market' ? 'bike' : 'focus', focusId);
     return url.href;
   }
 
@@ -159,7 +159,7 @@
       });
     }
 
-    // 8. Market Reference Bikes (2025–2026)
+    // 8. Market Reference Bikes
     if (D.marketBikes) {
       D.marketBikes.forEach(b => {
         items.push({
@@ -167,8 +167,8 @@
           focusId: b.id,
           moduleLabel: `市售參考 · ${b.brand}`,
           title: `${b.year} ${b.brand} ${b.model}`,
-          snippet: [b.priceDisplay || (b.priceUsd ? 'USD $'+b.priceUsd : '未查得售價'), Number.isFinite(b.specLevel) ? 'Spec '+b.specLevel : '尚未評級',b.summarySpecs.motor&&b.summarySpecs.motor!=='None'?b.summarySpecs.motor:b.summarySpecs.groupset].filter(Boolean).join(' · '),
-          keywords: `${b.year} ${b.brand} ${b.model} ${b.category} ${b.subcategory} ${b.summarySpecs.motor || ''} ${b.summarySpecs.groupset || ''} ${b.summarySpecs.fork || ''} ${b.analysis || ''} 市售 比較 compare`.toLowerCase()
+          snippet: [b.sku ? `SKU ${b.sku}` : '', b.priceDisplay || (b.priceUsd ? 'USD $'+b.priceUsd : '未查得售價'), Number.isFinite(b.specLevel) ? 'Spec '+b.specLevel : '尚未評級',b.summarySpecs.motor&&b.summarySpecs.motor!=='None'?b.summarySpecs.motor:b.summarySpecs.groupset].filter(Boolean).join(' · '),
+          keywords: `${b.year} ${b.brand} ${b.model} ${b.category} ${b.subcategory} ${b.summarySpecs.motor || ''} ${b.summarySpecs.groupset || ''} ${b.summarySpecs.fork || ''} ${b.analysis || ''} ${b.sku ?? ''} 市售 比較 compare`.toLowerCase()
         });
       });
     }
@@ -362,26 +362,33 @@
   let searchLoad;
   const searchData = [
     'geometry.js', 'drivetrain.js', 'ebike.js', 'drive-systems.js', 'standards.js',
-    'tech-docs.js', 'market-bikes.js', 'market-bikes-archive.js', 'market-bikes-archive-r2.js',
-    'market-bike-specs-aventon-r3.js', 'market-bikes-gravel.js', 'market-bike-specs-cube-r4.js', 'market-bike-specs-repair-1211.js'
+    'tech-docs.js'
   ];
 
   function loadSearchIndex() {
     if (searchLoad) return searchLoad;
     const present = new Set(Array.from(document.scripts, script => script.src));
-    searchLoad = Promise.all(searchData.map(file => {
-      const src = new URL('data/' + file, document.baseURI).href;
+    function loadScript(file) {
+      const src = new URL(file, document.baseURI).href;
       if (present.has(src)) return Promise.resolve();
+      present.add(src);
       return new Promise((resolve, reject) => {
         const script = document.createElement('script');
+        // Download in parallel, execute the base data before the dependent patches.
         script.async = false;
         script.src = src;
         script.onload = resolve;
         script.onerror = () => { script.remove(); reject(new Error(file)); };
         document.head.append(script);
       });
-    })).then(() => { searchIndex = buildSearchIndex(); })
-       .catch(error => { searchLoad = null; throw error; });
+    }
+    const market = state.section === 'market'
+      ? Promise.resolve() // Already included by build-module-pages.cjs.
+      : loadScript('js/market-data-files.js?v=1')
+          .then(() => Promise.all(window.BIKE_MARKET_DATA_FILES.map(loadScript)));
+    searchLoad = Promise.all([market, ...searchData.map(file => loadScript('data/' + file))])
+      .then(() => { searchIndex = buildSearchIndex(); })
+      .catch(error => { searchLoad = null; throw error; });
     return searchLoad;
   }
   let searchFocusIdx = 0;
