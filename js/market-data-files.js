@@ -32,6 +32,10 @@
     'data/market-bike-specs-amflow-1212.js',
     'data/market-bike-specs-aventon-1212.js',
     'data/market-bikes-canyon-strive-legacy.js',
+    'data/market-bikes-scott-genius-2023.js',
+    'data/market-bikes-cannondale-scott-gravel-2020-21.js',
+    'data/market-bikes-norco-2020-21.js',
+    'data/market-bikes-trek-2020-2021.js',
   ]);
   if (typeof module !== 'undefined' && module.exports) module.exports = files;
   else window.BIKE_MARKET_DATA_FILES = files;

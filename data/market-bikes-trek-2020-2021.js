@@ -1,0 +1,1106 @@
+(() => {
+  const bikes = window.BIKE_GUIDE_DATA.marketBikes;
+  const additions = [
+  {
+    "id": "2020-trek-fuel-ex-5",
+    "brand": "Trek",
+    "model": "Fuel EX 5",
+    "year": 2020,
+    "yearKind": "model",
+    "category": "mtb",
+    "subcategory": "Trail MTB",
+    "family": "Fuel EX",
+    "market": "US",
+    "priceUsd": 2099.99,
+    "priceDisplay": "USD $2,099.99（上市價）",
+    "weightKg": null,
+    "weightSize": null,
+    "electric": false,
+    "specLevel": null,
+    "image": "assets/bikes/archive/trek/2020-trek-fuel-ex-5.webp",
+    "imageSourceUrl": "https://res.cloudinary.com/trekbikes/image/upload/FuelEX529_20_29459_A_Primary",
+    "geometry": {
+      "XS": {
+        "seatTube": 355.0,
+        "seatTubeAngle": 69.5,
+        "effectiveSeatTubeAngle": 75.5,
+        "headTube": 90.0,
+        "headTubeAngle": 66.5,
+        "topTube": 545.0,
+        "bbHeight": 341.0,
+        "bbDrop": 14.0,
+        "chainstay": 436.0,
+        "forkOffset": 43.0,
+        "trail": 106.0,
+        "wheelbase": 1119.0,
+        "standover": 700.0,
+        "reach": 400.0,
+        "stack": 559.0,
+        "wheels": "27.5\""
+      },
+      "S 27.5\"": {
+        "seatTube": 395.0,
+        "seatTubeAngle": 69.5,
+        "effectiveSeatTubeAngle": 75.5,
+        "headTube": 100.0,
+        "headTubeAngle": 66.5,
+        "topTube": 567.0,
+        "bbHeight": 341.0,
+        "bbDrop": 14.0,
+        "chainstay": 436.0,
+        "forkOffset": 43.0,
+        "trail": 106.0,
+        "wheelbase": 1143.0,
+        "standover": 698.0,
+        "reach": 420.0,
+        "stack": 568.0,
+        "wheels": "27.5\""
+      },
+      "S 29\"": {
+        "seatTube": 395.0,
+        "seatTubeAngle": 68.0,
+        "effectiveSeatTubeAngle": 75.5,
+        "headTube": 100.0,
+        "headTubeAngle": 66.5,
+        "topTube": 577.0,
+        "bbHeight": 346.0,
+        "bbDrop": 28.0,
+        "chainstay": 436.0,
+        "forkOffset": 43.0,
+        "trail": 115.0,
+        "wheelbase": 1153.0,
+        "standover": 715.0,
+        "reach": 420.0,
+        "stack": 605.0,
+        "wheels": "29\""
+      },
+      "M": {
+        "seatTube": 420.0,
+        "seatTubeAngle": 68.0,
+        "effectiveSeatTubeAngle": 75.5,
+        "headTube": 100.0,
+        "headTubeAngle": 66.5,
+        "topTube": 602.0,
+        "bbHeight": 346.0,
+        "bbDrop": 28.0,
+        "chainstay": 436.0,
+        "forkOffset": 43.0,
+        "trail": 116.0,
+        "wheelbase": 1178.0,
+        "standover": 748.0,
+        "reach": 445.0,
+        "stack": 605.0,
+        "wheels": "29\""
+      },
+      "ML": {
+        "seatTube": 435.0,
+        "seatTubeAngle": 68.0,
+        "effectiveSeatTubeAngle": 75.5,
+        "headTube": 105.0,
+        "headTubeAngle": 66.5,
+        "topTube": 618.0,
+        "bbHeight": 346.0,
+        "bbDrop": 28.0,
+        "chainstay": 436.0,
+        "forkOffset": 43.0,
+        "trail": 116.0,
+        "wheelbase": 1195.0,
+        "standover": 751.0,
+        "reach": 460.0,
+        "stack": 609.0,
+        "wheels": "29\""
+      },
+      "L": {
+        "seatTube": 450.0,
+        "seatTubeAngle": 68.0,
+        "effectiveSeatTubeAngle": 75.5,
+        "headTube": 105.0,
+        "headTubeAngle": 66.5,
+        "topTube": 633.0,
+        "bbHeight": 346.0,
+        "bbDrop": 27.0,
+        "chainstay": 436.0,
+        "forkOffset": 43.0,
+        "trail": 116.0,
+        "wheelbase": 1210.0,
+        "standover": 756.0,
+        "reach": 475.0,
+        "stack": 609.0,
+        "wheels": "29\""
+      },
+      "XL": {
+        "seatTube": 500.0,
+        "seatTubeAngle": 68.0,
+        "effectiveSeatTubeAngle": 75.5,
+        "headTube": 120.0,
+        "headTubeAngle": 66.5,
+        "topTube": 662.0,
+        "bbHeight": 346.0,
+        "bbDrop": 27.0,
+        "chainstay": 436.0,
+        "forkOffset": 43.0,
+        "trail": 116.0,
+        "wheelbase": 1241.0,
+        "standover": 768.0,
+        "reach": 500.0,
+        "stack": 623.0,
+        "wheels": "29\""
+      },
+      "XXL": {
+        "seatTube": 540.0,
+        "seatTubeAngle": 68.0,
+        "effectiveSeatTubeAngle": 75.5,
+        "headTube": 140.0,
+        "headTubeAngle": 66.5,
+        "topTube": 687.0,
+        "bbHeight": 346.0,
+        "bbDrop": 27.0,
+        "chainstay": 436.0,
+        "forkOffset": 43.0,
+        "trail": 116.0,
+        "wheelbase": 1269.0,
+        "standover": 806.0,
+        "reach": 520.0,
+        "stack": 641.0,
+        "wheels": "29\""
+      }
+    },
+    "defaultSize": "M",
+    "checkedAt": "2026-12-12",
+    "sku": "590340",
+    "brandUrl": "https://www.trekbikes.com/us/en_US/bikes/mountain-bikes/trail-mountain-bikes/all-mountain-bikes/fuel/fuel-ex/fuel-ex-5/a/590340/",
+    "yearSourceUrl": "https://www.trekbikes.com/us/en_US/pre-owned-bikes/pre-owned-mountain-bikes/fuel-ex-5--2020-medium/p/45950/",
+    "sourceUrls": [
+      "https://www.trekbikes.com/us/en_US/pre-owned-bikes/pre-owned-mountain-bikes/fuel-ex-5--2020-medium/p/45950/",
+      "https://api.trekbikes.com/occ/v2/us/products/45950?fields=FULL",
+      "https://www.trekbikes.com/us/en_US/bikes/mountain-bikes/trail-mountain-bikes/all-mountain-bikes/fuel/fuel-ex/fuel-ex-5/a/590340/",
+      "https://api.trekbikes.com/occ/v2/us/products/590340?fields=FULL",
+      "https://api.trekbikes.com/occ/v2/us/products/590340/specifications",
+      "https://api.trekbikes.com/occ/v2/us/products/590340/sizing",
+      "https://res.cloudinary.com/trekbikes/image/upload/FuelEX529_20_29459_A_Primary",
+      "https://www.bicyclebluebook.com/value-guide/mountain/trek/fuel-ex-5/2020",
+      "https://www.bikeradar.com/news/2020-trek-fuel-ex"
+    ],
+    "archiveStatus": "verified",
+    "frameMaterial": "鋁合金",
+    "fitRangesCm": {
+      "XS": [
+        145.0,
+        155.0
+      ],
+      "S 27.5\"": [
+        155.0,
+        165.0
+      ],
+      "S 29\"": [
+        155.0,
+        165.0
+      ],
+      "M": [
+        165.0,
+        177.0
+      ],
+      "ML": [
+        173.0,
+        180.0
+      ],
+      "L": [
+        177.0,
+        188.0
+      ],
+      "XL": [
+        188.0,
+        195.0
+      ],
+      "XXL": [
+        195.0,
+        203.0
+      ]
+    },
+    "geometryNotes": "原廠各尺碼幾何長度由 cm 換算 mm。採 High 設定，S 兩種輪徑分列在同一車款。原廠幾何表與前叉零件表的 offset 不同。幾何保留原表，實裝偏移量不另判定。",
+    "analysis": "原廠料號 590340，零件表對應 M 尺碼。價格與重量依次級資料，未核實者留空。原價依 Bicycle Blue Book 的新車 MSRP。",
+    "summarySpecs": {
+      "frame": "Alpha Platinum Aluminum, tapered head tube, Knock Block, Control Freak internal routing, downtube guard, ISCG 05, magnesium rocker link, Mino Link, ABP, Boost148, 130mm travel",
+      "fork": "RockShox Recon RL, Solo Air spring, Motion Control damper, tapered steerer, 42mm offset, Boost110, 15mm Maxle Stealth, 140mm travel",
+      "brakes": "Shimano hydraulic disc, MT201 lever, MT200 caliper",
+      "shock": "RockShox Deluxe Select+, 210x55mm",
+      "groupset": "Shimano Deore M6000",
+      "drivetrain": "1×10 機械變速，鏈條傳動",
+      "wheels": "Alex MD35, tubeless compatible, 32-hole, 35mm width, Presta valve",
+      "frontTravel": "140 mm",
+      "rearTravel": "130 mm"
+    },
+    "detailedSpecs": {
+      "shock": "RockShox Deluxe Select+, 210x55mm",
+      "chain": "KMC X10, 10 speed",
+      "frame": "Alpha Platinum Aluminum, tapered head tube, Knock Block, Control Freak internal routing, downtube guard, ISCG 05, magnesium rocker link, Mino Link, ABP, Boost148, 130mm travel",
+      "fork": "RockShox Recon RL, Solo Air spring, Motion Control damper, tapered steerer, 42mm offset, Boost110, 15mm Maxle Stealth, 140mm travel",
+      "crank": "Race Face Ride, 30T steel ring, Boost (52mm chainline), 175mm length",
+      "stem": "Bontrager Rhythm Comp, 31.8mm, 0 degree, 50mm length",
+      "handlebar": "Bontrager alloy, 31.8mm, 15mm rise, 750mm width",
+      "saddle": "Bontrager Arvada, steel rails, 138mm width",
+      "tires": "Bontrager XR4 Team Issue, Tubeless Ready, Inner Strength sidewalls, aramid bead, 120 tpi, 29x2.60''",
+      "rearDerailleur": "Shimano Deore M6000, mid cage, 42T max cog",
+      "seatpost": "TranzX JD-YSP18, 130mm travel, internal routing, 31.6mm, 425mm length (dropper)",
+      "cassette": "SunRace, 11-42, 10 speed",
+      "bottomBracket": "Shimano MT500, 92mm, PressFit",
+      "rims": "Alex MD35, tubeless compatible, 32-hole, 35mm width, Presta valve",
+      "shifters": "Shimano Deore M6000, 10 speed",
+      "rotors": "Shimano RT56, 6-bolt, 180mm",
+      "grips": "Bontrager XR Trail Comp, nylon lock-on",
+      "brakes": "Shimano hydraulic disc, MT201 lever, MT200 caliper",
+      "frontTire": "Bontrager XR4 Team Issue, Tubeless Ready, Inner Strength sidewalls, aramid bead, 120 tpi, 29x2.60''"
+    },
+    "gearing": {
+      "chainrings": [
+        30
+      ],
+      "sourceUrl": "https://api.trekbikes.com/occ/v2/us/products/590340/specifications"
+    }
+  },
+  {
+    "id": "2020-trek-checkpoint-alr-5-wsd",
+    "brand": "Trek",
+    "model": "Checkpoint ALR 5 WSD",
+    "year": 2020,
+    "yearKind": "model",
+    "category": "gravel",
+    "subcategory": "Gravel",
+    "family": "Checkpoint",
+    "market": "US",
+    "priceUsd": 2099,
+    "priceDisplay": "USD $2,099（上市價）",
+    "weightKg": null,
+    "weightSize": null,
+    "electric": false,
+    "specLevel": null,
+    "image": "assets/bikes/archive/trek/2020-trek-checkpoint-alr-5-wsd.webp",
+    "imageSourceUrl": "https://res.cloudinary.com/trekbikes/image/upload/CheckpointALR5WSD_20_24386_A_Primary",
+    "geometry": {
+      "49": {
+        "seatTube": 490.0,
+        "seatTubeAngle": 75.0,
+        "headTube": 90.0,
+        "headTubeAngle": 71.4,
+        "topTube": 515.0,
+        "bbDrop": 78.0,
+        "chainstay": 425.0,
+        "forkOffset": 49.0,
+        "trail": 66.0,
+        "wheelbase": 995.0,
+        "standover": 749.0,
+        "reach": 373.0,
+        "stack": 532.0,
+        "wheels": "700c"
+      },
+      "52": {
+        "seatTube": 520.0,
+        "seatTubeAngle": 74.0,
+        "headTube": 107.0,
+        "headTubeAngle": 71.6,
+        "topTube": 536.0,
+        "bbDrop": 78.0,
+        "chainstay": 425.0,
+        "forkOffset": 49.0,
+        "trail": 65.0,
+        "wheelbase": 1005.0,
+        "standover": 770.0,
+        "reach": 379.0,
+        "stack": 549.0,
+        "wheels": "700c"
+      },
+      "54": {
+        "seatTube": 540.0,
+        "seatTubeAngle": 73.5,
+        "headTube": 126.0,
+        "headTubeAngle": 71.8,
+        "topTube": 551.0,
+        "bbDrop": 76.0,
+        "chainstay": 425.0,
+        "forkOffset": 49.0,
+        "trail": 64.0,
+        "wheelbase": 1014.0,
+        "standover": 789.0,
+        "reach": 383.0,
+        "stack": 567.0,
+        "wheels": "700c"
+      },
+      "56": {
+        "seatTube": 560.0,
+        "seatTubeAngle": 73.0,
+        "headTube": 145.0,
+        "headTubeAngle": 72.2,
+        "topTube": 566.0,
+        "bbDrop": 76.0,
+        "chainstay": 425.0,
+        "forkOffset": 49.0,
+        "trail": 61.0,
+        "wheelbase": 1020.0,
+        "standover": 808.0,
+        "reach": 387.0,
+        "stack": 586.0,
+        "wheels": "700c"
+      }
+    },
+    "defaultSize": "52",
+    "checkedAt": "2026-12-12",
+    "sku": "571502",
+    "brandUrl": "https://www.trekbikes.com/us/en_US/bikes/bikepacking-touring-bikes/checkpoint/checkpoint-alr/checkpoint-alr-5-womens/a/571502/",
+    "yearSourceUrl": "https://www.trekbikes.com/us/en_US/pre-owned-bikes/pre-owned-road-bikes/checkpoint-alr-5-wsd--2020-52cm/p/48941/",
+    "sourceUrls": [
+      "https://www.trekbikes.com/us/en_US/pre-owned-bikes/pre-owned-road-bikes/checkpoint-alr-5-wsd--2020-52cm/p/48941/",
+      "https://api.trekbikes.com/occ/v2/us/products/48941?fields=FULL",
+      "https://www.trekbikes.com/us/en_US/bikes/bikepacking-touring-bikes/checkpoint/checkpoint-alr/checkpoint-alr-5-womens/a/571502/",
+      "https://api.trekbikes.com/occ/v2/us/products/571502?fields=FULL",
+      "https://api.trekbikes.com/occ/v2/us/products/571502/specifications",
+      "https://api.trekbikes.com/occ/v2/us/products/571502/sizing",
+      "https://res.cloudinary.com/trekbikes/image/upload/CheckpointALR5WSD_20_24386_A_Primary",
+      "https://gravelbikedatabase.com/bikes/2020/trek/checkpoint/2020-trek-checkpoint-alr-5-womens/"
+    ],
+    "archiveStatus": "verified",
+    "stockTireWidthMm": 40,
+    "frameMaterial": "鋁合金",
+    "fitRangesCm": {
+      "49": [
+        156.0,
+        163.0
+      ],
+      "52": [
+        163.0,
+        168.0
+      ],
+      "54": [
+        168.0,
+        174.0
+      ],
+      "56": [
+        174.0,
+        180.0
+      ]
+    },
+    "geometryNotes": "原廠各尺碼幾何長度由 cm 換算 mm。",
+    "analysis": "原廠料號 571502，零件表對應 52 尺碼。價格與重量依次級資料，未核實者留空。原廠認證車稱 WSD，料號頁稱 Women’s。原價依 Gravel Bike Database。",
+    "summarySpecs": {
+      "frame": "300 Series Alpha Aluminum, tapered head tube, Control Freak internal routing, 3S chain keeper, rack and fender mounts, flat mount disc, horizontal sliding dropouts, 142x12mm thru axle",
+      "fork": "Checkpoint carbon, tapered alloy steerer, rack mounts, fender mounts, flat mount disc, 12x100mm thru axle",
+      "brakes": "Shimano 105 hydraulic disc, flat mount",
+      "groupset": "Shimano 105 R7000",
+      "drivetrain": "2×11 機械變速，鏈條傳動",
+      "wheels": "Bontrager Tubeless Ready, 28-hole, 17mm width, Presta valve",
+      "wheelSize": "700C"
+    },
+    "detailedSpecs": {
+      "chain": "Shimano 105 HG601, 11 speed",
+      "frame": "300 Series Alpha Aluminum, tapered head tube, Control Freak internal routing, 3S chain keeper, rack and fender mounts, flat mount disc, horizontal sliding dropouts, 142x12mm thru axle",
+      "fork": "Checkpoint carbon, tapered alloy steerer, rack mounts, fender mounts, flat mount disc, 12x100mm thru axle",
+      "crank": "Shimano 105 R7000, 50/34 (compact), 170mm length",
+      "stem": "Bontrager Elite, 31.8mm, Blendr compatible, 7 degree, 90mm length",
+      "saddle": "Bontrager Ajna Comp Gel, hollow chromoly rails, 154mm width",
+      "handlebar": "Bontrager Elite IsoZone VR-CF, alloy, 31.8mm, 93mm reach, 123mm drop, 38cm width",
+      "tires": "Bontrager GR1 Comp, wire bead, 60 tpi, 700x40mm",
+      "rearDerailleur": "Shimano 105 R7000, long cage, 34T max cog",
+      "seatpost": "Bontrager Comp, 6061 alloy, 27.2mm, 8mm offset, 330mm length",
+      "cassette": "Shimano 105 HG700-11, 11-34, 11 speed",
+      "bottomBracket": "Shimano RS500, 86mm, PressFit",
+      "rims": "Bontrager Tubeless Ready, 28-hole, 17mm width, Presta valve",
+      "frontDerailleur": "Shimano 105 R7000, 31.8mm clamp",
+      "rotors": "Shimano RT70, centerlock, 160mm",
+      "shifters": "Shimano 105 R7020, 11 speed",
+      "brakes": "Shimano 105 hydraulic disc, flat mount",
+      "frontTire": "Bontrager GR1 Comp, wire bead, 60 tpi, 700x40mm"
+    },
+    "gearing": {
+      "chainrings": [
+        50,
+        34
+      ],
+      "sourceUrl": "https://api.trekbikes.com/occ/v2/us/products/571502/specifications"
+    }
+  },
+  {
+    "id": "2020-trek-checkpoint-sl-5",
+    "brand": "Trek",
+    "model": "Checkpoint SL 5",
+    "year": 2020,
+    "yearKind": "model",
+    "category": "gravel",
+    "subcategory": "Gravel",
+    "family": "Checkpoint",
+    "market": "US",
+    "priceUsd": null,
+    "priceDisplay": null,
+    "weightKg": 9.66,
+    "weightSize": "56",
+    "electric": false,
+    "specLevel": null,
+    "image": "assets/bikes/archive/trek/2020-trek-checkpoint-sl-5.webp",
+    "imageSourceUrl": "https://res.cloudinary.com/trekbikes/image/upload/CheckpointSL5_20_24387_A_Primary",
+    "geometry": {
+      "49": {
+        "seatTube": 490.0,
+        "seatTubeAngle": 75.0,
+        "headTube": 90.0,
+        "headTubeAngle": 71.4,
+        "topTube": 515.0,
+        "bbDrop": 78.0,
+        "chainstay": 425.0,
+        "forkOffset": 49.0,
+        "trail": 66.0,
+        "wheelbase": 995.0,
+        "standover": 723.0,
+        "reach": 373.0,
+        "stack": 532.0,
+        "wheels": "700c"
+      },
+      "52": {
+        "seatTube": 520.0,
+        "seatTubeAngle": 74.0,
+        "headTube": 107.0,
+        "headTubeAngle": 71.6,
+        "topTube": 536.0,
+        "bbDrop": 78.0,
+        "chainstay": 425.0,
+        "forkOffset": 49.0,
+        "trail": 65.0,
+        "wheelbase": 1005.0,
+        "standover": 749.0,
+        "reach": 379.0,
+        "stack": 549.0,
+        "wheels": "700c"
+      },
+      "54": {
+        "seatTube": 540.0,
+        "seatTubeAngle": 73.5,
+        "headTube": 126.0,
+        "headTubeAngle": 71.8,
+        "topTube": 551.0,
+        "bbDrop": 76.0,
+        "chainstay": 425.0,
+        "forkOffset": 49.0,
+        "trail": 64.0,
+        "wheelbase": 1014.0,
+        "standover": 775.0,
+        "reach": 383.0,
+        "stack": 567.0,
+        "wheels": "700c"
+      },
+      "56": {
+        "seatTube": 560.0,
+        "seatTubeAngle": 73.0,
+        "headTube": 145.0,
+        "headTubeAngle": 72.2,
+        "topTube": 566.0,
+        "bbDrop": 76.0,
+        "chainstay": 425.0,
+        "forkOffset": 49.0,
+        "trail": 61.0,
+        "wheelbase": 1020.0,
+        "standover": 795.0,
+        "reach": 387.0,
+        "stack": 586.0,
+        "wheels": "700c"
+      },
+      "58": {
+        "seatTube": 580.0,
+        "seatTubeAngle": 73.0,
+        "headTube": 171.0,
+        "headTubeAngle": 72.3,
+        "topTube": 577.0,
+        "bbDrop": 74.0,
+        "chainstay": 425.0,
+        "forkOffset": 49.0,
+        "trail": 61.0,
+        "wheelbase": 1032.0,
+        "standover": 817.0,
+        "reach": 391.0,
+        "stack": 609.0,
+        "wheels": "700c"
+      },
+      "61": {
+        "seatTube": 610.0,
+        "seatTubeAngle": 73.0,
+        "headTube": 200.0,
+        "headTubeAngle": 72.6,
+        "topTube": 592.0,
+        "bbDrop": 74.0,
+        "chainstay": 425.0,
+        "forkOffset": 49.0,
+        "trail": 59.0,
+        "wheelbase": 1044.0,
+        "standover": 846.0,
+        "reach": 397.0,
+        "stack": 638.0,
+        "wheels": "700c"
+      }
+    },
+    "defaultSize": "56",
+    "checkedAt": "2026-12-12",
+    "sku": "571508",
+    "brandUrl": "https://www.trekbikes.com/us/en_US/bikes/bikepacking-touring-bikes/checkpoint/checkpoint-sl-5/a/571508/",
+    "yearSourceUrl": "https://www.trekbikes.com/us/en_US/pre-owned-bikes/pre-owned-road-bikes/checkpoint-sl-5--2020-56cm/p/61603/",
+    "sourceUrls": [
+      "https://www.trekbikes.com/us/en_US/pre-owned-bikes/pre-owned-road-bikes/checkpoint-sl-5--2020-56cm/p/61603/",
+      "https://api.trekbikes.com/occ/v2/us/products/61603?fields=FULL",
+      "https://www.trekbikes.com/us/en_US/bikes/bikepacking-touring-bikes/checkpoint/checkpoint-sl-5/a/571508/",
+      "https://api.trekbikes.com/occ/v2/us/products/571508?fields=FULL",
+      "https://api.trekbikes.com/occ/v2/us/products/571508/specifications",
+      "https://api.trekbikes.com/occ/v2/us/products/571508/sizing",
+      "https://res.cloudinary.com/trekbikes/image/upload/CheckpointSL5_20_24387_A_Primary",
+      "https://bikearchive.org/bikes/trek/checkpoint-sl/2020/checkpoint-sl-5-2020-12844",
+      "https://gravelbikedatabase.com/bikes/2020/trek/checkpoint/2020-trek-checkpoint-sl-5/",
+      "https://www.bicyclebluebook.com/value-guide/road/trek/checkpoint-sl-5/2020/"
+    ],
+    "archiveStatus": "verified",
+    "stockTireWidthMm": 40,
+    "frameMaterial": "碳纖",
+    "fitRangesCm": {
+      "49": [
+        156.0,
+        163.0
+      ],
+      "52": [
+        163.0,
+        168.0
+      ],
+      "54": [
+        168.0,
+        174.0
+      ],
+      "56": [
+        174.0,
+        180.0
+      ],
+      "58": [
+        180.0,
+        185.0
+      ],
+      "61": [
+        185.0,
+        191.0
+      ]
+    },
+    "geometryNotes": "原廠各尺碼幾何長度由 cm 換算 mm。",
+    "analysis": "原廠料號 571508，零件表對應 56 尺碼。價格與重量依次級資料，未核實者留空。Bike Archive 提供 56 碼重量。兩份次級來源分列 USD 2,899 和 2,900，價格留空。",
+    "summarySpecs": {
+      "frame": "500 Series OCLV Carbon, IsoSpeed, tapered head tube, Control Freak internal routing, 3S chain keeper, BB90, rack and fender mounts, flat mount disc, horizontal sliding dropouts, 142x12mm thru axle",
+      "fork": "Checkpoint, full carbon, tapered carbon steerer, rack mounts, fender mounts, flat mount disc, 12x100mm thru axle",
+      "brakes": "Shimano 105 hydraulic disc, flat mount",
+      "groupset": "Shimano 105 R7000",
+      "drivetrain": "2×11 機械變速，鏈條傳動",
+      "wheels": "Bontrager Tubeless Ready, 28-hole, 17mm width, Presta valve",
+      "wheelSize": "700C"
+    },
+    "detailedSpecs": {
+      "chain": "Shimano 105 HG601, 11 speed",
+      "frame": "500 Series OCLV Carbon, IsoSpeed, tapered head tube, Control Freak internal routing, 3S chain keeper, BB90, rack and fender mounts, flat mount disc, horizontal sliding dropouts, 142x12mm thru axle",
+      "fork": "Checkpoint, full carbon, tapered carbon steerer, rack mounts, fender mounts, flat mount disc, 12x100mm thru axle",
+      "crank": "Shimano 105 R7000, 50/34 (compact), 172.5mm length",
+      "stem": "Bontrager Elite, 31.8mm, Blendr compatible, 7 degree, 100mm length",
+      "saddle": "Bontrager Montrose Comp, steel rails, 138mm width",
+      "handlebar": "Bontrager Elite IsoZone VR-CF, alloy, 31.8mm, 93mm reach, 123mm drop, 42cm width",
+      "rearDerailleur": "Shimano 105 R7000, long cage, 34T max cog",
+      "cassette": "Shimano 105 HG700-11, 11-34, 11 speed",
+      "bottomBracket": "Trek BB90",
+      "rotors": "Shimano RT70, centerlock, 160mm",
+      "shifters": "Shimano 105 R7020, 11 speed",
+      "brakes": "Shimano 105 hydraulic disc, flat mount",
+      "tires": "Bontrager GR1 Team Issue, Tubeless Ready, Inner Strength casing, aramid bead, 120 tpi, 700x40mm",
+      "seatpost": "Bontrager alloy seatmast cap, 10mm offset, short length",
+      "rims": "Bontrager Tubeless Ready, 28-hole, 17mm width, Presta valve",
+      "frontDerailleur": "Shimano 105 R7000, braze-on",
+      "frontTire": "Bontrager GR1 Team Issue, Tubeless Ready, Inner Strength casing, aramid bead, 120 tpi, 700x40mm"
+    },
+    "gearing": {
+      "chainrings": [
+        50,
+        34
+      ],
+      "sourceUrl": "https://api.trekbikes.com/occ/v2/us/products/571508/specifications"
+    }
+  },
+  {
+    "id": "2020-trek-madone-sl-6",
+    "brand": "Trek",
+    "model": "Madone SL 6",
+    "year": 2020,
+    "yearKind": "model",
+    "category": "road",
+    "subcategory": "Road",
+    "family": "Madone",
+    "market": "US",
+    "priceUsd": 4699.99,
+    "priceDisplay": "USD $4,699.99（上市價）",
+    "weightKg": 8.63,
+    "weightSize": "56",
+    "electric": false,
+    "specLevel": null,
+    "image": "assets/bikes/archive/trek/2020-trek-madone-sl-6.webp",
+    "imageSourceUrl": "https://res.cloudinary.com/trekbikes/image/upload/MadoneSL6Disc_20_28714_A_Primary",
+    "geometry": {
+      "50": {
+        "seatTube": 453.0,
+        "seatTubeAngle": 74.6,
+        "headTube": 111.0,
+        "headTubeAngle": 72.1,
+        "topTube": 521.0,
+        "bbDrop": 72.0,
+        "chainstay": 410.0,
+        "forkOffset": 45.0,
+        "trail": 62.0,
+        "wheelbase": 974.0,
+        "standover": 711.0,
+        "reach": 378.0,
+        "stack": 521.0,
+        "wheels": "700c"
+      },
+      "52": {
+        "seatTube": 483.0,
+        "seatTubeAngle": 74.2,
+        "headTube": 121.0,
+        "headTubeAngle": 72.8,
+        "topTube": 534.0,
+        "bbDrop": 72.0,
+        "chainstay": 410.0,
+        "forkOffset": 45.0,
+        "trail": 58.0,
+        "wheelbase": 977.0,
+        "standover": 732.0,
+        "reach": 383.0,
+        "stack": 533.0,
+        "wheels": "700c"
+      },
+      "54": {
+        "seatTube": 496.0,
+        "seatTubeAngle": 73.7,
+        "headTube": 131.0,
+        "headTubeAngle": 73.0,
+        "topTube": 543.0,
+        "bbDrop": 70.0,
+        "chainstay": 410.0,
+        "forkOffset": 45.0,
+        "trail": 56.0,
+        "wheelbase": 981.0,
+        "standover": 744.0,
+        "reach": 386.0,
+        "stack": 541.0,
+        "wheels": "700c"
+      },
+      "56": {
+        "seatTube": 525.0,
+        "seatTubeAngle": 73.3,
+        "headTube": 151.0,
+        "headTubeAngle": 73.5,
+        "topTube": 559.0,
+        "bbDrop": 70.0,
+        "chainstay": 410.0,
+        "forkOffset": 40.0,
+        "trail": 58.0,
+        "wheelbase": 983.0,
+        "standover": 768.0,
+        "reach": 391.0,
+        "stack": 563.0,
+        "wheels": "700c"
+      },
+      "58": {
+        "seatTube": 553.0,
+        "seatTubeAngle": 73.0,
+        "headTube": 171.0,
+        "headTubeAngle": 73.8,
+        "topTube": 574.0,
+        "bbDrop": 68.0,
+        "chainstay": 411.0,
+        "forkOffset": 40.0,
+        "trail": 57.0,
+        "wheelbase": 992.0,
+        "standover": 793.0,
+        "reach": 396.0,
+        "stack": 581.0,
+        "wheels": "700c"
+      },
+      "60": {
+        "seatTube": 573.0,
+        "seatTubeAngle": 72.8,
+        "headTube": 191.0,
+        "headTubeAngle": 73.9,
+        "topTube": 586.0,
+        "bbDrop": 68.0,
+        "chainstay": 411.0,
+        "forkOffset": 40.0,
+        "trail": 56.0,
+        "wheelbase": 1001.0,
+        "standover": 811.0,
+        "reach": 399.0,
+        "stack": 601.0,
+        "wheels": "700c"
+      },
+      "62": {
+        "seatTube": 593.0,
+        "seatTubeAngle": 72.5,
+        "headTube": 211.0,
+        "headTubeAngle": 73.9,
+        "topTube": 598.0,
+        "bbDrop": 68.0,
+        "chainstay": 412.0,
+        "forkOffset": 40.0,
+        "trail": 56.0,
+        "wheelbase": 1010.0,
+        "standover": 829.0,
+        "reach": 403.0,
+        "stack": 620.0,
+        "wheels": "700c"
+      }
+    },
+    "defaultSize": "54",
+    "checkedAt": "2026-12-12",
+    "sku": "587016",
+    "brandUrl": "https://www.trekbikes.com/us/en_US/bikes/road-bikes/performance-road-bikes/madone/madone-sl/madone-sl-6/a/587016/",
+    "yearSourceUrl": "https://www.trekbikes.com/us/en_US/pre-owned-bikes/pre-owned-road-bikes/madone-sl-6--2020-54cm/a/85044/",
+    "sourceUrls": [
+      "https://www.trekbikes.com/us/en_US/pre-owned-bikes/pre-owned-road-bikes/madone-sl-6--2020-54cm/a/85044/",
+      "https://api.trekbikes.com/occ/v2/us/products/85044?fields=FULL",
+      "https://www.trekbikes.com/us/en_US/bikes/road-bikes/performance-road-bikes/madone/madone-sl/madone-sl-6/a/587016/",
+      "https://api.trekbikes.com/occ/v2/us/products/587016?fields=FULL",
+      "https://api.trekbikes.com/occ/v2/us/products/587016/specifications",
+      "https://api.trekbikes.com/occ/v2/us/products/587016/sizing",
+      "https://res.cloudinary.com/trekbikes/image/upload/MadoneSL6Disc_20_28714_A_Primary",
+      "https://www.bicyclebluebook.com/value-guide/road/trek/madone-sl-6-disc/2020",
+      "https://www.altitude.ie/bikes/road-bikes/2020-trek-madone-sl-6-disc-carbon-road-bike-in-black__6296",
+      "https://www.evocycles.co.nz/Product/308512/on-bike-tools"
+    ],
+    "archiveStatus": "verified",
+    "stockTireWidthMm": 25,
+    "frameMaterial": "碳纖",
+    "fitRangesCm": {
+      "50": [
+        158.0,
+        163.0
+      ],
+      "52": [
+        163.0,
+        168.0
+      ],
+      "54": [
+        168.0,
+        174.0
+      ],
+      "56": [
+        174.0,
+        180.0
+      ],
+      "58": [
+        180.0,
+        185.0
+      ],
+      "60": [
+        185.0,
+        190.0
+      ],
+      "62": [
+        190.0,
+        195.0
+      ]
+    },
+    "geometryNotes": "原廠各尺碼幾何長度由 cm 換算 mm。",
+    "analysis": "原廠料號 587016，零件表對應 54 尺碼。價格與重量依次級資料，未核實者留空。美國 MSRP 依 Bicycle Blue Book，飛輪為其與原年式零售資料共同列出的 11–28，重量依次級資料。",
+    "summarySpecs": {
+      "frame": "500 Series OCLV Carbon, KVF (Kammtail Virtual Foil) tube shape, adjustable top tube IsoSpeed, invisible cable routing, 3S aero chain keeper, flat mount disc, Duo Trap S compatible, 142x12mm thru axle",
+      "fork": "Madone KVF full carbon, tapered carbon steerer, invisible cable routing, flat mount disc, carbon dropouts, 12x100mm thru axle",
+      "brakes": "Shimano Ultegra hydraulic disc, flat mount",
+      "groupset": "Shimano Ultegra R8000",
+      "drivetrain": "2×11 機械變速，鏈條傳動",
+      "wheels": "Bontrager Aeolus Comp, Tubeless Ready, 18mm rim width, 100x12mm thru axle",
+      "wheelSize": "700C"
+    },
+    "detailedSpecs": {
+      "chain": "Shimano Ultegra HG701, 11 speed",
+      "frame": "500 Series OCLV Carbon, KVF (Kammtail Virtual Foil) tube shape, adjustable top tube IsoSpeed, invisible cable routing, 3S aero chain keeper, flat mount disc, Duo Trap S compatible, 142x12mm thru axle",
+      "fork": "Madone KVF full carbon, tapered carbon steerer, invisible cable routing, flat mount disc, carbon dropouts, 12x100mm thru axle",
+      "crank": "Shimano Ultegra R8000, 50/34 (compact), 172.5mm length",
+      "rearWheel": "Bontrager Aeolus Comp Disc, Tubeless Ready, 18mm rim width, 142x12mm thru axle",
+      "stem": "Bontrager Pro, 31.8mm, Blendr compatible, 7 degree, 90mm length",
+      "handlebar": "Bontrager Elite Aero VR-CF, alloy, 31.8mm, invisible cable routing, 93mm reach, 123mm drop, 42cm width",
+      "tires": "Bontrager R3 Hard-Case Lite, aramid bead, 120 tpi, 700x25mm",
+      "saddle": "Bontrager Aeolus Comp, steel rails, 145mm width",
+      "rearDerailleur": "Shimano Ultegra R8000, short cage, 30T max cog",
+      "seatpost": "Madone aero carbon internal seatmast cap, integrated light mount, 25mm offset, short length",
+      "bottomBracket": "Trek BB90",
+      "frontWheel": "Bontrager Aeolus Comp, Tubeless Ready, 18mm rim width, 100x12mm thru axle",
+      "frontDerailleur": "Shimano Ultegra R8000, braze-on",
+      "shifters": "Shimano Ultegra R8020, 11 speed",
+      "rotors": "Shimano RT800, centerlock, 160mm",
+      "brakes": "Shimano Ultegra hydraulic disc, flat mount",
+      "frontTire": "Bontrager R3 Hard-Case Lite, aramid bead, 120 tpi, 700x25mm",
+      "cassette": "Shimano Ultegra R8000, 11–28, 11 speed"
+    },
+    "gearing": {
+      "chainrings": [
+        50,
+        34
+      ],
+      "sourceUrl": "https://api.trekbikes.com/occ/v2/us/products/587016/specifications"
+    }
+  },
+  {
+    "id": "2021-trek-fuel-ex-8-gx",
+    "brand": "Trek",
+    "model": "Fuel EX 8 GX",
+    "year": 2021,
+    "yearKind": "model",
+    "category": "mtb",
+    "subcategory": "Trail MTB",
+    "family": "Fuel EX",
+    "market": "US",
+    "priceUsd": 3900,
+    "priceDisplay": "USD $3,900（上市價）",
+    "weightKg": 13.78,
+    "weightSize": "M，含 TLR 補胎液、不含內胎",
+    "electric": false,
+    "specLevel": null,
+    "image": "assets/bikes/archive/trek/2021-trek-fuel-ex-8-gx.webp",
+    "imageSourceUrl": "https://res.cloudinary.com/trekbikes/image/upload/FuelEX8GX_21_29458_A_Primary",
+    "geometry": {
+      "XS": {
+        "seatTube": 355.0,
+        "seatTubeAngle": 69.5,
+        "effectiveSeatTubeAngle": 75.5,
+        "headTube": 90.0,
+        "headTubeAngle": 66.5,
+        "topTube": 545.0,
+        "bbHeight": 341.0,
+        "bbDrop": 14.0,
+        "chainstay": 436.0,
+        "forkOffset": 43.0,
+        "trail": 106.0,
+        "wheelbase": 1119.0,
+        "standover": 700.0,
+        "reach": 400.0,
+        "stack": 559.0,
+        "wheels": "27.5\""
+      },
+      "S 27.5\"": {
+        "seatTube": 395.0,
+        "seatTubeAngle": 69.5,
+        "effectiveSeatTubeAngle": 75.5,
+        "headTube": 100.0,
+        "headTubeAngle": 66.5,
+        "topTube": 567.0,
+        "bbHeight": 341.0,
+        "bbDrop": 14.0,
+        "chainstay": 436.0,
+        "forkOffset": 43.0,
+        "trail": 106.0,
+        "wheelbase": 1143.0,
+        "standover": 698.0,
+        "reach": 420.0,
+        "stack": 568.0,
+        "wheels": "27.5\""
+      },
+      "S 29\"": {
+        "seatTube": 395.0,
+        "seatTubeAngle": 68.0,
+        "effectiveSeatTubeAngle": 75.5,
+        "headTube": 100.0,
+        "headTubeAngle": 66.5,
+        "topTube": 577.0,
+        "bbHeight": 346.0,
+        "bbDrop": 28.0,
+        "chainstay": 436.0,
+        "forkOffset": 43.0,
+        "trail": 115.0,
+        "wheelbase": 1153.0,
+        "standover": 715.0,
+        "reach": 420.0,
+        "stack": 605.0,
+        "wheels": "29\""
+      },
+      "M": {
+        "seatTube": 420.0,
+        "seatTubeAngle": 68.0,
+        "effectiveSeatTubeAngle": 75.5,
+        "headTube": 100.0,
+        "headTubeAngle": 66.5,
+        "topTube": 602.0,
+        "bbHeight": 346.0,
+        "bbDrop": 28.0,
+        "chainstay": 436.0,
+        "forkOffset": 43.0,
+        "trail": 116.0,
+        "wheelbase": 1178.0,
+        "standover": 748.0,
+        "reach": 445.0,
+        "stack": 605.0,
+        "wheels": "29\""
+      },
+      "ML": {
+        "seatTube": 435.0,
+        "seatTubeAngle": 68.0,
+        "effectiveSeatTubeAngle": 75.5,
+        "headTube": 105.0,
+        "headTubeAngle": 66.5,
+        "topTube": 618.0,
+        "bbHeight": 346.0,
+        "bbDrop": 28.0,
+        "chainstay": 436.0,
+        "forkOffset": 43.0,
+        "trail": 116.0,
+        "wheelbase": 1195.0,
+        "standover": 751.0,
+        "reach": 460.0,
+        "stack": 609.0,
+        "wheels": "29\""
+      },
+      "L": {
+        "seatTube": 450.0,
+        "seatTubeAngle": 68.0,
+        "effectiveSeatTubeAngle": 75.5,
+        "headTube": 105.0,
+        "headTubeAngle": 66.5,
+        "topTube": 633.0,
+        "bbHeight": 346.0,
+        "bbDrop": 27.0,
+        "chainstay": 436.0,
+        "forkOffset": 43.0,
+        "trail": 116.0,
+        "wheelbase": 1210.0,
+        "standover": 756.0,
+        "reach": 475.0,
+        "stack": 609.0,
+        "wheels": "29\""
+      },
+      "XL": {
+        "seatTube": 500.0,
+        "seatTubeAngle": 68.0,
+        "effectiveSeatTubeAngle": 75.5,
+        "headTube": 120.0,
+        "headTubeAngle": 66.5,
+        "topTube": 662.0,
+        "bbHeight": 346.0,
+        "bbDrop": 27.0,
+        "chainstay": 436.0,
+        "forkOffset": 43.0,
+        "trail": 116.0,
+        "wheelbase": 1241.0,
+        "standover": 768.0,
+        "reach": 500.0,
+        "stack": 623.0,
+        "wheels": "29\""
+      },
+      "XXL": {
+        "seatTube": 540.0,
+        "seatTubeAngle": 68.0,
+        "effectiveSeatTubeAngle": 75.5,
+        "headTube": 140.0,
+        "headTubeAngle": 66.5,
+        "topTube": 687.0,
+        "bbHeight": 346.0,
+        "bbDrop": 27.0,
+        "chainstay": 436.0,
+        "forkOffset": 43.0,
+        "trail": 116.0,
+        "wheelbase": 1269.0,
+        "standover": 806.0,
+        "reach": 520.0,
+        "stack": 641.0,
+        "wheels": "29\""
+      }
+    },
+    "defaultSize": "S 27.5\"",
+    "checkedAt": "2026-12-12",
+    "sku": "1044469",
+    "brandUrl": "https://www.trekbikes.com/us/en_US/bikes/mountain-bikes/trail-mountain-bikes/all-mountain-bikes/fuel/fuel-ex/fuel-ex-8-gx/a/1044469/",
+    "yearSourceUrl": "https://www.trekbikes.com/us/en_US/pre-owned-bikes/pre-owned-mountain-bikes/fuel-ex-8-gx--2021-small/p/58266/",
+    "sourceUrls": [
+      "https://www.trekbikes.com/us/en_US/pre-owned-bikes/pre-owned-mountain-bikes/fuel-ex-8-gx--2021-small/p/58266/",
+      "https://api.trekbikes.com/occ/v2/us/products/58266?fields=FULL",
+      "https://www.trekbikes.com/us/en_US/bikes/mountain-bikes/trail-mountain-bikes/all-mountain-bikes/fuel/fuel-ex/fuel-ex-8-gx/a/1044469/",
+      "https://api.trekbikes.com/occ/v2/us/products/1044469?fields=FULL",
+      "https://api.trekbikes.com/occ/v2/us/products/1044469/specifications",
+      "https://api.trekbikes.com/occ/v2/us/products/1044469/sizing",
+      "https://res.cloudinary.com/trekbikes/image/upload/FuelEX8GX_21_29458_A_Primary",
+      "https://bikearchive.org/bikes/trek/fuel-ex/2021/fuel-ex-8-gx-2021-13121",
+      "https://www.bicyclebluebook.com/value-guide/mountain/trek/fuel-ex-8-gx/2021/",
+      "https://mtbdatabase.com/bikes/2021/trek/fuel-ex/2021-trek-fuel-ex-8-gx/"
+    ],
+    "archiveStatus": "verified",
+    "frameMaterial": "鋁合金",
+    "fitRangesCm": {
+      "XS": [
+        145.0,
+        155.0
+      ],
+      "S 27.5\"": [
+        155.0,
+        165.0
+      ],
+      "S 29\"": [
+        155.0,
+        165.0
+      ],
+      "M": [
+        165.0,
+        177.0
+      ],
+      "ML": [
+        173.0,
+        180.0
+      ],
+      "L": [
+        177.0,
+        188.0
+      ],
+      "XL": [
+        188.0,
+        195.0
+      ],
+      "XXL": [
+        195.0,
+        203.0
+      ]
+    },
+    "geometryNotes": "原廠各尺碼幾何長度由 cm 換算 mm。採 High 設定，S 兩種輪徑分列在同一車款。原廠幾何表與前叉零件表的 offset 不同。幾何保留原表，實裝偏移量不另判定。",
+    "analysis": "原廠料號 1044469，零件表對應 S 27.5\" 尺碼。價格與重量依次級資料，未核實者留空。價格依 Bicycle Blue Book，重量及前後胎序依 Bike Archive。原配零件對應 S 27.5″，重量為 M。",
+    "summarySpecs": {
+      "frame": "Alpha Platinum Aluminum, tapered head tube, Knock Block, Control Freak internal routing, downtube guard, ISCG 05, magnesium rocker link, Mino Link, ABP, Boost148, 130mm travel",
+      "fork": "Fox Rhythm 34, Float EVOL air spring, GRIP damper, tapered steerer, 44mm offset, Boost110, 15mm Kabolt axle, 140mm travel",
+      "brakes": "SRAM G2 R 4-piston hydraulic disc",
+      "shock": "Fox Performance Float EVOL, 3-position RE:aktiv damper, tuned by Trek Suspension Lab, 210mm x 52.5mm",
+      "groupset": "SRAM GX Eagle",
+      "drivetrain": "1×12 機械變速，鏈條傳動",
+      "wheels": "Bontrager Line Comp 30, Tubeless Ready, 6-bolt, Boost110, 15mm thru axle, 27.5''",
+      "frontTravel": "140 mm",
+      "rearTravel": "130 mm"
+    },
+    "detailedSpecs": {
+      "shock": "Fox Performance Float EVOL, 3-position RE:aktiv damper, tuned by Trek Suspension Lab, 210mm x 52.5mm",
+      "chain": "SRAM GX Eagle, 12 speed",
+      "frame": "Alpha Platinum Aluminum, tapered head tube, Knock Block, Control Freak internal routing, downtube guard, ISCG 05, magnesium rocker link, Mino Link, ABP, Boost148, 130mm travel",
+      "fork": "Fox Rhythm 34, Float EVOL air spring, GRIP damper, tapered steerer, 44mm offset, Boost110, 15mm Kabolt axle, 140mm travel",
+      "crank": "SRAM X1 Eagle, DUB, 30T steel ring, 52mm chainline, 170mm length",
+      "stem": "Bontrager Line, 35mm, 0 degree, 40mm length",
+      "saddle": "Bontrager Arvada, hollow chromoly rails, 138mm width",
+      "handlebar": "Bontrager Line, alloy, 35mm, 27.5mm rise, 750mm width",
+      "rearDerailleur": "SRAM GX Eagle",
+      "cassette": "SRAM Eagle XG-1275, 10-52, 12 speed",
+      "bottomBracket": "SRAM DUB, 92mm, PressFit",
+      "rotors": "SRAM CenterLine, 6-bolt, round edge, 180mm",
+      "shifters": "SRAM GX Eagle, 12 speed",
+      "brakes": "SRAM G2 R 4-piston hydraulic disc",
+      "grips": "Bontrager XR Trail Elite, nylon lock-on",
+      "rearWheel": "Bontrager Line Comp 30, Tubeless Ready, Rapid Drive 108, 6-bolt, Boost148, 12mm thru axle, 27.5''",
+      "tires": "前 Bontrager XR4 Team Issue, Tubeless Ready, Inner Strength sidewalls, aramid bead, 120 tpi, 27.5x2.60'' ／ 後 Bontrager XR4 Team Issue, Tubeless Ready, Inner Strength sidewalls, aramid bead, 120tpi, 27.5x2.40''",
+      "seatpost": "Bontrager Line Dropper, 100mm travel, internal routing, 31.6mm, 345mm length",
+      "frontWheel": "Bontrager Line Comp 30, Tubeless Ready, 6-bolt, Boost110, 15mm thru axle, 27.5''",
+      "frontTire": "Bontrager XR4 Team Issue, Tubeless Ready, Inner Strength sidewalls, aramid bead, 120 tpi, 27.5x2.60''",
+      "rearTire": "Bontrager XR4 Team Issue, Tubeless Ready, Inner Strength sidewalls, aramid bead, 120tpi, 27.5x2.40''"
+    },
+    "gearing": {
+      "chainrings": [
+        30
+      ],
+      "sourceUrl": "https://api.trekbikes.com/occ/v2/us/products/1044469/specifications"
+    }
+  }
+];
+  const ids = new Set(bikes.map(b => b.id));
+  for (const b of additions) if (!ids.has(b.id)) bikes.push(b);
+})();
