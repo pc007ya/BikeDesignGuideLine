@@ -16,7 +16,7 @@ const modules = {
   techDocs: ['tech-docs', '原廠技術文件圖庫', docs],
   market: ['market', '參考市售產品', [
     ...marketData,
-    'js/market-filters.js?v=market-usd-r1', 'js/market-view.js?v=market-usd-r1'
+    'js/market-filters.js?v=market-usd-r1', 'js/market-view.js?v=market-gears-r1'
   ]]
 };
 for (const [id, [slug, title, assets]] of Object.entries(modules)) {

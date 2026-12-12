@@ -16,14 +16,18 @@ for(const cfg of [{...devices['iPhone 13'],viewport:{width:375,height:667}},{vie
   await p.goto(url);const c=p.locator('#browse-go-compare');await (cfg.hasTouch?c.tap():c.click());
   const row=id=>p.locator('[data-gear-bike="'+id+'"]');
   if(test==='main'){
-   assert.match(await row(ex).innerText(),/約 48 km\/h/);
+   assert.match(await row(ex).innerText(),/38T × 10–52T/);
+   assert.doesNotMatch(await row(ex).innerText(),/km\/h/);
    assert.match(await row(am).innerText(),/約 43 km\/h/);
    assert.match(await row(n).innerText(),/30T × 11–50T/);
-   assert.match(await row(n).innerText(),/約 34 km\/h/);
+   assert.match(await row(n).innerText(),/· M\b/);
+   assert.doesNotMatch(await row(n).innerText(),/km\/h/);
    await p.locator('[data-geo-size="'+n+'"]').selectOption('XS');
-   assert.match(await row(n).innerText(),/約 33 km\/h/);
+   assert.match(await row(n).innerText(),/· XS\b/);
+   assert.doesNotMatch(await row(n).innerText(),/km\/h/);
    await p.locator('[data-geo-size="'+n+'"]').selectOption('M');
-   assert.match(await row(n).innerText(),/約 34 km\/h/);
+   assert.match(await row(n).innerText(),/· M\b/);
+   assert.doesNotMatch(await row(n).innerText(),/km\/h/);
   }else if(test==='unknown'){
    assert.match(await row(ex).innerText(),/後輪周長未核實/);
    assert.doesNotMatch(await row(ex).innerText(),/km\/h/);
@@ -35,6 +39,49 @@ for(const cfg of [{...devices['iPhone 13'],viewport:{width:375,height:667}},{vie
   }
   assert.deepEqual(errors,[]);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.close();
  }
+ const ids=['2023-cannondale-supersix-evo-4','2027-bh-gravelx-1-5','2026-cube-nuroad-race','2024-canyon-strive-on-cfr','2022-cannondale-topstone-carbon-2-l'];
+ const p=await b.newPage({...cfg,reducedMotion:'reduce'}),errors=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ await p.route('https://**/*',r=>r.abort());
+ const row=id=>p.locator('[data-gear-bike="'+id+'"]');
+ const cases=[['50/34T × 11–36T',481,'44',672,52],['40T × 11–45T',409,'XS',712,44],['48/31T × 11–36T',507,'XXL',712,53],['36T × 10–51T',510,'S',null,null]];
+ for(const [i,id] of ids.entries()){
+  await p.goto(url+'?bike='+id);
+  await p.locator('#market-bike-back').waitFor();
+  if(i===4){
+   assert.equal(await p.locator('#market-detail-gear').count(),0);
+   const text=await p.locator('body').textContent();
+   assert.match(text,/48\/31.*Europe\/UK.*46\/30/);
+   assert.match(text,/700x45c.*Europe\/UK.*700x38c/);
+   continue;
+  }
+  const [teeth,ratio,size,diameter,speed]=cases[i];
+  const section=p.locator('#market-detail-gear');
+  assert.match(await section.innerText(),/所選尺碼.*原廠後胎名目直徑.*90 rpm/);
+  for(const next of [null,size]){
+   if(next)await p.locator('#market-detail-size').selectOption(next);
+   const text=await row(id).innerText();
+   assert.ok(text.includes(teeth)&&text.includes(ratio+'%'),text);
+   if(next)assert.ok(text.includes('· '+next),text);
+   if(!speed)assert.doesNotMatch(text,/km\/h/);
+   else assert.ok(text.includes('Ø'+diameter+' mm') && text.includes('約 '+speed+' km/h'),text);
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+ }
+ await p.addInitScript(ids=>sessionStorage.setItem('bdg_market_compare_v1',JSON.stringify(ids.slice(0,3))),ids);
+ await p.goto(url);
+ await p.locator('#browse-go-compare').click();
+ assert.equal(await p.locator('[data-gear-bike]').count(),3);
+ for(const [i,id] of ids.slice(0,3).entries()){
+  await p.locator('[data-geo-size="'+id+'"]').selectOption(cases[i][2]);
+  const text=await row(id).innerText();
+  assert.ok(text.includes(cases[i][1]+'%')&&text.includes('· '+cases[i][2]),text);
+ }
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ assert.deepEqual(errors,[]);
+ await p.close();
+ console.log(cfg.viewport,'OEM ratios, tyre evidence, ambiguous market, detail and comparison sizes passed');
  console.log(cfg.viewport,'gear wheels, fit size, unknown/ratio-only, and Strive three-way compare passed');
 }
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+

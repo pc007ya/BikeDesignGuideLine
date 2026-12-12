@@ -779,6 +779,7 @@
     "specLevel": null,
     "market": null,
     "sku": "129450",
+    "gearing": {"chainrings": [48, 31], "cassette": [11, 36], "sourceUrl": "https://info.cube.eu/product?a=129450&h=en&pt=1"},
     "brandUrl": "https://info.cube.eu/product?a=129450&h=en&pt=1",
     "yearSourceUrl": "https://file.cube.eu/azwesc1xfg346/media/42/dd/36/1777467404/MY26_EN_Derailleur%20hanger_210825.pdf?ts=1777467404",
     "sourceUrls": [

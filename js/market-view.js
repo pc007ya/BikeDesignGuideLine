@@ -952,19 +952,68 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
   // =========================================================================
   // Gear Range Comparison (99spokes GearRange.png — Lowest vs Highest Speed)
   // =========================================================================
+  // Only parse dedicated drive fields. Lengths and groupset model numbers are not teeth.
+  function readChainrings(crank) {
+    if (/(?:\blinks?\b|鏈節|鏈條長度|chain length)/i.test(crank)) return [];
+    const found = new Set();
+    const rest = crank.replace(/\b(\d{2})\s*([/×x-])\s*(\d{2})(\s*T)?\b(?!\s*mm\b)/gi, (text,a,sep,b,t)=>{
+      if (!t && sep!=='/') return text;
+      if (Number(a)<=Number(b) || Number(b)<18 || Number(a)>65) {
+        found.add('invalid');
+        return ' ';
+      }
+      found.add(a+'/'+b);
+      return ' ';
+    });
+    for(const m of rest.matchAll(/\b(\d{2})\s*T\b/gi)) found.add(m[1]);
+    return found.size===1 && !found.has('invalid') ? [...found][0].split('/').map(Number) : [];
+  }
+
+  // A wheel-only drawing radius cannot stand in for the selected rear tyre.
+  function rearTireDiameterMm(bike,size) {
+    const g=bike.geometry?.[size];
+    if (!g) return null;
+    const label=String(g.wheels||bike.summarySpecs?.wheelSize||'').replace(/&quot;|["″]/g,'').trim();
+    const wheel=label.match(/^(?:MX\s*\()?(?:29\s*[/／]\s*)?(700c|650b|29|27\.5|26)(?:\)|\s+(?:MX|Mullet|in))?$/i);
+    if(!wheel)return null;
+    const seat={'700c':622,'650b':584,'29':622,'27.5':584,'26':559}[wheel[1].toLowerCase()];
+    const raw=String(g.rearTire||bike.detailedSpecs?.tires||'').replace(/&quot;|″|''/g,'"');
+    if (/(?:Europe\/UK|\b(?:XXS|XS|S|M|L|XL|XXL)\s*(?:[:：]|[/–-]\s*(?:XXS|XS|S|M|L|XL|XXL)\b)|size split|alternat(?:e|ive))/i.test(raw))return null;
+    const parts=raw.split(/(?:\brear\b|\(R\)|後(?:輪|胎)?)[：:]?/i);
+    if(parts.length>2 || (parts.length===1 && /(?:\bfront\b|\(F\)|前輪|前胎)/i.test(raw)))return null;
+    const suffix=raw.match(/(?:\(F\)|\bfront)\s*[/／]\s*(.+?)\s*(?:\(R\)|\brear)\s*$/i);
+    const tire=suffix ? suffix[1] : parts[parts.length-1];
+    const widths=new Set();
+    const add=(rim,w)=>{
+      // On a confirmed 29 / 27.5 mixed build, ignore the explicitly larger front tyre.
+      if(rim===622 && seat===584 && /29\s*[/／]\s*27\.5/i.test(label) && parts.length===1)return;
+      widths.add(rim===seat && w>=18 && w<=125 ? w : null);
+    };
+    for(const m of tire.matchAll(/\b(\d{2,3})\s*[-–]\s*(559|584|622)\b/g))add(+m[2],+m[1]);
+    for(const m of tire.matchAll(/\b(700c?|650b)\s*[x×]\s*(\d{2})(?:c|mm)?\b/gi))add(m[1][0]==='7'?622:584,+m[2]);
+    for(const m of tire.matchAll(/\b(29|27\.5|26)"?\s*[x×]\s*(\d\.\d{1,2})\b/gi))add({'29':622,'27.5':584,'26':559}[m[1]],+m[2]*25.4);
+    if(!widths.size && !/^700c$/i.test(wheel[1]) && !/[x×]\s*\d/i.test(tire)){
+      for(const m of tire.matchAll(/(?:^|\s)([1-4]\.\d{1,2})(?=\s|"|$)/g))add(seat,+m[1]*25.4);
+    }
+    if(!widths.size && /^700c$/i.test(wheel[1]) && !/tubes?|clearance|[x×/／]\s*\d/i.test(tire)){
+      for(const m of tire.matchAll(/(?:^|\s)(\d{2})(?:mm|c)\b/gi))add(seat,+m[1]);
+    }
+    const width=g.stockTireWidthMm??bike.stockTireWidthMm;
+    if(Number.isFinite(width))add(seat,width);
+    if(widths.size!==1||widths.has(null))return null;
+    return seat+2*[...widths][0];
+  }
+
+
   function computeGearRange(bike, size) {
-    const d=bike.detailedSpecs||{},g=bike.geometry?.[size]||{};
+    const d=bike.detailedSpecs||{};
     const teeth=n=>Number.isInteger(n)&&n>=9&&n<=80;
     const gear=bike.gearing||{},spec={...gear,...gear.bySize?.[size]};
-    const crank=String(d.crank||'');
-    const double=crank.match(/\b(\d{2})\s*[/×x-]\s*(\d{2})\s*T\b/i);
-    const singles=[...new Set([...crank.matchAll(/\b(\d{2})\s*T\b/gi)].map(m=>+m[1]))];
-    // Do not infer a double from distinct tooth counts for different sizes.
-    const rings=Array.isArray(spec.chainrings)?spec.chainrings:
-      singles.length!==1?[]:double?[+double[1],+double[2]]:singles;
+    const rings=Array.isArray(spec.chainrings)?spec.chainrings:readChainrings(String(d.crank||''));
     if(!rings.length||!rings.every(teeth))return null;
-    const cas=String(d.cassette||'');
-    const ranges=[...new Set([...cas.matchAll(/\b(9|10|11|12|13)\s*[–—-]\s*(\d{2})(?:\s*T\b|\b)/gi)].map(m=>m[1]+'-'+m[2]))];
+    const rawCassette=String(d.cassette||'');
+    const cas=/(?:\blinks?\b|鏈節|鏈條長度|chain length)/i.test(rawCassette)?'':rawCassette;
+    const ranges=[...new Set([...cas.matchAll(/\b(9|10|11|12|13)\s*[–—/-]\s*(\d{2})(?:\s*T)?\b(?!\s*mm\b)/gi)].map(m=>m[1]+'-'+m[2]))];
     const cogs=Array.isArray(spec.cassette)?spec.cassette:ranges.length===1?ranges[0].split('-').map(Number):null;
     let min,max,hubMin=1,hubMax=1;
     if(cogs?.length>=2&&cogs.every(teeth)&&Math.min(...cogs)<Math.max(...cogs)){
@@ -977,11 +1026,11 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     const frontMin=Math.min(...rings),frontMax=Math.max(...rings);
     const lowRatio=frontMin/max*hubMin,highRatio=frontMax/min*hubMax;
     const detailLabel=(frontMin===frontMax?frontMax:frontMax+'/'+frontMin)+'T × '+(min===max?min:min+'–'+max)+'T';
-    const r=overlayWheelPair(g.wheels,bike.summarySpecs?.wheelSize,bike.category,bike.stockTireWidthMm,true)?.[1];
+    const diameter=rearTireDiameterMm(bike,size);
     const measured=Number.isFinite(spec.rolloutMm)&&spec.rolloutMm>=1000&&spec.rolloutMm<=3000;
-    const rollout=measured?spec.rolloutMm:r?2*Math.PI*r:null;
+    const rollout=measured?spec.rolloutMm:diameter?Math.PI*diameter:null;
     const speed=ratio=>rollout===null?null:ratio*rollout*90*60/1e6;
-    return {lowRatio,highRatio,lowKmh:speed(lowRatio),highKmh:speed(highRatio),measured,rangePct:Math.round(highRatio/lowRatio*100),detailLabel};
+    return {lowRatio,highRatio,lowKmh:speed(lowRatio),highKmh:speed(highRatio),measured,diameter,rangePct:Math.round(highRatio/lowRatio*100),detailLabel};
   }
 
   function buildGearRangeSection(comparedBikes) {
@@ -997,7 +1046,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
         <div style="text-align:center;margin-bottom:18px;">
           <div class="section-kicker">GEAR RANGE</div>
           <h3 style="margin:0;font-size:1.3rem;">齒比與巡航速域範圍 (Gear Range)</h3>
-          <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:3px;">依所選尺碼與原配後輪換算 90 rpm 的速度；標稱輪徑為估算，不是實測極速或助力上限。</div>
+          <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:3px;">以所選尺碼的原廠後胎名目直徑估算 90 rpm 車速。缺後胎尺寸時只列齒比。</div>
         </div>
 
         <div class="gear-range-layout">
@@ -1019,7 +1068,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
               if(!result)return `<div class="gear-bar-item" data-gear-bike="${h(bike.id)}"><div class="gear-bar-foot"><strong>${title}</strong><span>齒數未核實</span></div></div>`;
               const it={col,...result};
               const ratio=it.lowRatio.toFixed(2)+'–'+it.highRatio.toFixed(2)+':1';
-              if(it.highKmh===null)return `<div class="gear-bar-item" data-gear-bike="${h(bike.id)}"><div class="gear-bar-foot"><strong>${title}</strong><span>${ratio} · 後輪周長未核實</span></div></div>`;
+              if(it.highKmh===null)return `<div class="gear-bar-item" data-gear-bike="${h(bike.id)}"><div class="gear-bar-foot"><strong>${title}</strong><span>${it.detailLabel} · 齒比範圍 ${it.rangePct}%</span><span>${ratio} · 後輪周長未核實</span></div></div>`;
               const leftPct = Math.max(2, Math.min(92, (it.lowKmh / maxScale) * 100));
               const rightPct = Math.max(leftPct + 2.5, Math.min(99, (it.highKmh / maxScale) * 100));
               const widthPct = rightPct - leftPct;
@@ -1034,7 +1083,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
                   </div>
                   <div class="gear-bar-foot">
                     <span style="font-weight:700;font-size:0.82rem;color:var(--text-primary);">${title}</span>
-                    <span class="mono" style="font-size:0.74rem;color:var(--text-muted);">低檔 ${it.lowKmh.toFixed(1)} km/h · ${ratio}</span>
+                    <span class="mono" style="font-size:0.74rem;color:var(--text-muted);">${it.measured?"實測周長":"後胎 Ø"+Math.round(it.diameter)+" mm"} · 低檔約 ${it.lowKmh.toFixed(1)} km/h · ${ratio}</span>
                   </div>
                 </div>
               `;

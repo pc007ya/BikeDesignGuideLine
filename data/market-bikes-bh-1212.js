@@ -1793,6 +1793,7 @@
     "archiveStatus": "verified",
     "geometryNotes": null,
     "sku": "LG157",
+    "gearing": {"chainrings": [40], "cassette": [11, 45], "sourceUrl": "https://www.bhbikes.com/es_ES/bicicletas/carretera/gravel/gravelx-1-5-lg157"},
     "summarySpecs": {
       "frame": "Gravel X Alloy 7005, Hydroforming",
       "fork": "Gravel X Carbon 1.5\"",

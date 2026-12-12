@@ -1808,6 +1808,7 @@
       "geometryNotes": "原廠 SuperSix EVO 幾何表，僅取本市場列出的尺碼。長度由 cm 轉為 mm，採水平上管，座管角有兩值時採有效角。",
       "checkedAt": "2026-12-12",
       "sku": "C11602U",
+      "gearing": {"chainrings": [50, 34], "cassette": [11, 36], "sourceUrl": "https://www.cannondale.com/en-us/bikes/road/race/supersix-evo/supersix-evo-4/2023"},
       "frameMaterial": "碳纖",
       "electric": false
     }
