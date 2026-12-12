@@ -179,10 +179,13 @@ function stackedArea(bands,x,y,left,right) {
     }).join('');
   }).join('');
 }
+function orderedAreaLines(lines,metric) {
+  const colors=areaColors[metric[0]];
+  return colors?lines.map(l=>({...l,color:palette[colors[l.label]]||l.color})).sort((a,b)=>(colors[a.label]??99)-(colors[b.label]??99)):lines;
+}
 function graph(points,lines,metric,selected,panel) {
   const unit=metric[4],stacked=!unit&&areaMetrics.has(metric[0]),W=640,H=315,left=64,right=25,top=20,bottom=38;
-  const colors=areaColors[metric[0]];
-  if(stacked&&colors)lines=lines.map(l=>({...l,color:palette[colors[l.label]]||l.color})).sort((a,b)=>(colors[a.label]??99)-(colors[b.label]??99));
+  if(stacked)lines=orderedAreaLines(lines,metric);
   const x=i=>points.length===1?(W+left-right)/2:left+(W-left-right)*i/(points.length-1);
   const allLines=lines;
   if(requiresBothSides(metric))lines=lines.filter(line=>hasBothSides(line.refs));
@@ -209,10 +212,11 @@ function graph(points,lines,metric,selected,panel) {
   }).join('');
   const hover=points.map((p,i)=>{
     const l=i?(x(i-1)+x(i))/2:0,r=i<points.length-1?(x(i)+x(i+1))/2:W;
-    return `<rect data-chart-index="${i}" x="${l}" y="0" width="${r-l}" height="${H}" fill="transparent"/>`;
+    return `<rect data-chart-index="${i}" data-chart-x="${x(i)}" x="${l}" y="0" width="${r-l}" height="${H}" fill="transparent"/>`;
   }).join('');
   const dots=panel==='0'?points.map((p,i)=>p.year===selected?`<path class="mt-marker" d="M${x(i)} ${top}V${H-bottom}"/>`:'').join(''):'';
-  return `<div class="mt-plot" data-panel="${panel}"><svg class="mt-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${h(metric[1])}年度${stacked?'100% 堆疊面積圖':'折線圖'}" data-chart-type="${stacked?'stacked-area':'line'}">${axis}${plot}${dots}${points.map((p,i)=>`<text x="${x(i)}" y="${H-13}" text-anchor="middle">${p.year}</text>`).join('')}${hover}</svg><div class="mt-tooltip" hidden></div></div>
+  const ruler=stacked?`<g class="mt-ruler" data-top="${top}" data-bottom="${H-bottom}" data-left="${left}" data-right="${W-right}" visibility="hidden" aria-hidden="true"><line class="mt-ruler-x" y1="${top}" y2="${H-bottom}"/><g class="mt-ruler-mark" visibility="hidden"><line class="mt-ruler-y"/><circle class="mt-ruler-dot" r="4.5"/><text class="mt-ruler-value" text-anchor="end"/></g></g>`:'';
+  return `<div class="mt-plot" data-panel="${panel}"${stacked?' tabindex="0" role="group" aria-label="堆疊圖，左右方向鍵切換年份，上下方向鍵切換色帶"':''}><svg class="mt-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${h(metric[1])}年度${stacked?'100% 堆疊面積圖':'折線圖'}" data-chart-type="${stacked?'stacked-area':'line'}">${axis}${plot}${dots}${points.map((p,i)=>`<text x="${x(i)}" y="${H-13}" text-anchor="middle">${p.year}</text>`).join('')}${ruler}${hover}</svg><div class="mt-tooltip" hidden></div></div>
   <ul class="mt-legend">${lines.map(l=>`<li><i style="--mt-key:${l.color}"></i>${h(l.label)}</li>`).join('')}</ul>${caveat}`;
 }
 const geometryMetrics=new Set(['wheel','head','stay','reach','stack']);
@@ -351,26 +355,99 @@ export function mount(container,{rows,categories,category,transmission,listURL,b
     if(e.target.name!=='detail-year')return;
     selected=+e.target.value;render();results.querySelector('select[name="detail-year"]').focus({preventScroll:true});
   });
-  function inspect(e) {
-    const hit=e.target.closest('[data-chart-index]');
+  let activePlot=null;
+  const attrs=(el,values)=>{for(const [k,v] of Object.entries(values))el.setAttribute(k,v);};
+  function clearPlot(plot) {
+    if(!plot)return;
+    plot.querySelector('.mt-tooltip').hidden=true;
+    plot.querySelector('.mt-ruler')?.setAttribute('visibility','hidden');
+    if(activePlot===plot)activePlot=null;
+  }
+  function inspect(hit,{clientX,clientY,bandStep=0,keepBand=false}={}) {
     if(!hit)return;
     const plot=hit.closest('.mt-plot'),part=panels[+plot.dataset.panel],i=+hit.dataset.chartIndex;
-    const tip=plot.querySelector('.mt-tooltip');
-    const colors=areaColors[part.metric[0]];
+    if(activePlot!==plot)clearPlot(activePlot);
+    activePlot=plot;
+    const tip=plot.querySelector('.mt-tooltip'),svg=plot.querySelector('svg'),ruler=plot.querySelector('.mt-ruler');
+    const point=part.points[i],rect=plot.getBoundingClientRect();
+    let detail='',list='',referenceX=clientX??rect.left+rect.width/2;
+    if(ruler) {
+      const {top,bottom,left,right}=Object.fromEntries(Object.entries(ruler.dataset).map(([k,v])=>[k,+v]));
+      const x=+hit.dataset.chartX,matrix=svg.getScreenCTM(),pixel=svg.createSVGPoint();
+      pixel.x=x;pixel.y=top;
+      if(matrix)referenceX=pixel.matrixTransform(matrix).x;
+      attrs(ruler,{visibility:'visible'});
+      attrs(ruler.querySelector('.mt-ruler-x'),{x1:x,x2:x});
+      const bands=part.hoverBands??=(stackedShareBands(orderedAreaLines(part.lines,part.metric)));
+      const valid=bands.filter(line=>{const s=line.band[i];return s&&s.hi-s.lo>1e-8;});
+      let picked=null;
+      if(Number.isFinite(clientY)&&matrix){
+        pixel.x=clientX;pixel.y=clientY;
+        const y=pixel.matrixTransform(matrix.inverse()).y;
+        const value=100*(bottom-y)/(bottom-top);
+        if(value>=-1e-8&&value<=100+1e-8)picked=valid.find(l=>value<l.band[i].hi-1e-8)||valid.at(-1);
+      } else if(valid.length&&(keepBand||bandStep)) {
+        const at=valid.findIndex(l=>l.label===plot.dataset.bandLabel);
+        const next=at<0?(bandStep<0?valid.length-1:0):Math.max(0,Math.min(valid.length-1,at+bandStep));
+        picked=valid[next];
+      }
+      plot.dataset.bandLabel=picked?.label??'';
+      const mark=ruler.querySelector('.mt-ruler-mark');
+      attrs(mark,{visibility:picked?'visible':'hidden'});
+      if(picked) {
+        const band=picked.band[i],y=bottom-band.hi*(bottom-top)/100;
+        attrs(mark.querySelector('.mt-ruler-y'),{x1:left,x2:right,y1:y,y2:y});
+        attrs(mark.querySelector('.mt-ruler-dot'),{cx:x,cy:y,fill:picked.color});
+        const tag=mark.querySelector('text');
+        attrs(tag,{x:x<=left+30?x+8:x-8,y:Math.max(top+11,y-6),'text-anchor':x<=left+30?'start':'end'});
+        tag.textContent=fmt(band.hi,'%');
+        detail=`<div class="mt-ruler-detail"><b>${h(picked.label)}</b><span>占比 ${fmt(picked.values[i],'%')}（${point.counts.get(picked.label)||0}／${point.n} 筆）<br>累積 ${fmt(band.lo,'%')}–${fmt(band.hi,'%')}</span></div>`;
+      }
+      list=bands.filter(l=>l.band[i]).map(l=>`<div class="mt-tip-row${l===picked?' is-active':''}"><i style="--mt-key:${l.color}"></i><span>${h(l.label)}</span><b>${fmt(l.values[i],'%')}</b><small>${point.counts.get(l.label)||0} 筆</small></div>`).join('');
+      plot.dataset.activeIndex=String(i);
+      tip.setAttribute('role','tooltip');
+    } else {
+      list=part.lines.map(l=>l.values[i]===null?'':`<div><i style="--mt-key:${l.color}"></i>${h(l.label)} <b>${h(fmt(l.values[i],part.metric[4]||'%'))}</b> <small>${l.refs[i].n}/${l.refs[i].total}</small></div>`).join('');
+    }
     tip.hidden=false;
-    tip.innerHTML=`<strong>${part.points[i].year}</strong>` + (part.lines.map(l=>l.values[i]===null?'':`<div><i style="--mt-key:${palette[colors?.[l.label]]||l.color}"></i>${h(l.label)} <b>${h(fmt(l.values[i],part.metric[4]||'%'))}</b> <small>${l.refs[i].n}/${l.refs[i].total}</small></div>`).join('')||'<div>無資料</div>');
-    const rect=plot.getBoundingClientRect();
-    tip.style.left=Math.max(4,Math.min(e.clientX-rect.left+12,rect.width-tip.offsetWidth-4))+'px';
+    tip.innerHTML=`<strong>${point.year}</strong>${ruler?` <small>有資料 ${point.n}/${point.total}</small>`:''}`+detail+(list||'<div>無資料</div>');
+    const proposed=referenceX-rect.left+12;
+    const position=proposed+tip.offsetWidth+4>rect.width?referenceX-rect.left-tip.offsetWidth-12:proposed;
+    tip.style.left=Math.max(4,Math.min(position,rect.width-tip.offsetWidth-4))+'px';
   }
   results.addEventListener('pointermove',e=>{
-    if(e.target.closest('[data-chart-index]'))inspect(e);
-    else results.querySelectorAll('.mt-tooltip').forEach(t=>t.hidden=true);
+    if(e.pointerType==='touch')return;
+    const hit=e.target.closest('[data-chart-index]');
+    if(hit)inspect(hit,e); else clearPlot(activePlot);
   });
   results.addEventListener('pointerout',e=>{
+    if(e.pointerType==='touch')return;
     const plot=e.target.closest('.mt-plot');
-    if(plot&&!(e.relatedTarget instanceof Node && plot.contains(e.relatedTarget)))plot.querySelector('.mt-tooltip').hidden=true;
+    if(plot&&!(e.relatedTarget instanceof Node && plot.contains(e.relatedTarget)))clearPlot(plot);
   });
-  results.addEventListener('click',inspect);
+  results.addEventListener('click',e=>{
+    const hit=e.target.closest('[data-chart-index]');
+    if(hit)inspect(hit,e);else if(!e.target.closest('.mt-plot'))clearPlot(activePlot);
+  });
+  results.addEventListener('keydown',e=>{
+    const plot=e.target.closest('.mt-plot');
+    if(!plot?.querySelector('.mt-ruler'))return;
+    if(e.key==='Escape'){clearPlot(plot);return;}
+    const hits=plot.querySelectorAll('[data-chart-index]');
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    let n=activePlot===plot?Number(plot.dataset.activeIndex):null;
+    if(e.key==='Home')n=0;
+    else if(e.key==='End')n=hits.length-1;
+    else if(e.key==='ArrowLeft')n=n===null?hits.length-1:n-1;
+    else if(e.key==='ArrowRight')n=n===null?0:n+1;
+    else n??=hits.length-1;
+    inspect(hits[Math.max(0,Math.min(hits.length-1,n))],{bandStep:e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0,keepBand:true});
+  });
+  results.addEventListener('focusout',e=>{
+    const plot=e.target.closest('.mt-plot');
+    if(plot&&!(e.relatedTarget instanceof Node&&plot.contains(e.relatedTarget)))clearPlot(plot);
+  });
   render();
   if(query.get('metric')==null||query.get('metric')==='overview') {
     const start=location.hash.slice(1);

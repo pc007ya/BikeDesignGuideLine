@@ -74,3 +74,15 @@ body:has(.mt-wrap) #global-cat-pills,body:has(.mt-wrap) .cat-filter-label{displa
 .mt-annual th:first-child{text-align:left;position:sticky;left:0;background:var(--mt-bg)}
 [data-theme=dark] .mt-index a[data-topic-link=motor]{color:#ffa4bd}
 @media(max-width:660px){.mt-index{gap:4px 10px;margin-bottom:12px;font-size:.76rem}.mt-topic{padding-top:14px}}
+
+.mt-plot:has(.mt-ruler) [data-chart-index]{cursor:crosshair}
+.mt-plot:focus-visible{outline:2px solid #2785a5;outline-offset:4px;border-radius:4px}
+.mt-ruler{pointer-events:none}
+.mt-ruler line{stroke:var(--mt-ink);vector-effect:non-scaling-stroke}
+.mt-ruler-x{stroke-width:1.15;opacity:.73}
+.mt-ruler-y{stroke-width:1;stroke-dasharray:3 4;opacity:.65}
+.mt-ruler-dot{stroke:var(--mt-bg);stroke-width:1.8;vector-effect:non-scaling-stroke}
+.mt-chart .mt-ruler-value{fill:var(--mt-ink);font-weight:700;paint-order:stroke;stroke:var(--mt-bg);stroke-width:3px;stroke-linejoin:round}
+.mt-tooltip .mt-ruler-detail{align-items:baseline;flex-wrap:wrap;gap:3px 6px;margin:4px 0;padding:4px 0;border-block:1px solid var(--mt-border)}
+.mt-tooltip .mt-tip-row b{margin-inline-start:auto}
+.mt-tooltip .mt-tip-row.is-active{font-weight:700;text-decoration:underline;text-underline-offset:2px}
