@@ -50,6 +50,14 @@
     'data/market-bikes-cube-road-2020-21.js',
     'data/market-bikes-orbea-terra-2021.js',
     'data/market-bikes-scott-cannondale-2020-21-r2.js',
+    'data/market-bike-specs-bh-2020-b3.js',
+    'data/market-bikes-bh-2021-b3.js',
+    'data/market-bikes-yeti-sb130-t3-2020-r3.js',
+    'data/market-bikes-sc-c-archive21.js',
+    'data/market-bikes-sc-c-de20.js',
+    'data/market-bikes-sc-c-de21-275.js',
+    'data/market-bikes-sc-c-de21-mx.js',
+    'data/market-bikes-cannondale-neo-2020-21.js',
   ]);
   if (typeof module !== 'undefined' && module.exports) module.exports = files;
   else window.BIKE_MARKET_DATA_FILES = files;
