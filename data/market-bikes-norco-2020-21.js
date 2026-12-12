@@ -824,7 +824,7 @@
       "seatpost": "Norco Aluminum",
       "saddle": "Norco SL Race Chromo Rails",
       "frontDerailleur": "Shimano 105 FD-R7000",
-      "rearDerailleur": "Shimano GRX RD-RX810",
+      "rearDerailleur": "Shimano GRX RD-RX810（機械變速，拉線）",
       "cassette": "Shimano 105 CS-R7000 11-32T",
       "chain": "KMC X11",
       "crank": "Shimano FC-RS510 50/34T",
@@ -842,7 +842,9 @@
     "yearSourceUrl": "https://www.norco.com/bike-archives/2020/section-a1/",
     "sourceUrls": [
       "https://www.norco.com/bike-archives/2020/section-a1/",
-      "https://99spokes.com/bikes/norco/2020/section-a1"
+      "https://99spokes.com/bikes/norco/2020/section-a1",
+      "https://si.shimano.com/en/pdfs/dm/GARD001/DM-GARD001-02-ENG.pdf#page=16",
+      "https://si.shimano.com/de/ev/ST-R7020-4341"
     ],
     "electric": false,
     "analysis": "Norco 原廠年庫同款整車，尺碼及輪徑按原廠幾何欄分列。",
@@ -1123,7 +1125,7 @@
       "frame": "Carbon Front Triangle, Aluminum Rear, 125mm Travel, Ride Aligned™",
       "fork": "Fox Performance Elite 36 Grip2 FLOAT, 140mm Travel, 42mm Offset",
       "shock": "Fox Performance Elite FLOAT DPX2, 190x45mm",
-      "brakes": "Shimano XTR M9120, 4 Piston, Organic Pads",
+      "brakes": "Shimano XTR M9120, 4 Piston, Organic Pads（油壓碟煞）",
       "wheels": "Stan's Flow S1 29\", 32H",
       "wheelSize": "29\"",
       "frontTravel": "140 mm",
@@ -1147,7 +1149,7 @@
       "crank": "e*thirteen TRS Race Carbon, 32T, 170mm",
       "bottomBracket": "e*thirteen BB92",
       "rims": "Stan's Flow S1 29\", 32H",
-      "brakes": "Shimano XTR M9120, 4 Piston, Organic Pads",
+      "brakes": "Shimano XTR M9120, 4 Piston, Organic Pads（油壓碟煞）",
       "tires": "前 Vittoria Mazza 2.4\" Trail G2.0 / 後 Vittoria Martello 2.35\" Trail G2.0",
       "rotors": "前 Shimano XTR MT900 Freeza, 203mm / 後 Shimano XTR MT900 Freeza, 180mm",
       "shifters": "Shimano XTR M9100 I-Spec",
@@ -1159,7 +1161,8 @@
     "yearSourceUrl": "https://www.norco.com/bike-archives/2021/2021-optic-c1/",
     "sourceUrls": [
       "https://www.norco.com/bike-archives/2021/2021-optic-c1/",
-      "https://99spokes.com/bikes/norco/2021/optic-c1"
+      "https://99spokes.com/bikes/norco/2021/optic-c1",
+      "https://si.shimano.com/en/pdfs/sm/2020_E-BIKE_CAT_US/SM-2020_E-BIKE_CAT-003-ENG-US.pdf#page=23"
     ],
     "electric": false,
     "analysis": "Norco 原廠年庫同款整車，尺碼及輪徑按原廠幾何欄分列。相容性字樣未用作 UDH 實裝證據。",
@@ -1415,7 +1418,7 @@
       "frame": "Carbon Electric Enduro Frame, Aluminum CS, 170mm Travel, Ride Aligned™",
       "fork": "RockShox Lyrik Ultimate, Charger 2 RC2, 180mm Travel, 37mm Offset, E-Rated",
       "shock": "RockShox Super Deluxe Coil Ultimate DH RC, 205x65mm Trunnion",
-      "brakes": "SRAM Code RSC 4 Piston, Metallic Pads",
+      "brakes": "SRAM Code RSC 4 Piston, Metallic Pads（油壓碟煞）",
       "motor": "Shimano STEPS E8000",
       "battery": "In-Tube 630Wh Battery",
       "wheels": "DT Swiss E1700 Hybrid E-Rated Wheelset, 27.5\"",
@@ -1443,7 +1446,7 @@
       "rims": "DT Swiss E1700 Hybrid E-Rated Wheelset, 27.5\"",
       "motor": "Shimano STEPS E8000",
       "battery": "In-Tube 630Wh Battery",
-      "brakes": "SRAM Code RSC 4 Piston, Metallic Pads",
+      "brakes": "SRAM Code RSC 4 Piston, Metallic Pads（油壓碟煞）",
       "tires": "前 Maxxis Assegai 2.5\" 3C Maxx Terra/EXO+/TR / 後 Maxxis Assegai 2.5\" 3C Maxx Grip/DD/TR",
       "shifters": "SRAM GX Eagle, Single Click Trigger",
       "frontTire": "Maxxis Assegai 2.5\" 3C Maxx Terra/EXO+/TR",
@@ -1455,7 +1458,8 @@
     "yearSourceUrl": "https://www.norco.com/bike-archives/2021/2021-range-vlt-c1/",
     "sourceUrls": [
       "https://www.norco.com/bike-archives/2021/2021-range-vlt-c1/",
-      "https://99spokes.com/bikes/norco/2021/range-vlt-c1"
+      "https://99spokes.com/bikes/norco/2021/range-vlt-c1",
+      "https://www.sram.com/en/service/models/db-code-rsc-a1"
     ],
     "electric": true,
     "analysis": "Norco 原廠年庫同款整車，尺碼及輪徑按原廠幾何欄分列。Eagle 1230 後飛輪片數由 99 Spokes 佐證。",
@@ -1834,7 +1838,7 @@
       "seatpost": "Aluminum, 27.2mm",
       "saddle": "Norco Race",
       "frontDerailleur": "Shimano 105 FD-R7000",
-      "rearDerailleur": "Shimano GRX RD-RX810 Shadow RD+",
+      "rearDerailleur": "Shimano GRX RD-RX810 Shadow RD+（機械變速，拉線）",
       "cassette": "Shimano 105 CS-R7000, 11-32T, 11 Speed",
       "chain": "KMC X11",
       "crank": "Praxis Alba M30, 50/34T, 170mm (48, 50.5), 172.5mm (53, 55.5), 175mm (58/60.5)",
@@ -1852,7 +1856,9 @@
     "yearSourceUrl": "https://www.norco.com/bike-archives/2021/2021-section-a1/",
     "sourceUrls": [
       "https://www.norco.com/bike-archives/2021/2021-section-a1/",
-      "https://99spokes.com/bikes/norco/2021/section-a1"
+      "https://99spokes.com/bikes/norco/2021/section-a1",
+      "https://si.shimano.com/en/pdfs/dm/GARD001/DM-GARD001-02-ENG.pdf#page=16",
+      "https://si.shimano.com/de/ev/ST-R7020-4341"
     ],
     "electric": false,
     "analysis": "Norco 原廠年庫同款整車，尺碼及輪徑按原廠幾何欄分列。Section 以 all-road 歸公路車。99 Spokes 列為 Gravel，不另增第二筆。",

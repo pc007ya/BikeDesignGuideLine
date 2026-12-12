@@ -543,13 +543,15 @@
       "https://info.cube.eu/product?a=480150&h=en&pt=1",
       "https://file.cube.eu/azwesc1xfg346/media/fe/24/25/1657881494/Sheet_Schaltaugen-Dropout_Lagersaetze-Bearingsets_2021.pdf?ts=1657881494#page=4",
       "https://www.cube.eu/support/help-faq",
-      "https://99spokes.com/bikes/cube/2021/nuroad-ex"
+      "https://99spokes.com/bikes/cube/2021/nuroad-ex",
+      "https://si.shimano.com/en/pdfs/dm/GARD001/DM-GARD001-02-ENG.pdf#page=16",
+      "https://si.shimano.com/en/pdfs/dm/GADBR01/DM-GADBR01-11-ENG.pdf#page=40"
     ],
     "detailedSpecs": {
       "frame": "Aluminium 6061 T6 Superlite, Gravel Comfort Geometry, Flat Mount Disc, Fender & Rack Option, 12x142mm, AXH",
       "fork": "CUBE Nuroad Flat Mount Disc, Full Carbon, 1 1/8\" - 1 1/4\" Tapered, Fender & Lowrider Mounts, 12x100mm",
       "brakes": "Shimano GRX BR-RX400, Hydr. Disc Brake, Flat Mount (160/160)",
-      "rearDerailleur": "Shimano GRX RD-RX812, Direct Mount, 11-Speed",
+      "rearDerailleur": "Shimano GRX RD-RX812, Direct Mount, 11-Speed（機械變速，拉線）",
       "shifters": "Shimano GRX ST-RX600",
       "crank": "Shimano GRX FC-RX600, 40T, 170mm (50/53cm), 172.5mm (56/58cm), 175mm (61cm)",
       "cassette": "Shimano CS-M5100, 11-42T",
@@ -691,13 +693,15 @@
       "https://info.cube.eu/product?a=480200&h=en&pt=1",
       "https://file.cube.eu/azwesc1xfg346/media/fe/24/25/1657881494/Sheet_Schaltaugen-Dropout_Lagersaetze-Bearingsets_2021.pdf?ts=1657881494#page=4",
       "https://www.cube.eu/support/help-faq",
-      "https://99spokes.com/bikes/cube/2021/nuroad-race"
+      "https://99spokes.com/bikes/cube/2021/nuroad-race",
+      "https://si.shimano.com/en/pdfs/dm/GARD001/DM-GARD001-02-ENG.pdf#page=16",
+      "https://si.shimano.com/en/pdfs/dm/GADBR01/DM-GADBR01-11-ENG.pdf#page=40"
     ],
     "detailedSpecs": {
       "frame": "Aluminium 6061 T6 Superlite, Gravel Comfort Geometry, Flat Mount Disc, Fender & Rack Option, 12x142mm, AXH",
       "fork": "CUBE Nuroad Flat Mount Disc, Full Carbon, 1 1/8\" - 1 1/4\" Tapered, Fender & Lowrider Mounts, 12x100mm",
       "brakes": "Shimano BR-RX400, Hydr. Disc Brake, Flat Mount (160/160)",
-      "rearDerailleur": "Shimano GRX RD-RX810, Direct Mount, 11-Speed",
+      "rearDerailleur": "Shimano GRX RD-RX810, Direct Mount, 11-Speed（機械變速，拉線）",
       "frontDerailleur": "Shimano GRX FD-R810",
       "shifters": "Shimano GRX ST-RX600",
       "crank": "Shimano GRX FC-RX600, 46x30T, 170mm (50/53cm), 172.5mm (56/58cm), 175mm (61cm)",
@@ -841,13 +845,15 @@
       "https://info.cube.eu/product?a=480210&h=en&pt=1",
       "https://file.cube.eu/azwesc1xfg346/media/fe/24/25/1657881494/Sheet_Schaltaugen-Dropout_Lagersaetze-Bearingsets_2021.pdf?ts=1657881494#page=4",
       "https://www.cube.eu/support/help-faq",
-      "https://99spokes.com/bikes/cube/2021/nuroad-race-fe"
+      "https://99spokes.com/bikes/cube/2021/nuroad-race-fe",
+      "https://si.shimano.com/en/pdfs/dm/GARD001/DM-GARD001-02-ENG.pdf#page=16",
+      "https://si.shimano.com/en/pdfs/dm/GADBR01/DM-GADBR01-11-ENG.pdf#page=40"
     ],
     "detailedSpecs": {
       "frame": "Aluminium 6061 T6 Superlite, Gravel Comfort Geometry, Flat Mount Disc, Fender & Rack Option, 12x142mm, AXH",
       "fork": "CUBE Nuroad Flat Mount Disc, Full Carbon, 1 1/8\" - 1 1/4\" Tapered, Fender & Lowrider Mounts, 12x100mm",
       "brakes": "Shimano BR-RX400, Hydr. Disc Brake, Flat Mount (160/160)",
-      "rearDerailleur": "Shimano GRX RD-RX810, Direct Mount, 11-Speed",
+      "rearDerailleur": "Shimano GRX RD-RX810, Direct Mount, 11-Speed（機械變速，拉線）",
       "frontDerailleur": "Shimano GRX FD-R810",
       "shifters": "Shimano GRX ST-RX600",
       "crank": "Shimano GRX FC-RX600, 46x30T, 170mm (50/53cm), 172.5mm (56/58cm), 175mm (61cm)",
@@ -987,13 +993,15 @@
       "https://info.cube.eu/product?a=480300&h=en&pt=1",
       "https://file.cube.eu/azwesc1xfg346/media/fe/24/25/1657881494/Sheet_Schaltaugen-Dropout_Lagersaetze-Bearingsets_2021.pdf?ts=1657881494#page=4",
       "https://www.cube.eu/support/help-faq",
-      "https://99spokes.com/bikes/cube/2021/nuroad-c62-pro"
+      "https://99spokes.com/bikes/cube/2021/nuroad-c62-pro",
+      "https://si.shimano.com/en/pdfs/dm/GARD001/DM-GARD001-02-ENG.pdf#page=16",
+      "https://si.shimano.com/en/pdfs/dm/GADBR01/DM-GADBR01-11-ENG.pdf#page=40"
     ],
     "detailedSpecs": {
       "frame": "C:62® Advanced Twin Mold, Internal Cable Routing, Flat Mount Disc, Fender/Rack & Kickstand Option, 12x142mm, AXH",
       "fork": "CUBE C:62® Technology, 1 1/8\" - 1 1/4\" Tapered, Flat Mount Disc, Fender & Lowrider Mounts, Internal Light Cable Option, 12x100mm",
       "brakes": "Shimano GRX BR-RX400, Hydr. Disc Brake, Flat Mount (160/160)",
-      "rearDerailleur": "Shimano GRX RD-RX812, Direct Mount, 11-Speed",
+      "rearDerailleur": "Shimano GRX RD-RX812, Direct Mount, 11-Speed（機械變速，拉線）",
       "shifters": "Shimano GRX ST-RX600",
       "crank": "Shimano GRX FC-RX600, 40T",
       "cassette": "Shimano SLX CS-M7000, 11-42T",
@@ -1130,13 +1138,15 @@
       "https://info.cube.eu/product?a=480310&h=en&pt=1",
       "https://file.cube.eu/azwesc1xfg346/media/fe/24/25/1657881494/Sheet_Schaltaugen-Dropout_Lagersaetze-Bearingsets_2021.pdf?ts=1657881494#page=4",
       "https://www.cube.eu/support/help-faq",
-      "https://99spokes.com/compare?bikes=cube-nuroad-c62-race-2021%2Ccube-nuroad-race-2021%2Ctrek-checkpoint-alr-5-2021"
+      "https://99spokes.com/compare?bikes=cube-nuroad-c62-race-2021%2Ccube-nuroad-race-2021%2Ctrek-checkpoint-alr-5-2021",
+      "https://si.shimano.com/en/pdfs/dm/GARD001/DM-GARD001-02-ENG.pdf#page=16",
+      "https://si.shimano.com/en/pdfs/dm/GADBR01/DM-GADBR01-11-ENG.pdf#page=40"
     ],
     "detailedSpecs": {
       "frame": "C:62® Advanced Twin Mold, Internal Cable Routing, Flat Mount Disc, Fender/Rack & Kickstand Option, 12x142mm, AXH",
       "fork": "CUBE C:62® Technology, 1 1/8\" - 1 1/4\" Tapered, Flat Mount Disc, Fender & Lowrider Mounts, Internal Light Cable Option, 12x100mm",
       "brakes": "Shimano BR-RX810, Hydr. Disc Brake, Flat Mount (160/160)",
-      "rearDerailleur": "Shimano GRX RD-RX810, Direct Mount, 11-Speed",
+      "rearDerailleur": "Shimano GRX RD-RX810, Direct Mount, 11-Speed（機械變速，拉線）",
       "frontDerailleur": "Shimano GRX FD-R810",
       "shifters": "Shimano GRX ST-RX810",
       "crank": "Shimano GRX FC-RX810, 11-Speed, 48x31T",

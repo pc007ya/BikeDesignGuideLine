@@ -27,7 +27,9 @@
         "https://www.scott.pl/photo_sizes/308/308_930.jpg",
         "https://bike.shimano.com/en-AU/products/components/pdp.P-CS-HG700-11.html",
         "https://bike.shimano.com/products/components/pdp.P-FC-RX810-2.html",
-        "https://www.scott.pl/photo_product/20518/20518_800.jpg"
+        "https://www.scott.pl/photo_product/20518/20518_800.jpg",
+        "https://si.shimano.com/en/pdfs/dm/GARD001/DM-GARD001-02-ENG.pdf#page=16",
+        "https://si.shimano.com/en/pdfs/dm/GADBR01/DM-GADBR01-11-ENG.pdf#page=40"
       ],
       "summarySpecs": {
         "frame": "Speedster Gravel Disc 6061 Alloy, double-butted",
@@ -42,7 +44,7 @@
         "frame": "Speedster Gravel Disc 6061 Alloy, double-butted",
         "fork": "Speedster Gravel Carbon Disc",
         "headset": "Integrated, steel cup",
-        "rearDerailleur": "Shimano GRX RD-RX810",
+        "rearDerailleur": "Shimano GRX RD-RX810（機械變速，拉線）",
         "frontDerailleur": "Shimano GRX FD-RX810-F",
         "shifters": "Shimano GRX ST-RX810",
         "crank": "Shimano GRX FC-RX810-2",
@@ -200,7 +202,9 @@
         "https://www.scott.pl/produkty/1037",
         "https://www.scott.pl/photo_sizes/308/308_930.jpg",
         "https://bike.shimano.com/en-AU/products/components/pdp.P-CS-HG700-11.html",
-        "https://www.scott.pl/photo_product/20519/20519_800.jpg"
+        "https://www.scott.pl/photo_product/20519/20519_800.jpg",
+        "https://si.shimano.com/en/pdfs/dm/GARD001/DM-GARD001-02-ENG.pdf#page=16",
+        "https://si.shimano.com/en/pdfs/dm/GADBR01/DM-GADBR01-11-ENG.pdf#page=40"
       ],
       "summarySpecs": {
         "frame": "Speedster Gravel Disc 6061 Alloy, double-butted",
@@ -215,7 +219,7 @@
         "frame": "Speedster Gravel Disc 6061 Alloy, double-butted",
         "fork": "Speedster Gravel Carbon Disc",
         "headset": "Integrated, steel cup",
-        "rearDerailleur": "Shimano GRX RD-RX810",
+        "rearDerailleur": "Shimano GRX RD-RX810（機械變速，拉線）",
         "frontDerailleur": "Shimano GRX FD-RX810-F",
         "shifters": "Shimano GRX ST-RX600",
         "crank": "Shimano GRX FC-RX600-11, 46/30T",
@@ -567,7 +571,9 @@
         "https://static.scott-sports.com/image/upload/v1778043096/1728208.pdf#page=29",
         "https://bike.shimano.com/en-AU/products/components/pdp.P-CS-HG700-11.html",
         "https://bike.shimano.com/products/components/pdp.P-FC-RX810-2.html",
-        "https://www.scott.pl/photo_product/26624/26624_3000.jpg"
+        "https://www.scott.pl/photo_product/26624/26624_3000.jpg",
+        "https://si.shimano.com/en/pdfs/dm/GARD001/DM-GARD001-02-ENG.pdf#page=16",
+        "https://si.shimano.com/en/pdfs/dm/GADBR01/DM-GADBR01-11-ENG.pdf#page=40"
       ],
       "summarySpecs": {
         "frame": "Speedster Gravel Disc 6061 Alloy, double-butted",
@@ -582,7 +588,7 @@
         "frame": "Speedster Gravel Disc 6061 Alloy, double-butted",
         "fork": "Speedster Gravel Carbon Disc",
         "headset": "Integrated, steel cup",
-        "rearDerailleur": "Shimano GRX RD-RX810",
+        "rearDerailleur": "Shimano GRX RD-RX810（機械變速，拉線）",
         "frontDerailleur": "Shimano GRX FD-RX810-F",
         "shifters": "Shimano GRX ST-RX810",
         "crank": "Shimano GRX FC-RX810-2",
@@ -633,7 +639,9 @@
         "https://www.scott.pl/produkty/1175",
         "https://static.scott-sports.com/image/upload/v1778043096/1728208.pdf#page=29",
         "https://bike.shimano.com/en-AU/products/components/pdp.P-CS-HG700-11.html",
-        "https://www.scott.pl/photo_product/26625/26625_3000.jpg"
+        "https://www.scott.pl/photo_product/26625/26625_3000.jpg",
+        "https://si.shimano.com/en/pdfs/dm/GARD001/DM-GARD001-02-ENG.pdf#page=16",
+        "https://si.shimano.com/en/pdfs/dm/GADBR01/DM-GADBR01-11-ENG.pdf#page=40"
       ],
       "summarySpecs": {
         "frame": "Speedster Gravel Disc 6061 Alloy, double-butted",
@@ -648,7 +656,7 @@
         "frame": "Speedster Gravel Disc 6061 Alloy, double-butted",
         "fork": "Speedster Gravel Carbon Disc",
         "headset": "Integrated, steel cup",
-        "rearDerailleur": "Shimano GRX RD-RX810",
+        "rearDerailleur": "Shimano GRX RD-RX810（機械變速，拉線）",
         "frontDerailleur": "Shimano GRX FD-RX810-F",
         "shifters": "Shimano GRX ST-RX600",
         "crank": "Shimano GRX FC-RX600-11, 46/30T",

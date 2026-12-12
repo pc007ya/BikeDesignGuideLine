@@ -331,7 +331,7 @@
     "summarySpecs": {
       "frame": "Butted Aluminum, Smooth Welds",
       "fork": "Full Carbon, Through Axle",
-      "brakes": "Shimano GRX BR-RX400, Resin Pads",
+      "brakes": "Shimano GRX BR-RX400, Resin Pads（油壓碟煞）",
       "wheels": "Alloy Pinned, 28H, 23mm ID",
       "wheelSize": "650b / 700c"
     },
@@ -345,20 +345,23 @@
       "seatpost": "Aluminum 27.2mm",
       "saddle": "Selle Royal Gravel with Cutout",
       "frontDerailleur": "Shimano GRX FD-RX810",
-      "rearDerailleur": "Shimano GRX RD-RX810 Shadow RD+",
+      "rearDerailleur": "Shimano GRX RD-RX810 Shadow RD+（機械變速，拉線）",
       "cassette": "Shimano 105 CS-R7000, 11-34T, 11 Speed",
       "chain": "KMC X11",
       "crank": "FSA Omega Modular 46/30 AGX+",
       "bottomBracket": "FSA BB386EVO for BSA",
       "rims": "Alloy Pinned, 28H, 23mm ID",
-      "brakes": "Shimano GRX BR-RX400, Resin Pads",
+      "brakes": "Shimano GRX BR-RX400, Resin Pads（油壓碟煞）",
       "tires": "Vittoria Terreno Dry 700x40c Graphene 2.0",
       "rotors": "Shimano SM-RT66, 160mm",
       "shifters": "Shimano GRX ST-RX600"
     },
     "yearSourceUrl": "https://www.norco.com/bike-archives/2022/2022-search-xr-a1/",
     "sourceUrls": [
-      "https://www.norco.com/bike-archives/2022/2022-search-xr-a1/"
+      "https://www.norco.com/bike-archives/2022/2022-search-xr-a1/",
+      "https://si.shimano.com/en/pdfs/dm/GARD001/DM-GARD001-02-ENG.pdf#page=16",
+      "https://si.shimano.com/en/pdfs/dm/GADBR01/DM-GADBR01-11-ENG.pdf#page=40",
+      "https://si.shimano.com/en/pdfs/dm/GADBR01/DM-GADBR01-11-ENG.pdf#page=1"
     ],
     "electric": false,
     "analysis": "Norco 原廠年庫同款整車，尺碼及輪徑按原廠幾何欄分列。",
@@ -690,7 +693,7 @@
       "seatpost": "Norco SL Alloy, 27.2mm",
       "saddle": "Selle Royal Vivo, Mag rails",
       "frontDerailleur": "Shimano GRX FD-RX810",
-      "rearDerailleur": "Shimano GRX RD-RX810 Shadow RD+",
+      "rearDerailleur": "Shimano GRX RD-RX810 Shadow RD+（機械變速，拉線）",
       "cassette": "Shimano 105 CS-R7000, 11-34T, 11 Speed",
       "chain": "KMC X11",
       "crank": "Shimano GRX FC-RX600, 46/30T, 170mm (50.5), 172.5mm (53, 55.5) 175mm (58, 60.5)",
@@ -703,7 +706,9 @@
     },
     "yearSourceUrl": "https://www.norco.com/bike-archives/2022/2022-search-xr-c/",
     "sourceUrls": [
-      "https://www.norco.com/bike-archives/2022/2022-search-xr-c/"
+      "https://www.norco.com/bike-archives/2022/2022-search-xr-c/",
+      "https://si.shimano.com/en/pdfs/dm/GARD001/DM-GARD001-02-ENG.pdf#page=16",
+      "https://si.shimano.com/en/pdfs/dm/GADBR01/DM-GADBR01-11-ENG.pdf#page=40"
     ],
     "electric": false,
     "analysis": "Norco 原廠年庫同款整車，尺碼及輪徑按原廠幾何欄分列。",
@@ -1041,7 +1046,7 @@
       "frame": "Carbon All-Mountain, Aluminum CS, 150mm Travel, 27.5\" and 29\" Options, Ride Aligned™",
       "fork": "RockShox Lyrik Ultimate, Charger 2 RC2, 160mm Travel, 37mm Offset (27.5), 44mm Offset (29)",
       "shock": "RockShox Super Deluxe Select + RT, DebonAir 2, 185x52.5mm Trunnion",
-      "brakes": "SRAM Code RSC, 4 Piston, Metallic Pads",
+      "brakes": "SRAM Code RSC, 4 Piston, Metallic Pads（油壓碟煞）",
       "wheels": "e*thirteen LG1 EN Rim, 32H",
       "wheelSize": "29\" / 27.5\"",
       "frontTravel": "160 mm",
@@ -1063,14 +1068,15 @@
       "crank": "SRAM GX Eagle DUB, 34T (27.5), 32T (29), 170mm",
       "bottomBracket": "SRAM DUB PF92",
       "rims": "e*thirteen LG1 EN Rim, 32H",
-      "brakes": "SRAM Code RSC, 4 Piston, Metallic Pads",
+      "brakes": "SRAM Code RSC, 4 Piston, Metallic Pads（油壓碟煞）",
       "tires": "前 Maxxis Assegai 2.5\" 3C Maxx Terra/EXO+/TR / 後 Maxxis Dissector 2.4\" WT 3C Maxx Terra/EXO+/TR",
       "rotors": "前 SRAM Centerline, 200mm / 後 SRAM Centerline, 180mm",
       "shifters": "SRAM GX Eagle"
     },
     "yearSourceUrl": "https://www.norco.com/bike-archives/2022/2022-sight-c2-sram/",
     "sourceUrls": [
-      "https://www.norco.com/bike-archives/2022/2022-sight-c2-sram/"
+      "https://www.norco.com/bike-archives/2022/2022-sight-c2-sram/",
+      "https://www.sram.com/en/service/models/db-code-rsc-a1"
     ],
     "electric": false,
     "analysis": "Norco 原廠年庫同款整車，尺碼及輪徑按原廠幾何欄分列。",

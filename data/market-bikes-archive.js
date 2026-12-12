@@ -2307,7 +2307,8 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
     "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/my21_sight_a1_29_green_yellow-full.jpg",
     "brandUrl": "https://www.norco.com/bike-archives/2022/2022-sight-a1/",
     "sourceUrls": [
-      "https://www.norco.com/bike-archives/2022/2022-sight-a1/"
+      "https://www.norco.com/bike-archives/2022/2022-sight-a1/",
+      "https://www.sram.com/en/service/models/db-code-rsc-a1"
     ],
     "summarySpecs": {
       "frame": "Aluminum All-Mountain, 150mm Travel, 27.5\" and 29\" Options, UDH, Ride Aligned™",
@@ -2315,7 +2316,7 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
       "shock": "RockShox Super Deluxe Select+ RT, DebonAir 2, 185x52.5mm Trunnion",
       "wheels": "e*thirteen LG1 EN, 32H",
       "wheelSize": "27.5\" / 29\"",
-      "brakes": "SRAM Code RSC, 4 piston, Metallic Pads",
+      "brakes": "SRAM Code RSC, 4 piston, Metallic Pads（油壓碟煞）",
       "groupset": "SRAM GX Eagle",
       "drivetrain": "SRAM Eagle XG 1275, 10-52T",
       "frontTravel": "160mm",
@@ -2334,7 +2335,7 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
       "crank": "SRAM GX Eagle, 34T (27.5), 32T (29), 170mm",
       "shifters": "SRAM GX Eagle",
       "cassette": "SRAM Eagle XG 1275, 10-52T",
-      "brakes": "SRAM Code RSC, 4 piston, Metallic Pads",
+      "brakes": "SRAM Code RSC, 4 piston, Metallic Pads（油壓碟煞）",
       "rims": "e*thirteen LG1 EN, 32H",
       "tires": "Maxxis Assegai 2.5\" 3C Maxx Terra, EXO+/TR / Maxxis Dissector 2.4\" WT 3C Maxx Terra, EXO+/TR",
       "rotors": "SRAM Centerline, 200mm"
@@ -3053,14 +3054,15 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
     "imageSourceUrl": null,
     "brandUrl": "https://www.santacruzbicycles.com/pages/product-support/bronson-4-my22",
     "sourceUrls": [
-      "https://www.santacruzbicycles.com/pages/product-support/bronson-4-my22"
+      "https://www.santacruzbicycles.com/pages/product-support/bronson-4-my22",
+      "https://www.sram.com/en/service/models/db-code-rsc-a1"
     ],
     "summarySpecs": {
       "frame": "Carbon CC",
       "fork": "FOX 36 Float Factory, 160mm",
       "shock": "RockShox Super Deluxe Ultimate",
       "wheelSize": "MX",
-      "brakes": "SRAM Code RSC",
+      "brakes": "SRAM Code RSC（油壓碟煞）",
       "groupset": "SRAM X01 Eagle, 12spd",
       "drivetrain": "SRAM XG1295 Eagle, 12spd, 10-50t",
       "frontTravel": "160mm",
@@ -3073,12 +3075,13 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
       "handlebar": "Santa Cruz 35 Carbon Bar, 800mm, 35mm Rise",
       "saddle": "WTB Silverado Medium Stainless Fusion Saddle",
       "seatpost": "RockShox Reverb Stealth, 31.6",
+      "derailleurHanger": "Santa Cruz SCB UDH（23-23491）",
       "rearDerailleur": "SRAM X01 Eagle, 12spd",
       "crank": "SRAM X1 Eagle Carbon 148 DUB 32t",
       "shifters": "SRAM X01 Eagle, 12spd",
       "cassette": "SRAM XG1295 Eagle, 12spd, 10-50t",
       "chain": "SRAM X01 Eagle, 12spd",
-      "brakes": "SRAM Code RSC"
+      "brakes": "SRAM Code RSC（油壓碟煞）"
     },
     "defaultSize": null,
     "geometry": {},
@@ -3107,14 +3110,15 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
     "imageSourceUrl": null,
     "brandUrl": "https://www.santacruzbicycles.com/pages/product-support/bronson-4-my22",
     "sourceUrls": [
-      "https://www.santacruzbicycles.com/pages/product-support/bronson-4-my22"
+      "https://www.santacruzbicycles.com/pages/product-support/bronson-4-my22",
+      "https://www.sram.com/en/service/models/db-code-rsc-a1"
     ],
     "summarySpecs": {
       "frame": "Carbon CC",
       "fork": "FOX 36 Float Factory, 160mm",
       "shock": "RockShox Super Deluxe Ultimate",
       "wheelSize": "MX",
-      "brakes": "SRAM Code RSC",
+      "brakes": "SRAM Code RSC（油壓碟煞）",
       "groupset": "SRAM X01 Eagle AXS, 12spd",
       "drivetrain": "SRAM XG1295 Eagle, 12spd, 10-50t",
       "frontTravel": "160mm",
@@ -3127,12 +3131,13 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
       "handlebar": "Santa Cruz 35 Carbon Bar, 800mm, 35mm Rise",
       "saddle": "WTB Silverado Medium Stainless Fusion Saddle",
       "seatpost": "RockShox Reverb Stealth, 31.6",
+      "derailleurHanger": "Santa Cruz SCB UDH（23-23491）",
       "rearDerailleur": "SRAM X01 Eagle AXS, 12spd",
       "crank": "SRAM X1 Eagle Carbon 148 DUB 32t",
       "shifters": "SRAM GX AXS Shifter",
       "cassette": "SRAM XG1295 Eagle, 12spd, 10-50t",
       "chain": "SRAM X01 Eagle, 12spd",
-      "brakes": "SRAM Code RSC"
+      "brakes": "SRAM Code RSC（油壓碟煞）"
     },
     "defaultSize": null,
     "geometry": {},
@@ -3269,14 +3274,15 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
     "imageSourceUrl": null,
     "brandUrl": "https://www.santacruzbicycles.com/pages/product-support/bronson-4-my22",
     "sourceUrls": [
-      "https://www.santacruzbicycles.com/pages/product-support/bronson-4-my22"
+      "https://www.santacruzbicycles.com/pages/product-support/bronson-4-my22",
+      "https://www.sram.com/en/service/models/db-code-rsc-a1"
     ],
     "summarySpecs": {
       "frame": "Carbon CC",
       "fork": "FOX 36 Float Factory, 160mm",
       "shock": "RockShox Super Deluxe Ultimate",
       "wheelSize": "MX",
-      "brakes": "SRAM Code RSC",
+      "brakes": "SRAM Code RSC（油壓碟煞）",
       "groupset": "SRAM XX1 Eagle AXS, 12spd",
       "drivetrain": "SRAM XG1295 Eagle Rainbow, 12spd, 10-50t",
       "frontTravel": "160mm",
@@ -3289,12 +3295,13 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
       "handlebar": "Santa Cruz 35 Carbon Bar, 800mm, 35mm Rise",
       "saddle": "WTB Silverado Medium Ti Fusion Saddle",
       "seatpost": "RockShox Reverb Stealth, 31.6",
+      "derailleurHanger": "Santa Cruz SCB UDH（23-23491）",
       "rearDerailleur": "SRAM XX1 Eagle AXS, 12spd",
       "crank": "SRAM XX1 Eagle AXS 148 DUB 32t",
       "shifters": "SRAM AXS Paddle Shifter",
       "cassette": "SRAM XG1295 Eagle Rainbow, 12spd, 10-50t",
       "chain": "SRAM XX1 Eagle, 12spd",
-      "brakes": "SRAM Code RSC"
+      "brakes": "SRAM Code RSC（油壓碟煞）"
     },
     "defaultSize": null,
     "geometry": {},
@@ -3439,14 +3446,15 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
     "imageSourceUrl": "https://www.santacruzbicycles.com/cdn/shop/files/MY22_Bullit_CC_XO1_AXS_RSV_Air_Lavender.png?v=1738870537&width=2000",
     "brandUrl": "https://www.santacruzbicycles.com/pages/product-support/bullit-3-my22",
     "sourceUrls": [
-      "https://www.santacruzbicycles.com/pages/product-support/bullit-3-my22"
+      "https://www.santacruzbicycles.com/pages/product-support/bullit-3-my22",
+      "https://www.sram.com/en/service/models/db-code-rsc-a1"
     ],
     "summarySpecs": {
       "frame": "Carbon CC",
       "fork": "FOX 38 Float Factory, 170mm",
       "shock": "RockShox Super Deluxe Ultimate",
       "wheelSize": "MX",
-      "brakes": "SRAM Code RSC",
+      "brakes": "SRAM Code RSC（油壓碟煞）",
       "motor": "Shimano Drive Unit DU-EP800",
       "battery": "Shimano 630Wh Integrated",
       "groupset": "SRAM X01 Eagle AXS, 12spd",
@@ -3462,11 +3470,12 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
       "saddle": "WTB Silverado Medium Stainless Fusion Saddle",
       "seatpost": "FOX Transfer Factory Dropper, 31.6",
       "rearDerailleur": "SRAM X01 Eagle AXS, 12spd",
+      "derailleurHanger": "Santa Cruz SCB UDH（23-23491）",
       "crank": "Shimano EM900 HollowTech Crank Arms 165mm",
       "shifters": "SRAM GX AXS Shifter",
       "cassette": "SRAM XG1295 Eagle, 12spd, 10-50t",
       "chain": "SRAM X01 Eagle, 12spd",
-      "brakes": "SRAM Code RSC",
+      "brakes": "SRAM Code RSC（油壓碟煞）",
       "motor": "Shimano Drive Unit DU-EP800",
       "battery": "Shimano 630Wh Integrated"
     },
@@ -3497,14 +3506,15 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
     "imageSourceUrl": null,
     "brandUrl": "https://www.santacruzbicycles.com/pages/product-support/bullit-3-my22",
     "sourceUrls": [
-      "https://www.santacruzbicycles.com/pages/product-support/bullit-3-my22"
+      "https://www.santacruzbicycles.com/pages/product-support/bullit-3-my22",
+      "https://www.sram.com/en/service/models/db-code-rsc-a1"
     ],
     "summarySpecs": {
       "frame": "Carbon CC",
       "fork": "FOX 38 Float Factory, 170mm",
       "shock": "RockShox Super Deluxe Ultimate Coil",
       "wheelSize": "MX",
-      "brakes": "SRAM Code RSC",
+      "brakes": "SRAM Code RSC（油壓碟煞）",
       "motor": "Shimano Drive Unit DU-EP800",
       "battery": "Shimano 630Wh Integrated",
       "groupset": "SRAM X01 Eagle AXS, 12spd",
@@ -3520,11 +3530,12 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
       "saddle": "WTB Silverado Medium Stainless Fusion Saddle",
       "seatpost": "FOX Transfer Factory Dropper, 31.6",
       "rearDerailleur": "SRAM X01 Eagle AXS, 12spd",
+      "derailleurHanger": "Santa Cruz SCB UDH（23-23491）",
       "crank": "Shimano EM900 HollowTech Crank Arms 165mm",
       "shifters": "SRAM GX AXS Shifter",
       "cassette": "SRAM XG1295 Eagle, 12spd, 10-50t",
       "chain": "SRAM X01 Eagle, 12spd",
-      "brakes": "SRAM Code RSC",
+      "brakes": "SRAM Code RSC（油壓碟煞）",
       "motor": "Shimano Drive Unit DU-EP800",
       "battery": "Shimano 630Wh Integrated"
     },
@@ -7770,7 +7781,8 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
     "imageSourceUrl": "https://www.norco.com/cmsb/uploads/bikes/bikes/22_opic_c_1-blue-chrome-main-full.jpg",
     "brandUrl": "https://www.norco.com/bike-archives/2023/2023-optic-c1/",
     "sourceUrls": [
-      "https://www.norco.com/bike-archives/2023/2023-optic-c1/"
+      "https://www.norco.com/bike-archives/2023/2023-optic-c1/",
+      "https://si.shimano.com/en/pdfs/sm/2020_E-BIKE_CAT_US/SM-2020_E-BIKE_CAT-003-ENG-US.pdf#page=23"
     ],
     "summarySpecs": {
       "frame": "Carbon Front Triangle, Aluminum Rear, 125mm Travel, UDH, Hangerless Interface Compatible, Ride Aligned™",
@@ -7778,7 +7790,7 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
       "shock": "Fox Performance Elite FLOAT X, 190x45mm",
       "wheels": "Stan's Flow S1 29\", 32H",
       "wheelSize": "29\"",
-      "brakes": "Shimano XTR M9120, 4 Piston, Organic Pads",
+      "brakes": "Shimano XTR M9120, 4 Piston, Organic Pads（油壓碟煞）",
       "groupset": "Shimano XTR M9100",
       "drivetrain": "Shimano XTR M9100, 10-51T, 12 Speed",
       "frontTravel": "140mm",
@@ -7798,7 +7810,7 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
       "shifters": "Shimano XTR M9100 I-Spec EV",
       "cassette": "Shimano XTR M9100, 10-51T, 12 Speed",
       "chain": "Shimano XTR M9100",
-      "brakes": "Shimano XTR M9120, 4 Piston, Organic Pads",
+      "brakes": "Shimano XTR M9120, 4 Piston, Organic Pads（油壓碟煞）",
       "rims": "Stan's Flow S1 29\", 32H",
       "tires": "Vittoria Mazza 2.4\" Trail G2.0 / Vittoria Martello 2.35\" Trail G2.0",
       "rotors": "Shimano XTR MT900 Freeza, 203mm"
