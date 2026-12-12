@@ -27,13 +27,32 @@ const url=process.env.MARKET_TEST_URL||'http://127.0.0.1:9332/BikeDesignGuideLin
   a.equal(requests.filter(u=>u.includes('market-trends.mjs')).length,0);
   await use(entry);
   await p.getByRole('heading',{name:'市售車款趨勢'}).waitFor();
-  a.equal(await p.locator('.mt-filters select[name="metric"] option').count(),20);
-  a.equal(await p.locator('.mt-coverage strong').innerText().then(t=>t.split(' / ')[1]),'960');
+  a.equal(await p.locator('.mt-filters select[name="metric"] option:not([value=overview])').count(),20);
+  const catalog=await p.evaluate(()=>window.BIKE_GUIDE_DATA.marketBikes);
+  a.equal(await p.locator('.mt-topic > .mt-sample').count(),metrics.length);
+  for(const metric of metrics){
+   const key=metric[0];
+   await p.locator('select[name="metric"]').selectOption(key);
+   const scope=key==='motor'?catalog.filter(b=>b.electric===true||b.electric!==false&&['emtb','urban-ebike'].includes(b.category)):catalog;
+   const total=await p.locator('.mt-result > .mt-sample').getAttribute('data-total');
+   a.equal(Number(total),scope.length,key);
+   const rollups=await p.locator('.mt-sample[data-metric]').evaluateAll(parts=>parts.map(d=>{
+    const rows=[...d.querySelectorAll('tbody tr')];
+    return rows.reduce((v,r)=>v+Number(r.cells[2].textContent),0)===Number(d.dataset.total)&&
+     rows.reduce((v,r)=>v+Number(r.cells[1].textContent),0)===Number(d.dataset.n);
+   }));
+   a.ok(rollups.length&&rollups.every(Boolean),key);
+   if(key==='price'){
+    const quotes=await p.evaluate(()=>window.BIKE_GUIDE_DATA.marketBikes.filter(b=>window.BIKE_MARKET_FILTERS.usdQuote(b)).length);
+    a.equal(await p.locator('.mt-coverage strong').innerText(),quotes+' / '+catalog.length);
+   }
+  }
+  await p.locator('select[name="metric"]').selectOption('frame');
   a.ok(await p.locator('.mt-series').count()>0);
   a.equal(await p.locator('.mt-chart rect:not([data-chart-index])').count(),0);
   await p.locator('select[name="metric"]').selectOption('motor');
   const headings=await p.locator('.mt-panel h4').allTextContents();
-  a.deepEqual(headings,['電輔登山車 E-MTB','都市電輔車 Urban E-Bike']);
+  a.deepEqual(headings.slice(0,2),['電輔登山車 E-MTB','都市電輔車 Urban E-Bike']);
   a.ok(await p.locator('.mt-legend li').getByText('Avinox',{exact:true}).count()>0);
   const coverages=await p.locator('.mt-coverage strong').innerText();
   a.match(coverages,/^\d+ \/ \d+$/);console.log('motor coverage:',coverages);
@@ -44,14 +63,14 @@ const url=process.env.MARKET_TEST_URL||'http://127.0.0.1:9332/BikeDesignGuideLin
   await p.locator('select[name="brand"]').selectOption('Canyon');
   await p.locator('select[name="metric"]').selectOption('wheel');
   await p.locator('select[name="size"]').selectOption('S1');
-  a.equal(await p.locator('.mt-coverage strong').innerText(),'0 / 42');
+  a.equal(await p.locator('.mt-coverage strong').innerText(),'0 / '+catalog.filter(b=>b.category==='mtb'&&b.brand==='Canyon').length);
   await p.locator('select[name="size"]').selectOption('XS');
   console.log('Canyon MTB exact XS wheel coverage:',await p.locator('.mt-coverage strong').innerText());
   await p.locator('select[name="metric"]').selectOption('head');
   await p.locator('select[name="size"]').selectOption('M');
   await p.locator('select[name="detail-year"]').selectOption('2027');
   a.match(await p.locator('.mt-breakdown').innerText(),/平均值 .*°/);
-  a.match(await p.locator('.mt-note').innerText(),/不是同車系的設計變化/);
+  a.match(await p.locator('.mt-result > .mt-note').innerText(),/不是同車系的設計變化/);
   await use(p.locator('.mt-models summary'));
   await p.locator('.mt-models li a').first().waitFor();
   a.match(await p.locator('.mt-models li a').first().getAttribute('href'),/\?bike=2027-canyon-/);

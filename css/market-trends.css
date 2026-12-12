@@ -86,3 +86,16 @@ body:has(.mt-wrap) #global-cat-pills,body:has(.mt-wrap) .cat-filter-label{displa
 .mt-tooltip .mt-ruler-detail{align-items:baseline;flex-wrap:wrap;gap:3px 6px;margin:4px 0;padding:4px 0;border-block:1px solid var(--mt-border)}
 .mt-tooltip .mt-tip-row b{margin-inline-start:auto}
 .mt-tooltip .mt-tip-row.is-active{font-weight:700;text-decoration:underline;text-underline-offset:2px}
+
+/* Fold annual exclusions away from the chart, including on narrow screens. */
+.mt-sample{font-size:.82rem;color:var(--mt-muted);margin:4px 0 6px;line-height:1.45}
+.mt-sample summary{cursor:pointer;color:inherit;font-weight:550}
+.mt-sample[open]{padding-bottom:8px;border-bottom:1px solid var(--mt-border)}
+.mt-sample .mt-sample{margin-left:12px}
+.mt-sample p{margin:6px 0}
+.mt-sample table{border-collapse:collapse;width:100%;font-size:.8rem}
+.mt-sample :is(th,td){padding:4px;text-align:left;border-bottom:1px solid var(--mt-border)}
+.mt-sample :is(th,td):last-child{white-space:normal}
+.mt-sample :is(th,td):not(:last-child){white-space:nowrap}
+.mt-sample .mt-table-scroll{max-width:100%}
+@media(max-width:660px){.mt-sample{font-size:.76rem;margin:3px 0}.mt-sample :is(th,td){padding:3px}}
