@@ -22,6 +22,7 @@
     'data/market-bike-transmission.js',
     'data/market-bikes-canyon-unno-1212.js',
     'data/market-bikes-norco-1212.js',
+    'data/market-bikes-bh-1212.js',
   ]);
   if (typeof module !== 'undefined' && module.exports) module.exports = files;
   else window.BIKE_MARKET_DATA_FILES = files;
