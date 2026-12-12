@@ -137,8 +137,52 @@ function lineSeries(points,m,label) {
   if(positive[m[0]])return [{label,color:palette[0],values:points.map(p=>p.n?pct(p.counts.get(positive[m[0]])||0,p.n):null),refs:points}];
   return labelsFor(points).map(([k],i)=>({label:k,color:colorFor(k,i),values:points.map(p=>p.n?pct(p.counts.get(k)||0,p.n):null),refs:points}));
 }
+// Match the reference's composition charts; measures and separate cohort rates remain lines.
+const areaMetrics=new Set(['groupset','motor','rings','speeds','wheel','tire','fork','drive']);
+const areaColors={groupset:{Shimano:0,SRAM:1,Campagnolo:2,microSHIFT:3,TRP:4,Pinion:5,Enviolo:6},fork:{FOX:0,RockShox:1,'SR Suntour':2,Marzocchi:3,Manitou:4,DVO:5,'Öhlins':6}};
+
+export function stackedShareBands(lines) {
+  if(!lines.length)return [];
+  const totals=lines[0].values.map((_,i)=>{
+    const values=lines.map(line=>line.values[i]);
+    return values.every(v=>Number.isFinite(v)&&v>=0)?values.reduce((sum,v)=>sum+v,0):0;
+  });
+  const bottoms=totals.map(()=>0);
+  return lines.map(line=>({
+    ...line,band:line.values.map((share,i)=>{
+      if(!totals[i])return null; // do not connect across an unobserved year
+      const lo=bottoms[i],hi=Math.min(100,lo+100*share/totals[i]);
+      bottoms[i]=hi;
+      return {lo,hi};
+    })
+  }));
+}
+function stackedArea(bands,x,y,left,right) {
+  return bands.map(line=>{
+    const runs=[];
+    let run=[];
+    line.band.forEach((sample,i)=>{
+      if(sample)run.push({...sample,i});
+      else if(run.length){runs.push(run);run=[];}
+    });
+    if(run.length)runs.push(run);
+    return runs.filter(r=>r.some(v=>v.hi-v.lo>1e-8)).map(run=>{
+      const point=(s,key)=>`${x(s.i)} ${y(s[key])}`;
+      const last=run.at(-1);
+      if(run.length===1){
+        const a=Math.max(left,x(last.i)-6),b=Math.min(right,x(last.i)+6);
+        return `<path class="mt-stack-area" d="M${a} ${y(last.hi)}H${b}V${y(last.lo)}H${a}Z" fill="${line.color}" fill-opacity=".75"/>`;
+      }
+      const outline='M'+run.map(v=>point(v,'hi')).join('L');
+      const polygon=outline+'L'+run.slice().reverse().map(v=>point(v,'lo')).join('L')+'Z';
+      return `<path class="mt-stack-area" d="${polygon}" fill="${line.color}" fill-opacity=".75"/><path class="mt-series mt-stack-edge" d="${outline}" stroke="${line.color}" style="stroke-width:1.5px"/>`;
+    }).join('');
+  }).join('');
+}
 function graph(points,lines,metric,selected,panel) {
-  const unit=metric[4],W=640,H=315,left=64,right=25,top=20,bottom=38;
+  const unit=metric[4],stacked=!unit&&areaMetrics.has(metric[0]),W=640,H=315,left=64,right=25,top=20,bottom=38;
+  const colors=areaColors[metric[0]];
+  if(stacked&&colors)lines=lines.map(l=>({...l,color:palette[colors[l.label]]||l.color})).sort((a,b)=>(colors[a.label]??99)-(colors[b.label]??99));
   const x=i=>points.length===1?(W+left-right)/2:left+(W-left-right)*i/(points.length-1);
   const allLines=lines;
   if(requiresBothSides(metric))lines=lines.filter(line=>hasBothSides(line.refs));
@@ -157,7 +201,7 @@ function graph(points,lines,metric,selected,panel) {
     const v=low+(high-low)*i/rows;
     return `<path class="mt-grid" d="M${left} ${y(v)}H${W-right}"/><path class="mt-tick" d="M${left-38} ${y(v)}h26"/><text x="${left-13}" y="${y(v)-5}" text-anchor="end">${h(fmt(v,unit===' USD'?'':unit||'%'))}</text>`;
   }).join('');
-  const plot=lines.map(line=>{
+  const plot=stacked?stackedArea(stackedShareBands(lines),x,y,left,W-right):lines.map(line=>{
     let d='',connected=false;
     line.values.forEach((v,i)=>{if(v===null){connected=false;return;} d+=`${connected?'L':'M'}${x(i)} ${y(v)}`;connected=true;});
     const isolated=line.values.map((v,i)=>v!==null&&(line.values[i-1]??null)===null&&(line.values[i+1]??null)===null?`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${line.color}"/>`:'').join('');
@@ -168,7 +212,7 @@ function graph(points,lines,metric,selected,panel) {
     return `<rect data-chart-index="${i}" x="${l}" y="0" width="${r-l}" height="${H}" fill="transparent"/>`;
   }).join('');
   const dots=panel==='0'?points.map((p,i)=>p.year===selected?`<path class="mt-marker" d="M${x(i)} ${top}V${H-bottom}"/>`:'').join(''):'';
-  return `<div class="mt-plot" data-panel="${panel}"><svg class="mt-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${h(metric[1])}年度折線圖">${axis}${dots}${plot}${points.map((p,i)=>`<text x="${x(i)}" y="${H-13}" text-anchor="middle">${p.year}</text>`).join('')}${hover}</svg><div class="mt-tooltip" hidden></div></div>
+  return `<div class="mt-plot" data-panel="${panel}"><svg class="mt-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${h(metric[1])}年度${stacked?'100% 堆疊面積圖':'折線圖'}" data-chart-type="${stacked?'stacked-area':'line'}">${axis}${plot}${dots}${points.map((p,i)=>`<text x="${x(i)}" y="${H-13}" text-anchor="middle">${p.year}</text>`).join('')}${hover}</svg><div class="mt-tooltip" hidden></div></div>
   <ul class="mt-legend">${lines.map(l=>`<li><i style="--mt-key:${l.color}"></i>${h(l.label)}</li>`).join('')}</ul>${caveat}`;
 }
 const geometryMetrics=new Set(['wheel','head','stay','reach','stack']);
@@ -195,7 +239,7 @@ export function mount(container,{rows,categories,category,transmission,listURL,b
       <label data-size>尺碼<select name="size">${sizes.map(k=>option(k,k)).join('')}</select></label>
     </form>
     <section class="mt-result surface" aria-label="趨勢圖表"></section>
-    <details class="mt-method"><summary>統計口徑與設計參考</summary><p>每個現有車款版本算一筆，不是銷量、市占率或 99spokes 的數值。類別百分比以「有資料」的版本為分母，並列出每年涵蓋率。頭管角度用算術平均；其他數值用中位數，年度明細保留全距。分類折線按年顯示各配置占比，騎乘類型只採目錄明載分類，未細分的車款仍納入全體。尺寸欄先確認車款有選定尺碼，輪徑有分尺碼時不拿車款通用規格補值；角度範圍不取平均。同款混輪、地域版本或不同配備若在車庫各自列項，會分開統計。標示售價和重量不是現在成交價或統一尺碼實測。${lastYear} 年式的收錄可能尚不完整。</p><a href="https://99spokes.com/en/trends" target="_blank" rel="noopener noreferrer">參考：99spokes Bicycle Design Evolution &amp; Trends ↗</a></details>
+    <details class="mt-method"><summary>統計口徑與設計參考</summary><p>每個現有車款版本算一筆，不是銷量、市占率或 99spokes 的數值。類別百分比以「有資料」的版本為分母，並列出每年涵蓋率。頭管角度用算術平均；其他數值用中位數，年度明細保留全距。組成以 100% 堆疊面積圖表達，無資料年度留空；獨立類別比例及實測數值保留折線，騎乘類型只採目錄明載分類，未細分的車款仍納入全體。尺寸欄先確認車款有選定尺碼，輪徑有分尺碼時不拿車款通用規格補值；角度範圍不取平均。同款混輪、地域版本或不同配備若在車庫各自列項，會分開統計。標示售價和重量不是現在成交價或統一尺碼實測。${lastYear} 年式的收錄可能尚不完整。</p><a href="https://99spokes.com/en/trends" target="_blank" rel="noopener noreferrer">參考：99spokes Bicycle Design Evolution &amp; Trends ↗</a></details>
   </div>`;
   const form=container.querySelector('form'), results=container.querySelector('.mt-result');
   const c=form.elements;
@@ -312,8 +356,9 @@ export function mount(container,{rows,categories,category,transmission,listURL,b
     if(!hit)return;
     const plot=hit.closest('.mt-plot'),part=panels[+plot.dataset.panel],i=+hit.dataset.chartIndex;
     const tip=plot.querySelector('.mt-tooltip');
+    const colors=areaColors[part.metric[0]];
     tip.hidden=false;
-    tip.innerHTML=`<strong>${part.points[i].year}</strong>` + (part.lines.map(l=>l.values[i]===null?'':`<div><i style="--mt-key:${l.color}"></i>${h(l.label)} <b>${h(fmt(l.values[i],part.metric[4]||'%'))}</b> <small>${l.refs[i].n}/${l.refs[i].total}</small></div>`).join('')||'<div>無資料</div>');
+    tip.innerHTML=`<strong>${part.points[i].year}</strong>` + (part.lines.map(l=>l.values[i]===null?'':`<div><i style="--mt-key:${palette[colors?.[l.label]]||l.color}"></i>${h(l.label)} <b>${h(fmt(l.values[i],part.metric[4]||'%'))}</b> <small>${l.refs[i].n}/${l.refs[i].total}</small></div>`).join('')||'<div>無資料</div>');
     const rect=plot.getBoundingClientRect();
     tip.style.left=Math.max(4,Math.min(e.clientX-rect.left+12,rect.width-tip.offsetWidth-4))+'px';
   }
