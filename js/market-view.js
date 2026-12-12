@@ -60,7 +60,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     return ((window.BIKE_GUIDE_DATA && window.BIKE_GUIDE_DATA.marketBikes) || []).map(archiveSafe);
   }
   const knownSpec = b => Number.isFinite(b.specLevel);
-  const usdPrice = b => Number.isFinite(b.priceUsd) && b.priceUsd > 0;
+  const usdPrice = b => F.usdAmount(b)!==null;
   const plotSpec = b => usdPrice(b) && knownSpec(b);
   const photoNotice = (label, hidden=false) =>
     `<span class="market-no-photo"${hidden?' hidden':''}>${label}</span>`;
@@ -90,6 +90,8 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
   }
 
   function formatPrice(bike) {
+    const quote=F.usdQuote(bike);
+    if (quote?.status==='historical') return 'USD '+quote.amount.toLocaleString('en-US')+'（歷史）';
     if (bike.priceDisplay) return bike.priceDisplay;
     return bike.priceUsd ? `$${bike.priceUsd.toLocaleString()}` : '—';
   }
@@ -378,7 +380,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
   // Spec Level Scatter / Density Heatmap SVG (99spokes Spec_Level.png)
   // =========================================================================
   function buildSpecHeatmapSvg(comparedBikes, allBikes, options = {}) {
-    const { currency='USD', poolOverride=null, priceOf=b=>b.priceUsd, tipId='hm-tooltip', detail=false }=options;
+    const { currency='USD', poolOverride=null, priceOf=F.usdAmount, tipId='hm-tooltip', detail=false }=options;
     const units={USD:'$',EUR:'€',GBP:'£'}[currency]||'';
     const plotted=b=>Number.isFinite(b.specLevel)&&Number.isFinite(priceOf(b))&&priceOf(b)>0;
     const W = 820;
@@ -1121,9 +1123,9 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
         input.value=lowHandle?low:high;
         input.setAttribute('aria-valuetext','USD '+Number(input.value).toLocaleString());
       }
-      chart.querySelectorAll('.market-price-bars span').forEach(bar=>{
-        const x=Number(bar.dataset.center);
-        bar.classList.toggle('in-range',low<=high&&x>=pos(low)&&x<=pos(high));
+      chart.querySelectorAll('.market-price-bars span').forEach((bar,i)=>{
+        const active=priceDomain.buckets[i]?.some(p=>p>=(draft.priceMin??lo)&&p<=(draft.priceMax??hi));
+        bar.classList.toggle('in-range',!!active);
       });
     }
     function onPriceSlide(key,value){
@@ -1146,17 +1148,24 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       heading.textContent=F.groups.find(g=>g.key===activeGroup).label;
       if(activeGroup==='price'){
         const selected={...draft};delete selected.priceMin;delete selected.priceMax;
-        const H=F.histogram(rows.filter(b=>F.match(b,selected)).map(b=>b.priceUsd).filter(p=>p>0),34);
+        const pool=rows.filter(b=>F.match(b,selected));
+        const quotes=pool.map(F.usdQuote).filter(Boolean);
+        const history=quotes.filter(q=>q.status==='historical').length;
+        const launch=quotes.filter(q=>q.status==='launch').length;
+        const missing=pool.filter(b=>!b.priceDisplay&&b.priceUsd==null).length;
+        const buckets=[];
+        const H=F.histogram(quotes.map(q=>q.amount),34,buckets);
         const lo=Math.floor(H.lo/50)*50,hi=Math.max(lo+50,Math.ceil(H.hi/50)*50);
-        priceDomain=H.total?{lo,hi}:null;
+        priceDomain=H.total?{lo,hi,buckets}:null;
         const controls=H.total?`<div class="market-price-selector">
-          <div class="market-price-bars" aria-hidden="true">${H.b.map((n,i)=>`<span data-center="${100*((H.lo+(i+.5)*Math.max(1,H.hi-H.lo)/H.b.length)-lo)/(hi-lo)}" style="--bar:${Math.max(3,100*n/Math.max(...H.b,1))}%"></span>`).join('')}</div>
+          <div class="market-price-bars" aria-hidden="true">${H.b.map(n=>`<span data-count="${n}" style="--bar:${Math.max(3,100*n/Math.max(...H.b,1))}%"></span>`).join('')}</div>
           <div class="market-price-track" data-price-track aria-label="USD 價格區間">
             <div class="market-price-rail" aria-hidden="true"></div>
             <input type="range" min="${lo}" max="${hi}" step="1" data-range="priceMin" aria-label="最低 USD 價格滑桿">
             <input type="range" min="${lo}" max="${hi}" step="1" data-range="priceMax" aria-label="最高 USD 價格滑桿">
           </div></div>`:'<p class="market-advanced-note">這批沒有可篩選的 USD 報價。</p>';
-        body.innerHTML=`<p class="market-advanced-note market-price-unit">USD 原始報價</p>${controls}
+        body.innerHTML=`<p class="market-advanced-note market-price-unit">USD 報價 ${H.total}／${pool.length} 台（含歷史 ${history}、上市 ${launch}）</p>
+          <p class="market-advanced-note">排除外幣、換算、區間、多價或待核實 ${pool.length-H.total-missing} 台，缺價 ${missing} 台。</p>${controls}
           <div class="market-price-values">
           <input class="market-select" type="number" name="priceMin" aria-label="最低價格（USD）" inputmode="numeric" min="0" step="1" value="${h(draft.priceMin??'')}" placeholder="${H.total?lo.toLocaleString():'不限'}">
           <span aria-hidden="true">–</span>
@@ -1322,7 +1331,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       const value=Number(m[2].replace(/,/g,''));
       const otherSameCurrency=[...label.slice(m[0].length).matchAll(currency==='EUR'?/\/\s*(?:EUR\s*)?€\s*(\d+(?:,\d{3})*(?:\.\d+)?)/gi:currency==='GBP'?/\/\s*(?:GBP\s*)?£\s*(\d+(?:,\d{3})*(?:\.\d+)?)/gi:/\/\s*(?:US\$|USD\s*\$?)\s*(\d+(?:,\d{3})*(?:\.\d+)?)/gi)];
       if(otherSameCurrency.some(q=>Number(q[1].replace(/,/g,''))!==value))return null;
-      if(currency==='USD'&&m[1]==='$'&&(!usdPrice(b)||Math.abs(value-b.priceUsd)>.01))return null;
+      if(currency==='USD'&&F.usdAmount(b)!==value)return null;
       return value>0?{value,currency}:null;
     }
     return null;
@@ -1388,7 +1397,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     const sb=archiveSafe(b);
     const s=b.summarySpecs||{},d=b.detailedSpecs||{},geom=b.geometry||{},fit=b.fitRangesCm||{};
     const sz=getSelectedSize(sb), added=uiState.compareIds.includes(b.id);
-    const price=formatPrice(b), label=b.year+' '+b.brand+' '+b.model;
+    const price=formatPrice(b).replace(/（歷史）$/,''), label=b.year+' '+b.brand+' '+b.model;
     document.title=label+' | BikeDesignGuideLine';
     const fitText=v=>Array.isArray(v)&&v.some(Number.isFinite)
       ? (v[0]==null?'≤ '+v[1]:v[1]==null?'≥ '+v[0]:v[0]+'–'+v[1])+' cm' : '';
@@ -1459,7 +1468,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
             <p class="bdg-bike-kicker">${h(b.year)}${b.yearKind==='launch'?' 上市':''} ${h(b.brand)}</p>
             <h1 id="market-bike-title" tabindex="-1">${h(b.model)}</h1>
             <p class="bdg-bike-meta">${[getCategoryLabel(b.category),b.subcategory].filter(Boolean).map(h).join(' · ')}</p>
-            <p class="bdg-bike-price"><small>原廠價格</small><strong>${available(price)?h(price):'售價未核實'}</strong></p>
+            <p class="bdg-bike-price"><small>${F.usdQuote(b)?.status==='historical'?'原廠歷史報價':'原廠價格'}</small><strong>${available(price)?h(price):'售價未核實'}</strong></p>
             ${overview.length?`<dl class="bdg-bike-facts bdg-bike-quick-spec">${overview.map(([l,v])=>detailTerm(l,v)).join('')}</dl>`:''}
             <div class="bdg-bike-actions">
               ${brand?`<a class="btn-secondary" href="${h(brand)}" target="_blank" rel="noopener">原廠頁 ↗</a>`:''}
@@ -1609,8 +1618,8 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     const panelRows=filtered;
     filtered=filtered.filter(b=>F.match(b,uiState.facets));
     filtered.sort((a, b) => {
-      if (uiState.sortBy === 'price-asc') return (a.priceUsd || 99999) - (b.priceUsd || 99999);
-      if (uiState.sortBy === 'price-desc') return (b.priceUsd || 0) - (a.priceUsd || 0);
+      if (uiState.sortBy === 'price-asc') return F.compareUsd(a,b);
+      if (uiState.sortBy === 'price-desc') return F.compareUsd(a,b,true);
       if (uiState.sortBy === 'weight-asc') return (a.weightKg || 99) - (b.weightKg || 99);
       if (uiState.sortBy === 'year-desc') return (b.year - a.year) || (b.specLevel - a.specLevel);
       return (b.specLevel || 0) - (a.specLevel || 0) || coverageScore(b)-coverageScore(a);
@@ -1653,8 +1662,8 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
           </select>
           <select id="market-sort-select" class="market-select">
             <option value="spec-desc" ${uiState.sortBy === 'spec-desc' ? 'selected' : ''}>排序：Spec Level 等級高→低</option>
-            <option value="price-asc" ${uiState.sortBy === 'price-asc' ? 'selected' : ''}>排序：售價 低→高</option>
-            <option value="price-desc" ${uiState.sortBy === 'price-desc' ? 'selected' : ''}>排序：售價 高→低</option>
+            <option value="price-asc" ${uiState.sortBy === 'price-asc' ? 'selected' : ''}>排序：USD 低→高</option>
+            <option value="price-desc" ${uiState.sortBy === 'price-desc' ? 'selected' : ''}>排序：USD 高→低</option>
             <option value="weight-asc" ${uiState.sortBy === 'weight-asc' ? 'selected' : ''}>排序：重量 輕→重</option>
             <option value="year-desc" ${uiState.sortBy === 'year-desc' ? 'selected' : ''}>排序：年份最新</option>
           </select>
@@ -1917,12 +1926,12 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     ];
 
     // Auto-generated side-by-side insight banner
-    const priceBikes=bikes.filter(usdPrice).sort((a,b)=>a.priceUsd-b.priceUsd);
+    const priceBikes=bikes.filter(usdPrice).sort(F.compareUsd);
     const specBikes=bikes.filter(knownSpec).sort((a,b)=>b.specLevel-a.specLevel);
     const weightBikes=bikes.filter(b=>Number.isFinite(b.weightKg)&&b.weightKg>0).sort((a,b)=>a.weightKg-b.weightKg);
     const highlights=[];
     if(specBikes.length>1)highlights.push(`有評級車款中，<strong>${specBikes[0].brand} ${specBikes[0].model}</strong> 等級最高（${specBikes[0].specLevel.toFixed(1)}）`);
-    if(priceBikes.length>1)highlights.push(`有美元售價的車款中，<strong>${priceBikes[0].brand} ${priceBikes[0].model}</strong> 最低（USD $${priceBikes[0].priceUsd.toLocaleString()}）`);
+    if(priceBikes.length>1)highlights.push(`有美元售價的車款中，<strong>${priceBikes[0].brand} ${priceBikes[0].model}</strong> 最低（${formatPrice(priceBikes[0])}）`);
     if(weightBikes.length>1)highlights.push(`在各車種已公布的重量中，<strong>${weightBikes[0].brand} ${weightBikes[0].model}</strong> 數值最低（${weightBikes[0].weightKg} kg，尺碼與量重條件可能不同）`);
     const autoSummary = bikes.length > 1
       ? `本次對比 ${bikes.length} 台。${highlights.length?highlights.join('；')+'。':'缺值不參與排名。'}`

@@ -49,13 +49,49 @@ window.BIKE_MARKET_FILTERS=(()=>{
  const inR=(n,l,u)=>l===null&&u===null || first(n)&&(l===null||n>=l)&&(u===null||n<=u);
  const values=(b,k)=>k==='brand'?[b.brand]:[specs(b)[k]].flat().filter(Boolean);
  const active=(f,group)=>(fieldsByGroup[group]||[]).reduce((n,k)=>n+(f[k]?.length||0),0)+(fieldSet[group]||[]).reduce((n,k)=>n+(value(f,k)!==null?1:0),0);
+ // Only audited year-specific ProductGroup offers may fill an empty USD field.
+ // All variants agreed on the same amount. This is neither live stock nor launch MSRP.
+ const historicalOffers=new Map([
+  ['2023-cannondale-supersix-evo-4',{year:2023,model:'SuperSix EVO 4',sku:'C11602U',amount:3699,
+   url:'https://www.cannondale.com/en-us/bikes/road/race/supersix-evo/supersix-evo-4/2023'}],
+  ['2024-cannondale-scalpel-lab71',{year:2024,model:'Scalpel LAB71',sku:'C24103U',amount:14000,
+   url:'https://www.cannondale.com/en-us/bikes/mountain/cross-country/scalpel/scalpel-lab71/2024'}]
+ ]);
+ // Match the whole native quote, not a number inside a conversion, range or second USD price.
+ const usdLabel=/^(?:US\$|USD\s*\$?|\$)\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)(?:（美國(?:官網|上市|原廠，\d{4}-\d{2}-\d{2})）)?$/;
+ function usdQuote(b){
+  const label=clean(b.priceDisplay);
+  const offer=historicalOffers.get(b.id);
+  if(offer && label.includes('歷史')){
+   if(b.brand!=='Cannondale'||b.year!==offer.year||b.model!==offer.model||b.sku!==offer.sku||
+      b.archiveStatus!=='verified'||b.market!=='US'||b.brandUrl!==offer.url||b.yearSourceUrl!==offer.url||
+      label!=='USD '+offer.amount.toLocaleString('en-US')+'（原廠歷史頁 Offer）'||
+      (b.priceUsd!=null && b.priceUsd!==offer.amount))return null;
+   return {amount:offer.amount,status:'historical'};
+  }
+  if(!first(b.priceUsd)||b.priceUsd<=0)return null;
+  const parts=label.replace(/（上市價?）$/,'').split(/\s*\/\s*/);
+  const match=usdLabel.exec(parts.shift());
+  if(!match||Number(match[1].replace(/,/g,''))!==b.priceUsd)return null;
+  if(label.startsWith('$')&&b.market&&!/^(?:US|USD|美國)$/i.test(b.market))return null;
+  // Other explicitly priced markets may coexist with one matching USD price.
+  if(!parts.every(p=>/^(?:(?:EUR\s*)?€|(?:GBP\s*)?£)\s*(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?$/.test(p)))return null;
+  return {amount:b.priceUsd,status:label.includes('上市')?'launch':'listed'};
+ }
+ const usdAmount=b=>usdQuote(b)?.amount??null;
+ function compareUsd(a,b,descending=false){
+  const x=usdAmount(a),y=usdAmount(b);
+  if(x===null||y===null)return Number(x===null)-Number(y===null);
+  return descending?y-x:x-y;
+ }
+
  function match(b,f,omit=''){
   for(const k of Object.keys(facetNames)){
    if(k===omit||!f[k]?.length)continue;
    if(!values(b,k).some(v=>f[k].includes(v)))return false;
   }
   const p1=value(f,'priceMin'),p2=value(f,'priceMax');
-  if(!inR(b.priceUsd,p1,p2))return false;
+  if((p1!==null||p2!==null)&&!inR(usdAmount(b),p1,p2))return false;
   return !active(f,'fit') || matchingSizes(b,f).length>0;
  }
  function inHeightRange(hr,h){
@@ -81,11 +117,15 @@ window.BIKE_MARKET_FILTERS=(()=>{
   if(k==='transmission')return [...map.entries()];
   return [...map.entries()].sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true}));
  }
- function histogram(a,n=14){
+ function histogram(a,n=14,buckets=null){
   const p=a.filter(first),lo=Math.min(...p),hi=Math.max(...p),b=Array(n).fill(0);
   if(!p.length)return {lo:0,hi:0,b,total:0};
-  p.forEach(x=>b[Math.min(n-1,Math.floor(n*(x-lo)/Math.max(1,hi-lo)))]++);
+  for(const x of p){
+   const index=Math.min(n-1,Math.floor(n*(x-lo)/Math.max(1,hi-lo)));
+   b[index]++;
+   if(buckets)(buckets[index]??=[]).push(x);
+  }
   return {lo,hi,b,total:p.length};
  }
- return {facts:specs,groups,facetNames,fieldsByGroup,fieldSet,match,active,counts,histogram,matchingSizes};
+ return {facts:specs,groups,facetNames,fieldsByGroup,fieldSet,match,active,counts,histogram,usdQuote,usdAmount,compareUsd,matchingSizes};
 })();
