@@ -1,5 +1,9 @@
 const h = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const years = [2022,2023,2024,2025,2026,2027];
+export function modelYears(rows) {
+  const valid=rows.map(b=>Number(b.year)).filter(y=>Number.isInteger(y)&&y>=1900&&y<=2099);
+  const first=Math.min(2022,...valid),last=Math.max(2027,...valid);
+  return Array.from({length:last-first+1},(_,i)=>first+i);
+}
 const palette = ['#ed365c','#57bfc6','#8caf31','#7c2799','#f16d52','#2d7bb9','#a57142','#646b80'];
 const text = (...v) => v.filter(x=>typeof x==='string').join(' ');
 const exclusive = (s, options) => {
@@ -69,9 +73,10 @@ export const metrics = [
  ['price','美元標示售價','價格與重量',b=>{const label=String(b.priceDisplay||'').trim();if(/約|換算|converted|approx/i.test(label))return null;const m=label.match(/^(?:US\$|USD\s*\$?|\$)\s*(\d+(?:,\d{3})*(?:\.\d+)?)(?=\s*(?:$|[/(]|USD\b))/i);const n=m?Number(m[1].replace(/,/g,'')):null;return n===b.priceUsd?range(n,0.01,100000):null;},' USD']
 ];
 const median = sorted => sorted.length?(sorted[(sorted.length-1)>>1]+sorted[sorted.length>>1])/2:null;
-export function summarize(rows, metric, size='M', transmission=()=>null, lo=2022, hi=2027) {
+export function summarize(rows, metric, size='M', transmission=()=>null, lo, hi) {
   const [, , , read, unit]=metric;
-  return years.filter(y=>y>=lo&&y<=hi).map(year=>{
+  const years=modelYears(rows),from=Math.max(1900,lo??years[0]),to=Math.min(2099,hi??years.at(-1));
+  return Array.from({length:Math.max(0,to-from+1)},(_,i)=>from+i).map(year=>{
     const group=rows.filter(b=>Number(b.year)===year);
     const facts=group.map(b=>({b,value:read(b,b.summarySpecs||{},b.detailedSpecs||{},size,transmission)})).filter(x=>x.value!==null&&x.value!=='');
     const counts = new Map();
@@ -114,6 +119,8 @@ const rolePanels={
 };
 const multiLines={dropper:['xc','trail','enduro'],udh:['trail','enduro','gravel','xc'],head:['trail','xc','enduro','dh'],rearCenter:['trail','xc','enduro','dh']};
 const positive={dropper:'有升降座管',udh:'UDH',rearCenter:'隨尺碼變化'};
+const requiresBothSides=m=>m[0]==='udh'||m[0]==='dropper';
+const hasBothSides=points=>new Set(points.flatMap(p=>[...p.counts.keys()])).size>=2;
 const stat=(p,m)=>m[0]==='head'?p.mean:p.median;
 const labelsFor=points=>{
   const counts=new Map();
@@ -133,6 +140,10 @@ function lineSeries(points,m,label) {
 function graph(points,lines,metric,selected,panel) {
   const unit=metric[4],W=640,H=315,left=64,right=25,top=20,bottom=38;
   const x=i=>points.length===1?(W+left-right)/2:left+(W-left-right)*i/(points.length-1);
+  const allLines=lines;
+  if(requiresBothSides(metric))lines=lines.filter(line=>hasBothSides(line.refs));
+  const caveat=allLines.length>lines.length&&points.some(p=>p.n)?'<p class="mt-note">缺少另一種已確認配置，未繪製該組占比；不能視為 100% 普及。</p>':'';
+  if(caveat&&!lines.length)return caveat+`<ul class="mt-breakdown-values" aria-label="已確認樣本數">${points.map(p=>`<li>${p.year} <b>${p.n}／${p.total}</b></li>`).join('')}</ul>`;
   const nums=lines.flatMap(s=>s.values).filter(Number.isFinite);
   if(!nums.length)return '<p class="mt-empty">這組篩選沒有可用資料。</p>';
   const span=Math.max(...nums)-Math.min(...nums);
@@ -158,10 +169,11 @@ function graph(points,lines,metric,selected,panel) {
   }).join('');
   const dots=panel==='0'?points.map((p,i)=>p.year===selected?`<path class="mt-marker" d="M${x(i)} ${top}V${H-bottom}"/>`:'').join(''):'';
   return `<div class="mt-plot" data-panel="${panel}"><svg class="mt-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${h(metric[1])}年度折線圖">${axis}${dots}${plot}${points.map((p,i)=>`<text x="${x(i)}" y="${H-13}" text-anchor="middle">${p.year}</text>`).join('')}${hover}</svg><div class="mt-tooltip" hidden></div></div>
-  <ul class="mt-legend">${lines.map(l=>`<li><i style="--mt-key:${l.color}"></i>${h(l.label)}</li>`).join('')}</ul>`;
+  <ul class="mt-legend">${lines.map(l=>`<li><i style="--mt-key:${l.color}"></i>${h(l.label)}</li>`).join('')}</ul>${caveat}`;
 }
 const geometryMetrics=new Set(['wheel','head','stay','reach','stack']);
 export function mount(container,{rows,categories,category,transmission,listURL,bikeURL}) {
+  const years=modelYears(rows),firstYear=years[0],lastYear=years.at(-1);
   const brands=[...new Set(rows.map(b=>b.brand).filter(Boolean))].sort();
   const sizes=[...new Set(rows.flatMap(b=>Object.keys(b.geometry||{}).map(k=>k.trim().toUpperCase())))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
   const referenceOrder=['frame','brakes','dropper','udh','groupset','motor','rings','speeds','wheel','tire','fork','head','rearCenter','shifting'];
@@ -171,7 +183,7 @@ export function mount(container,{rows,categories,category,transmission,listURL,b
   const topicLabel=m=>m[0]==='motor'?'電機廠牌':m[1];
   const query=new URL(location.href).searchParams;
   container.innerHTML=`<div class="mt-wrap">
-    <div class="mt-title"><div><div class="section-kicker">MARKET REFERENCE · 2022–2027</div><h2>市售車款趨勢</h2></div><a class="btn-secondary" href="${h(listURL)}">← 車款列表</a></div>
+    <div class="mt-title"><div><div class="section-kicker">MARKET REFERENCE · ${firstYear}–${lastYear}</div><h2>市售車款趨勢</h2></div><a class="btn-secondary" href="${h(listURL)}">← 車款列表</a></div>
     <nav class="mt-index" aria-label="趨勢主題目錄">${topics.map(m=>`<a href="${h(location.pathname+location.search+'#'+sectionId(m))}" data-topic-link="${h(m[0])}">${h(topicLabel(m))}</a>`).join('')}</nav>
     <form class="mt-filters surface" aria-label="趨勢篩選">
       <label class="mt-metric">分析主題<select name="metric">${option("overview","全部主題")}<optgroup label="設計趨勢">${topics.map(m=>option(m[0],topicLabel(m))).join('')}</optgroup><optgroup label="其他分析">${metrics.filter(m=>!referenceOrder.includes(m[0])).map(m=>option(m[0],m[1])).join('')}</optgroup></select></label>
@@ -183,7 +195,7 @@ export function mount(container,{rows,categories,category,transmission,listURL,b
       <label data-size>尺碼<select name="size">${sizes.map(k=>option(k,k)).join('')}</select></label>
     </form>
     <section class="mt-result surface" aria-label="趨勢圖表"></section>
-    <details class="mt-method"><summary>統計口徑與設計參考</summary><p>每個現有車款版本算一筆，不是銷量、市占率或 99spokes 的數值。類別百分比以「有資料」的版本為分母，並列出每年涵蓋率。頭管角度用算術平均；其他數值用中位數，年度明細保留全距。分類折線按年顯示各配置占比，騎乘類型只採目錄明載分類，未細分的車款仍納入全體。尺寸欄先確認車款有選定尺碼，輪徑有分尺碼時不拿車款通用規格補值；角度範圍不取平均。同款混輪、地域版本或不同配備若在車庫各自列項，會分開統計。標示售價和重量不是現在成交價或統一尺碼實測。2027 仍在收錄中。</p><a href="https://99spokes.com/en/trends" target="_blank" rel="noopener noreferrer">參考：99spokes Bicycle Design Evolution &amp; Trends ↗</a></details>
+    <details class="mt-method"><summary>統計口徑與設計參考</summary><p>每個現有車款版本算一筆，不是銷量、市占率或 99spokes 的數值。類別百分比以「有資料」的版本為分母，並列出每年涵蓋率。頭管角度用算術平均；其他數值用中位數，年度明細保留全距。分類折線按年顯示各配置占比，騎乘類型只採目錄明載分類，未細分的車款仍納入全體。尺寸欄先確認車款有選定尺碼，輪徑有分尺碼時不拿車款通用規格補值；角度範圍不取平均。同款混輪、地域版本或不同配備若在車庫各自列項，會分開統計。標示售價和重量不是現在成交價或統一尺碼實測。${lastYear} 年式的收錄可能尚不完整。</p><a href="https://99spokes.com/en/trends" target="_blank" rel="noopener noreferrer">參考：99spokes Bicycle Design Evolution &amp; Trends ↗</a></details>
   </div>`;
   const form=container.querySelector('form'), results=container.querySelector('.mt-result');
   const c=form.elements;
@@ -191,7 +203,7 @@ export function mount(container,{rows,categories,category,transmission,listURL,b
   set('metric',query.get('metric'),'overview');set('usage',query.get('usage'),'all');set('brand',query.get('brand'),'all');
   set('category',query.get('category'),category||'all');
   set('size',query.get('size'),sizes.includes('M')?'M':sizes[0]);
-  set('lo',query.get('from'),'2022');set('hi',query.get('to'),'2027');
+  set('lo',query.get('from'),String(firstYear));set('hi',query.get('to'),String(lastYear));
   if(+c.lo.value>+c.hi.value)c.hi.value=c.lo.value;
   let selected=null, panels=[];
   function buildPanels(m,incoming) {
@@ -232,7 +244,8 @@ export function mount(container,{rows,categories,category,transmission,listURL,b
   }
   function panelHtml(part,i,marker=null) {
     const title=part.title||'電輔車';
-    return `<section class="mt-panel">${part.title?`<h4>${h(part.title)}</h4>`:''}${graph(part.points,part.lines,part.metric,marker,String(i))}${part.metric[0]==='motor'?annualMotorTable(part.points,title):''}</section>`;
+    const coverage=part.points.reduce((o,p)=>[o[0]+p.n,o[1]+p.total],[0,0]);
+    return `<section class="mt-panel">${part.title?`<h4>${h(part.title)}</h4>`:''}<p class="mt-note mt-panel-coverage">有資料 ${coverage[0]}／收錄 ${coverage[1]} 筆</p>${graph(part.points,part.lines,part.metric,marker,String(i))}${part.metric[0]==='motor'?annualMotorTable(part.points,title):''}</section>`;
   }
   function render() {
     const m=metrics.find(v=>v[0]===c.metric.value),unit=m?.[4];
@@ -258,17 +271,18 @@ export function mount(container,{rows,categories,category,transmission,listURL,b
     const current=points.find(p=>p.year===selected);
     const ordered=labelsFor(points).sort((a,b)=>b[1]-a[1]);
     const read=m[0]==='motor'?'只計明載品牌的電輔車馬達':m[0]==='rearCenter'?'以每台車已公布的尺碼資料判讀':geometryMetrics.has(m[0])?`${c.size.value} 碼`:unit?'以有資料的版本計算':'以有資料的版本為分母';
-    const enough=points.filter(p=>p.n>=5&&p.n/p.total>=.5);
+    const showShares=!requiresBothSides(m)||hasBothSides(points);
+    const enough=showShares?points.filter(p=>p.n>=5&&p.n/p.total>=.5):[];
     const first=enough[0],last=enough.at(-1),common=ordered[0]?.[0];
     const delta=first&&last&&first!==last?(unit?stat(last,m)-stat(first,m):pct(last.counts.get(common)||0,last.n)-pct(first.counts.get(common)||0,first.n)):null;
-    const note=delta!==null?`收錄樣本對照（每年至少 5 筆且涵蓋率至少 50%）：${first.year} → ${last.year}${unit?(m[0]==='head'?' 平均值':' 中位數'):`「${h(common)}」占比`}${Math.abs(delta)<1e-9?'持平':` ${delta>0?'增加':'減少'} ${h(fmt(Math.abs(delta),unit||' 個百分點'))}`}。此處為篩選後的全體樣本；各年收錄車系及配置可能不同，差值不是同車系的設計變化。`:'符合樣本與涵蓋率門檻的年份不足，先看各年數字，不下趨勢結論。';
+    const note=!showShares?'缺少另一種已確認配置，本項只報筆數，不報普及率。':delta!==null?`收錄樣本對照（每年至少 5 筆且涵蓋率至少 50%）：${first.year} → ${last.year}${unit?(m[0]==='head'?' 平均值':' 中位數'):`「${h(common)}」占比`}${Math.abs(delta)<1e-9?'持平':` ${delta>0?'增加':'減少'} ${h(fmt(Math.abs(delta),unit||' 個百分點'))}`}。此處為篩選後的全體樣本；各年收錄車系及配置可能不同，差值不是同車系的設計變化。`:'符合樣本與涵蓋率門檻的年份不足，先看各年數字，不下趨勢結論。';
     const models=current.facts.slice().sort((a,b)=>`${a.b.brand} ${a.b.model}`.localeCompare(`${b.b.brand} ${b.b.model}`));
-    results.innerHTML=`<header class="mt-chart-head"><div><h3 id="mt-chart-title">${h(topicLabel(m))}</h3><p>${h(read)} · ${unit?(m[0]==='head'?'年度平均':'年度中位數'):'年度占比'}</p></div><div class="mt-coverage"><strong>${overall[0]} / ${overall[1]}</strong><span>有資料／收錄版本</span></div></header>
+    results.innerHTML=`<header class="mt-chart-head"><div><h3 id="mt-chart-title">${h(topicLabel(m))}</h3><p>${h(read)} · ${unit?(m[0]==='head'?'年度平均':'年度中位數'):showShares?'年度占比':'已確認配置'}</p></div><div class="mt-coverage"><strong>${overall[0]} / ${overall[1]}</strong><span>有資料／收錄版本</span></div></header>
     ${panels.map((part,i)=>panelHtml(part,i,selected)).join("")}
     ${overall[0]?`<p class="mt-note">${note}</p>`:''}
     <div class="mt-years"><label>查看年度明細<select name="detail-year">${points.map(p=>`<option value="${p.year}"${p.year===selected?' selected':''}>${p.year}（${p.n} / ${p.total}）</option>`).join('')}</select></label></div>
     <div class="mt-breakdown"><h4>${selected} 年明細 · ${current.n} / ${current.total} 有資料${current.total?`（${percent(current.n,current.total)}）`:''}</h4>
-    ${unit&&current.n?`<p>${m[0]==='head'?'平均值':'中位數'} ${h(fmt(stat(current,m),unit))} · 全距 ${h(fmt(current.min,unit))}–${h(fmt(current.max,unit))}</p>`:!unit&&current.n?`<ul class="mt-breakdown-values">${[...current.counts].sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<li>${h(k)} <b>${percent(n,current.n)}</b> <small>${n} 筆</small></li>`).join('')}</ul>`:''}
+    ${unit&&current.n?`<p>${m[0]==='head'?'平均值':'中位數'} ${h(fmt(stat(current,m),unit))} · 全距 ${h(fmt(current.min,unit))}–${h(fmt(current.max,unit))}</p>`:!unit&&current.n?`<ul class="mt-breakdown-values">${[...current.counts].sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<li>${h(k)} <b>${showShares?percent(n,current.n):''}</b> <small>${n} 筆</small></li>`).join('')}</ul>`:''}
     ${models.length?`<details class="mt-models"><summary>查看納入的 ${models.length} 個版本</summary><ul>${models.map(({b,value})=>`<li><a href="${h(bikeURL(b.id))}">${h(b.brand)} ${h(b.model)}</a><span>${h(unit?fmt(value,unit):value)}</span></li>`).join('')}</ul></details>`:''}</div>`;
   }
   container.querySelector('.mt-index').addEventListener('click',e=>{
