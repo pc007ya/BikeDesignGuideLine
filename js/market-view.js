@@ -1313,13 +1313,15 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
   const available = value => ['string','number'].includes(typeof value) && String(value).trim() && !/^(?:—|-|未查得|未公布|n\/a)$/i.test(String(value).trim());
   // Single-bike insight cards use recorded inputs only, never the generic comparison defaults.
   function detailPricePoint(b) {
-    const label=String(b.priceDisplay||'').trim();
+    const label=String(b.priceDisplay||'').trim().replace(/^(EUR\s*€|GBP\s*£)\s*/i, p=>p.includes('€')?'€':'£');
     if (/約|換算|equiv|approx|converted|estimat/i.test(label)) return null;
     if (label) {
       const m=label.match(/^(US\$|USD\s*\$?|€|EUR\s*|£|GBP\s*|\$)\s*(\d+(?:,\d{3})*(?:\.\d+)?)/i);
       if(!m||/^\s*[-–—~至]\s*(?:[$€£]|\d)/.test(label.slice(m[0].length)))return null;
       const currency=m[1].includes('€')||/^eur/i.test(m[1])?'EUR':m[1].includes('£')||/^gbp/i.test(m[1])?'GBP':'USD';
       const value=Number(m[2].replace(/,/g,''));
+      const otherSameCurrency=[...label.slice(m[0].length).matchAll(currency==='EUR'?/\/\s*(?:EUR\s*)?€\s*(\d+(?:,\d{3})*(?:\.\d+)?)/gi:currency==='GBP'?/\/\s*(?:GBP\s*)?£\s*(\d+(?:,\d{3})*(?:\.\d+)?)/gi:/\/\s*(?:US\$|USD\s*\$?)\s*(\d+(?:,\d{3})*(?:\.\d+)?)/gi)];
+      if(otherSameCurrency.some(q=>Number(q[1].replace(/,/g,''))!==value))return null;
       if(currency==='USD'&&m[1]==='$'&&(!usdPrice(b)||Math.abs(value-b.priceUsd)>.01))return null;
       return value>0?{value,currency}:null;
     }
@@ -1338,6 +1340,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
 
   function detailHeatmap(b) {
     const point=detailPricePoint(b), all=detailMarketPoints(b.category);
+    const categoryTotal=(window.BIKE_GUIDE_DATA.marketBikes||[]).filter(row=>row.category===b.category).length;
     const currencies=['USD','EUR','GBP'];
     const counts=Object.fromEntries(currencies.map(c=>[c,all.filter(x=>x.currency===c).length]));
     const currency=(point&&counts[point.currency]>0)?point.currency:currencies.reduce((best,c)=>counts[c]>counts[best]?c:best,'USD');
@@ -1349,7 +1352,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     return `<div class="surface surface-pad" data-detail-heatmap="${currency}" data-detail-market-count="${pool.length}">
         <div class="section-kicker">SPEC LEVEL HEATMAP</div>
         <h3 style="margin:0;font-size:1.25rem;">等級熱力圖 (Spec Level vs. Price)</h3>
-        <p class="bdg-bike-muted">${h(getCategoryLabel(b.category))} · ${currency} · ${pool.length} 筆有價有評級</p>
+        <p class="bdg-bike-muted">${h(getCategoryLabel(b.category))} · ${currency} · 已繪 ${pool.length}／同類 ${categoryTotal} 筆（同幣別、有售價且已評級）</p>
         ${pool.length?buildSpecHeatmapSvg([archiveSafe(b)],pool,{currency,poolOverride:pool,priceOf:b=>byId.get(b.id),tipId:'detail-hm-tooltip',detail:true}):'<p class="bdg-bike-muted">同類車缺可核對的原幣價格及評級，未繪圖。</p>'}
         <div class="hm-legend">
           ${focus?`<span class="hm-legend-item bdg-detail-plot-key"><span class="slot-dot" style="background:${SLOT_COLORS[0]}"></span>${h(b.brand+' '+b.model)} · ${currency} ${focus.value.toLocaleString()} · ${b.specLevel.toFixed(1)}</span>`:`<span>${miss}</span>`}
