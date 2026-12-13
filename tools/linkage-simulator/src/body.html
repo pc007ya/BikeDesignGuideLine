@@ -1,0 +1,305 @@
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+#lkfig{min-height:460px;border:1px solid var(--rule);border-radius:12px;background:var(--soft)}
+.ctl{display:grid;gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.slab{background:var(--hi);color:var(--hiink);border-radius:12px;padding:16px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+.slab b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}
+.slab span{font-size:13px}
+input[type=range]{width:100%;accent-color:#101418;height:44px}
+select{min-height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:0 10px}
+label.ck{display:flex;gap:8px;align-items:center;font-size:14px;min-height:32px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:860px){.hero{grid-template-columns:1fr}#lkfig{min-height:360px}}
+</style>
+<header class="band" style="padding-bottom:8px"><div class="wrap">
+<h1>MTB 連桿性能曲線模擬器</h1>
+<div class="mut">GGTA_MY25 Elite · Maestro 雙短連桿 · 依 <i>V9_check_Fedde.pptx</i> 的 Pivot Layout Review 參數建立（座標原點 = BB，單位 mm）</div>
+</div></header>
+<style>
+.tabs{display:flex;overflow-x:auto;gap:4px;border-bottom:1px solid var(--rule);padding:0 max(4vw,16px);position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs a{flex:none;padding:12px 16px;min-height:44px;text-decoration:none;color:var(--mut);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+</style>
+<nav class="tabs"><a href="#sim" data-tab="sim">連桿模擬</a><a href="#compare" data-tab="compare">競品分析：Orbea Wild LT</a><a href="#guide" data-tab="guide">指引式連桿分析</a><a href="#reverse" data-tab="reverse">逆向分析</a></nav>
+<div id="view-sim">
+<section class="band" style="padding-top:12px"><div class="wrap hero">
+<div><div class="fig" id="lkfig"><svg id="lk" role="img" aria-label="連桿機構示意圖"></svg></div>
+<div class="mut" style="margin-top:6px">車架外形依 GGMY27 量產幾何繪製（示意，非 CAD），連桿依 PPT pivot 計算。實線＝目前行程位置；淡線＝top-out。黃點＝瞬心 IC，虛線＝anti-squat / anti-rise 作用線。</div></div>
+<div class="ctl">
+<div class="row"><button type="button" data-view="full">整車</button><button type="button" data-view="zoom">連桿放大</button>
+<label for="gsz" class="mut">尺寸</label><select id="gsz"><option>S</option><option>M</option><option>L</option><option>XL</option></select>
+<label for="gfc" class="mut">Flip-chip</label><select id="gfc"><option value="0">Low</option><option value="1">Mid</option><option value="2">High</option></select></div>
+<div class="row"><label for="act" class="mut">檢視版本</label><select id="act"></select><button id="play" type="button">▶ 播放</button></div>
+<div><div class="row" style="justify-content:space-between"><span class="mut">後輪垂直行程</span><b id="tv" style="font-variant-numeric:tabular-nums">0 mm</b></div>
+<input type="range" id="tr" min="0" max="150" step="1" value="0" aria-label="後輪行程"></div>
+<div class="slab" id="slab"></div>
+<div class="row"><label for="crsel" class="mut">前齒盤</label><select id="crsel"></select><label for="cogsel" class="mut">後飛輪</label><select id="cogsel"></select><span class="mut" id="gearinfo"></span></div>
+<div class="row sagrow"><label class="ck"><input type="checkbox" id="showSag" checked> 標示 sag 參考線</label><label class="ck">Sag <input id="sagp" inputmode="decimal" aria-label="Sag 百分比" style="width:64px;min-height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:4px 8px;text-align:right"> % 避震器行程</label><span class="mut" id="sagmm"></span><button type="button" id="tosag">跳到 sag</button></div>
+<div class="row"><label class="ck"><input type="checkbox" id="showLines" checked> 顯示 IC 與作用線</label><label class="ck"><input type="checkbox" id="showPath" checked> 顯示軸心軌跡</label></div>
+<div class="row"><label class="ck"><input type="checkbox" id="showF"> 標示連桿受力方向</label><label class="ck">後輪垂直荷重 <input id="wn" inputmode="decimal" aria-label="後輪荷重" style="width:84px;min-height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:4px 8px;text-align:right"> N</label></div>
+<div id="fpanel"></div>
+<div id="warn" class="mut"></div>
+</div></div></section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--mut);font-size:13px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>版本比較摘要</h2>
+<div class="scroll"><table id="sum"></table></div>
+<div class="mut" style="margin-top:6px">漸進率 = (LR<sub>start</sub> − LR<sub>end</sub>) / LR<sub>start</sub>；sag 欄位取避震器行程 <span id="sagl"></span>% 對應的後輪行程。</div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">工程評價 · <span id="evname"></span></h2>
+<span class="row"><label for="evuse" class="mut">設計目標</label><select id="evuse"></select><label for="evspr" class="mut">避震器</label><select id="evspr"><option value="air">氣壓</option><option value="coil">彈簧</option></select></span></div>
+<div class="mut" style="font-size:13px">避震器規格以量產 185×55 檢核；判準為一般設計參考範圍，非 GG 內部規範。</div>
+<div id="simeval"></div>
+</div></section>
+
+<style>
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.card h3{font-size:16px;margin:0 0 4px}.card .fig{min-height:300px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-bottom:12px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;margin-right:6px;vertical-align:4px}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.45;box-shadow:0 4px 14px #0002;display:none;white-space:nowrap;z-index:2}
+@media(max-width:760px){.charts{grid-template-columns:1fr}}
+</style>
+<section class="band" style="background:var(--soft)"><div class="wrap">
+<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">性能曲線</h2>
+<label class="ck"><input type="checkbox" id="showRef" checked> 疊加 PPT 原始曲線（Linkage 軟體讀值，虛線）</label></div>
+<div class="legend" id="leg"></div>
+<div class="charts">
+<div class="card"><h3>Leverage Ratio [mm/mm]</h3><div class="fig"><svg id="c1"></svg></div></div>
+<div class="card"><h3>Anti-squat [%] <span class="mut" id="gearl"></span></h3><div class="fig"><svg id="c2"></svg></div></div>
+<div class="card"><h3>Anti-rise [%]</h3><div class="fig"><svg id="c3"></svg></div></div>
+<div class="card"><h3>Chain growth [mm]（上鏈段長度變化）</h3><div class="fig"><svg id="c4"></svg></div></div>
+<div class="card" style="grid-column:1/-1"><h3>Rear wheel path：後軸水平位移 [mm]（＋向前、−向後）</h3><div class="fig"><svg id="c5"></svg></div></div>
+</div></div></section>
+
+<style>
+.ed input{width:78px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);padding:6px 6px;text-align:right;min-height:38px}
+.ed input.nm{width:150px;text-align:left}.ed td{padding:5px 4px}
+.ed input[type=color]{width:38px;padding:2px}.ed input[type=checkbox]{width:20px;height:20px;min-height:0}
+.ed button{min-height:36px;padding:4px 10px;font-size:14px}
+.asm{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 18px}
+.asm label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.asm input{border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:8px 10px;min-height:44px;text-align:right}
+</style>
+<section class="band"><div class="wrap" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px;align-items:start" id="geowrap">
+<div><h2>整車幾何 · GGTA_MY27</h2>
+<div class="mut" style="margin-bottom:8px">SyncDrive Pro 4 · 120Nm · 2026 年 10 月發表的 2027 年式。數值取自 GG 官網幾何表，隨上方尺寸與 flip-chip 切換。</div>
+<table><tbody id="geo"></tbody></table></div>
+<div><h2>與 PPT 擬合值的對照</h2><p id="cmp"></p>
+<p class="mut">PPT 的 pivot 表標註 Flip-chip = MID，所以 Low / High 只改變整車外形與軸距，連桿 pivot 不變（PPT 沒有提供其他 flip-chip 位置的 pivot 座標）。</p>
+<button type="button" id="prod">套用量產後軸（CS 443 / BB drop）＋避震器 185×55</button>
+<p class="mut">套用後 LR 曲線會偏離 PPT 中 James 的曲線，可用來檢視 V9 到量產版之間的差異；按「還原 PPT 預設值」回到擬合值。</p>
+<p class="mut">來源：GGMY27 官方幾何表（來源已匿名）</p></div>
+</div></section>
+<style>@media(max-width:860px){#geowrap{grid-template-columns:1fr!important}}</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Pivot 參數（可直接修改，曲線即時更新）</h2>
+<div class="mut" style="margin-bottom:10px">欄位對應 PPT 第 1 頁表格：① ST Pivot　② Low Link − Front　③ Low Link 長度　④ CS to SS　⑤–⑦ Top Link 夾角與兩邊長。小數逗點（例如 209,8）也可輸入。</div>
+<div class="scroll ed"><table id="ver"></table></div>
+<div class="row" style="margin-top:10px"><button id="addv" type="button">＋ 新增版本（複製目前檢視版本）</button><button id="reset" type="button">還原 PPT 預設值</button></div>
+
+<h2 style="margin-top:34px">共用假設（PPT 未提供，已擬合到 V9 (James) 曲線）</h2>
+<div class="asm" id="asm"></div>
+<label class="ck" style="margin-top:10px"><input type="checkbox" id="seConc"> 避震器下眼與 LowLink_F 同心（依 PPT 示意圖）</label>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap" style="max-width:860px">
+<h2>計算方式與限制</h2>
+<p><b>機構模型：</b>車架固定，上連桿繞 ST Pivot 旋轉；上連桿為三角形（TopLink_R 邊接後上 pivot、TopLink_F 邊接避震器上眼，兩邊夾角 = TopLink_A）。下連桿由 LowLink_F 出發，後端與上連桿後 pivot 以 CS–SS 距離閉合成剛性後三角。後輪軸位置以 top-out 座標固定（即固定 chainstay 長與 BB drop），top-out 姿態由避震器全長決定。</p>
+<p><b>曲線定義：</b>Leverage ratio = d(後輪垂直行程) / d(避震器長度)。Anti-squat：鏈條上鏈段延長線與「後軸–IC 線」交點，自後輪接地點連線到前輪接地點垂線上的高度 ÷ 重心高。Anti-rise：後輪接地點經 IC 的連線在前輪垂線上的高度 ÷ 重心高。Chain growth 為大盤與飛輪上鏈段切線長度變化。Rear wheel path 為後軸相對 top-out 的水平位移。</p>
+<p><b>連桿受力：</b>只在後輪接地點施加垂直荷重（不含鏈條力、煞車力、摩擦與慣性），以靜力平衡求解：下連桿為二力桿；後三角三力平衡求出上連桿後 pivot 力；上連桿再以力矩平衡求出避震器力與 ST pivot 反力。箭頭為「作用在後三角／上連桿上的力」，避震器力應約等於 輪荷 × LR，可作為檢核。</p>
+<p><b>擬合結果：</b>以 V9 (James) 的 LR / AS / AR 三條曲線反推出後軸 (−455.3, 13.5)、避震器全長 186.5 mm（行程約 55 mm，與量產 185×55 吻合）、重心高 1148 mm（後輪 27.5″、軸距 1237 mm）。James 的 LR 誤差 &lt; 0.02、AS 誤差約 ±1.5%；AR 後段偏高約 2%。</p>
+<p><b>已知差異：</b>PPT 中 V9-2 (Fedde) 的 LR 比 James 低約 0.06，但本模型在「共用相同後軸與避震器全長」的假設下算出 Fedde 反而略高。這代表 Linkage 檔裡兩版的後軸位置、避震器安裝點或 top-out 定義應該不同，只靠表格的 7 個 pivot 參數無法還原。若補上各版本的後軸座標、避震器眼距與下眼座標，模擬即可對齊。</p>
+</div></section>
+</div>
+<div id="view-compare" hidden>
+<style>
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0 8px}
+.kpi div{border:1px solid var(--rule);border-radius:12px;padding:12px 14px}.kpi b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}.kpi span{font-size:13px;color:var(--mut)}
+.kpi .hl{background:var(--hi);color:var(--hiink);border-color:var(--hi)}.kpi .hl span{color:var(--hiink)}
+.vs td,.vs th{text-align:left;white-space:normal}.vs td:nth-child(2),.vs th:nth-child(2){color:#1f5fd6}.vs td:nth-child(3),.vs th:nth-child(3){color:#c2410c}
+.note{border-left:3px solid var(--hi);padding:6px 12px;background:var(--soft);font-size:14px;margin:12px 0}
+@media(max-width:760px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band"><div class="wrap">
+<h2 style="font-size:28px;line-height:1.15;margin-bottom:6px">Orbea Wild LT 比 GGTA_MY27 更漸進，anti-squat 在 sag 後下降得更多</h2>
+<div class="mut">競品：Orbea Wild LT 2027（DJI Avinox M2S，150Nm 峰值）· 本案：GGTA_MY27（SyncDrive Pro 4，120Nm）</div>
+<div class="kpi" id="ckpi"></div>
+<style>.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.duo .fig{min-height:340px;border:1px solid var(--rule);border-radius:12px;background:var(--soft)}.duo h3{font-size:15px;margin:0 0 6px}
+@media(max-width:860px){.duo{grid-template-columns:1fr}}</style>
+<h2 style="margin-top:22px">連桿作動對照</h2>
+<div class="duo">
+<div><h3 style="color:#1f5fd6">GGTA_MY27 · <span class="mut">Maestro 雙短連桿</span></h3><div class="fig"><svg id="gk" role="img" aria-label="GG 連桿動畫"></svg></div></div>
+<div><h3 style="color:#c2410c">Orbea Wild LT · <span class="mut">單樞紐＋同軸後軸 pivot（推估）</span></h3><div class="fig"><svg id="ok" role="img" aria-label="Orbea 連桿動畫"></svg></div></div>
+</div>
+<div class="duo" style="margin-top:14px;align-items:start">
+<div class="ctl">
+<div class="row"><button type="button" data-cview="full">整車</button><button type="button" data-cview="zoom">連桿放大</button><button type="button" id="cplay">▶ 播放</button><button type="button" id="ctosag">跳到 30% sag</button></div>
+<div><div class="row" style="justify-content:space-between"><span class="mut">行程（兩台同步，以各自全行程的 % 表示）</span><b id="ctv">30%</b></div>
+<input type="range" id="ct" min="0" max="100" step="1" value="30" aria-label="行程百分比"></div>
+<div class="row"><label class="ck"><input type="checkbox" id="cshowL" checked> 顯示 Orbea IC 與作用線</label><label class="ck"><input type="checkbox" id="cpath" checked> 顯示 Orbea 軸心軌跡</label></div>
+<div class="mut">GG 圖的 IC、受力箭頭、軌跡顯示設定沿用「連桿模擬」分頁。</div>
+</div>
+<div class="scroll"><table id="cro"></table></div>
+</div>
+<div class="row" style="margin:6px 0 4px"><span class="mut">X 軸</span><button type="button" data-cx="mm" aria-pressed="true">行程 mm</button><button type="button" data-cx="pct" aria-pressed="false">行程 %</button><span class="mut">GG 曲線取「連桿模擬」分頁目前檢視的版本（<span id="cver"></span>）</span></div>
+<div class="legend" id="cleg"></div>
+<div class="charts">
+<div class="card"><h3>Leverage Ratio [mm/mm]</h3><div class="fig"><svg id="k1"></svg></div></div>
+<div class="card"><h3>Anti-squat [%]</h3><div class="fig"><svg id="k2"></svg></div></div>
+<div class="card"><h3>Anti-rise [%]</h3><div class="fig"><svg id="k3"></svg></div></div>
+<div class="card"><h3>重點解讀</h3><div id="cread" style="font-size:15px"></div></div>
+</div>
+<div class="note"><b>Orbea 的機構是推估的，不是原廠 pivot 座標。</b>架構依公開資料（連桿驅動單樞紐＋同軸後軸 pivot、rocker 驅動避震器、205×65、170 mm、CS 448、BB drop 28），pivot 位置以最小平方法擬合到 Blister 公布的特徵值：LR 約 3.2→2.2（約 31% 漸進）、anti-squat 約 110%→略低於 50%、anti-rise 約 60% 且平坦。擬合出的避震器為 205.0×65.7。Orbea 的 anti-squat / anti-rise 用與 GG 相同的齒比與重心高計算；Blister 沒有公布它的假設，所以絕對值只供參考。動畫中的車架外形為示意（頭管長以 110 mm 假設）。</div>
+</div></section>
+<section class="band" style="background:var(--soft)"><div class="wrap">
+<h2>規格與幾何對照（M 號）</h2>
+<div class="scroll"><table class="vs"><thead><tr><th>項目</th><th>GGTA_MY27</th><th>Orbea Wild LT 2027</th></tr></thead><tbody id="cspec"></tbody></table></div>
+<p class="mut" style="margin-top:12px">來源：GG 官網幾何與規格；Orbea Wild LT 規格（orbea.com）、Blister First Look、The Loam Wolf、EMTB Forums 幾何表（slack 設定）。</p>
+<p class="mut">
+<a href="https://blisterreview.com/gear-reviews/orbea-wild-lt">Blister – First Look: Orbea Wild LT</a> ·
+<a href="https://theloamwolf.com/features/dissected/the-orbea-wild-lt-reimagined/">The Loam Wolf – Wild LT Reimagined</a> ·
+<a href="https://www.orbea.com/en-gb/wild-m-team">Orbea – Wild M-Team</a> ·
+<a href="https://www.emtbforums.com/posts/700692/">EMTB Forums – Wild LT geometry</a> ·
+GGTA_MY27 官方規格（來源已匿名）</p>
+</div></section>
+</div>
+<div id="view-guide" hidden>
+<style>
+.wz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;padding:0;list-style:none}
+.steps button{min-height:38px;padding:4px 12px;font-size:14px;border-radius:999px}
+.steps button[aria-current=step]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps button.done::before{content:"✓ ";color:#1b9e77}
+.steps button[aria-current=step].done::before{color:var(--hi)}
+.tcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tcard{display:grid;gap:4px;text-align:left;padding:10px;border-radius:12px;min-height:0;background:var(--bg)}
+.tcard[aria-pressed=true]{border:2px solid var(--ink);background:var(--soft)}
+.tcard svg{width:100%;height:120px;display:block}.tcard b{font-size:15px}.tcard span{font-size:13px;color:var(--mut);line-height:1.4}
+.pt{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+.pt label{font-size:14px}.pt small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35}
+.pt input,.sc input,.wz select{width:100%;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:8px;min-height:42px;text-align:right}
+.pt input.bad,.sc input.bad{border-color:#e0475a;background:light-dark(#fff1f2,#3a1d22)}
+.sc{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:8px;font-size:12px;color:var(--mut);padding-top:6px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.nav .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.msg{font-size:14px;margin-top:10px}.msg.err{color:#c0262d}.msg.ok{color:#1b7a5a}
+#wprevw{position:sticky;top:64px}#wprev{min-height:420px;border:1px solid var(--rule);border-radius:12px;background:var(--soft)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:40px}
+.pins{display:flex;flex-wrap:wrap;gap:6px}.pins span{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--rule);border-radius:999px;padding:2px 4px 2px 10px;font-size:13px}
+.pins button{min-height:28px;padding:0 8px;border-radius:999px;font-size:12px}
+textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:inherit;padding:8px}
+@media(max-width:900px){.wz{grid-template-columns:1fr}#wprevw{position:static}.tcards{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.tcards{grid-template-columns:1fr}.pt{grid-template-columns:minmax(0,1fr) 80px 80px}}
+</style>
+<section class="band"><div class="wrap">
+<h2 style="font-size:28px;line-height:1.15;margin-bottom:6px">指引式連桿分析：選系統、填 pivot、看曲線</h2>
+<div class="mut" style="margin-bottom:16px">所有座標以 BB 中心為原點，x 向前為正、y 向上為正，單位 mm，全部取 top-out（避震器完全伸展）時的位置。可直接從 NX 草圖量取。</div>
+<ol class="steps" id="wsteps"></ol>
+<div class="wz">
+<div id="wform"></div>
+<div id="wprevw"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b id="wptitle">預覽</b><span class="row"><button type="button" data-wv="zoom">後段放大</button><button type="button" data-wv="full">含前輪</button></span></div>
+<div class="fig" id="wprev"><svg id="wsvg" role="img" aria-label="連桿預覽"></svg></div>
+<div class="mut" id="wpnote" style="margin-top:6px"></div></div>
+</div>
+</div></section>
+<section class="band" id="wresult" style="background:var(--soft)" hidden><div class="wrap">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">分析結果</h2><span class="row"><button type="button" id="wpin">📌 釘選為比較曲線</button><label class="chk"><input type="checkbox" id="wgg"> 疊加 GG（連桿模擬分頁目前版本）</label></span></div>
+<div class="pins" id="wpins" style="margin:8px 0"></div>
+<div class="kpi" id="wkpi"></div>
+<h3 style="margin:18px 0 0;font-size:19px">工程評價</h3><div class="mut" style="font-size:13px">依設計目標（第 5 步）套用經驗判準，判準為一般設計參考範圍，非 GG 內部規範。</div><div id="weval"></div><h3 style="margin:22px 0 8px;font-size:19px">性能曲線</h3>
+<div class="legend" id="wleg"></div>
+<div class="charts">
+<div class="card"><h3>Leverage Ratio [mm/mm]</h3><div class="fig"><svg id="w1"></svg></div></div>
+<div class="card"><h3>Anti-squat [%] <span class="mut" id="wgear"></span></h3><div class="fig"><svg id="w2"></svg></div></div>
+<div class="card"><h3>Anti-rise [%]</h3><div class="fig"><svg id="w3"></svg></div></div>
+<div class="card"><h3>Chain growth [mm]</h3><div class="fig"><svg id="w4"></svg></div></div>
+<div class="card" style="grid-column:1/-1"><h3>Rear wheel path：後軸水平位移 [mm]</h3><div class="fig"><svg id="w5"></svg></div></div>
+</div>
+<details style="margin-top:20px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center"><b>匯出／匯入參數（JSON）</b></summary>
+<textarea id="wjson" aria-label="參數 JSON"></textarea>
+<div class="row" style="margin-top:8px"><button type="button" id="wcopy">複製</button><button type="button" id="wload">從上方文字載入</button><span class="mut" id="wjmsg"></span></div>
+</details>
+</div></section>
+</div>
+<div id="view-reverse" hidden>
+<style>
+.rv{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;align-items:start}
+.src{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.drop{border:2px dashed var(--rule);border-radius:12px;display:grid;place-items:center;text-align:center;padding:18px;min-height:150px;cursor:pointer;background:var(--soft)}
+.drop.over{border-color:var(--ink)}.drop img{max-width:100%;max-height:120px;border-radius:6px}
+.fld{display:grid;gap:4px;font-size:13px;color:var(--mut);margin-bottom:10px}
+.fld input,.fld select{border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px 10px;min-height:44px;font-size:16px}
+#rvfig{position:relative;border:1px solid var(--rule);border-radius:12px;background:var(--soft);overflow:hidden;touch-action:none}
+#rvsvg{display:block;width:100%;height:auto;max-height:70vh}
+.plist{display:grid;gap:4px;max-height:420px;overflow:auto;padding-right:4px}
+.pr{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;font-size:14px;cursor:pointer;background:var(--bg);min-height:44px}
+.pr[aria-current=true]{border-color:#e0475a;box-shadow:0 0 0 2px #e0475a33}
+.pr i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}.pr i.set{background:var(--ink)}
+.pr small{color:var(--mut);font-variant-numeric:tabular-nums}
+.aib{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rspec{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px}
+#rvai{font-size:14px;white-space:pre-wrap;line-height:1.5}
+@media(max-width:900px){.rv,.src{grid-template-columns:1fr}}
+</style>
+<section class="band"><div class="wrap">
+<h2 style="font-size:28px;line-height:1.15;margin-bottom:6px">逆向分析：從照片、網址或型號重建連桿</h2>
+<div class="mut" style="margin-bottom:16px">Claude 會先判斷避震系統類別、估出規格與 pivot 位置；你在照片上拖曳校正後，就能產生連桿動畫、性能曲線與工程評價。照片請用正側面、整台車入鏡的車款照（傳動側或非傳動側皆可）。</div>
+<div class="src">
+<label class="drop" id="rvdrop" for="rvfile"><div id="rvdropin"><b>拖放或點選上傳車款側視照片</b><br><span class="mut">JPG / PNG / WebP，照片只會在你按「AI 辨識」時傳給 Claude</span></div></label>
+<input type="file" id="rvfile" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+<div>
+<label class="fld">車款網址（只用網址文字辨識型號，頁面無法開啟網址）<input id="rvurl" placeholder="https://www.example.com/bikes/model-2027" inputmode="url"></label>
+<label class="fld">型號／年份<input id="rvmodel" placeholder="例如 Orbea Wild LT 2027、Specialized Levo 4"></label>
+<div class="row"><button type="button" class="aib" id="rvgo">✦ AI 辨識並估算 pivot</button><button type="button" id="rvmanual">手動標點</button><button type="button" id="rvclear">清除</button></div>
+<div class="msg" id="rvstat"></div>
+</div></div>
+</div></section>
+
+<section class="band" style="background:var(--soft);padding-top:24px" id="rvwork" hidden><div class="wrap">
+<div class="rv">
+<div>
+<div class="row" style="justify-content:space-between;margin-bottom:6px"><b id="rvtitle">標點與校正</b><span class="mut" id="rvhint"></span></div>
+<div id="rvfig"><svg id="rvsvg" role="img" aria-label="照片與 pivot 標點"></svg></div>
+<div id="rvanim" hidden>
+<div class="row" style="margin-top:10px"><button type="button" id="rvplay">▶ 播放</button><button type="button" id="rvsag">跳到 sag</button><label class="chk"><input type="checkbox" id="rvlines" checked> IC 與作用線</label><label class="chk"><input type="checkbox" id="rvphoto" checked> 顯示照片</label></div>
+<div class="row" style="justify-content:space-between"><span class="mut">後輪垂直行程</span><b id="rvxv">0 mm</b></div><input type="range" id="rvx" min="0" max="150" value="0" aria-label="行程">
+</div>
+</div>
+<div>
+<div class="fld">避震系統類別<select id="rvtype"></select></div>
+<div id="rvopts"></div>
+<div class="mut" style="font-size:13px;margin:6px 0">點選清單中的點，再到照片上點一下放置；已放置的點可以直接拖曳。BB、後軸、前軸用來校正比例與角度。</div>
+<div class="plist" id="rvpts"></div>
+<h3 style="font-size:15px;margin:16px 0 6px">規格（校正與分析用）</h3>
+<div class="rspec" id="rvspec"></div>
+<div class="msg" id="rvchk"></div>
+<div class="row" style="margin-top:10px"><button type="button" class="aib" id="rvrun">產生動畫與曲線 →</button><button type="button" id="rvtowiz">送到指引式分析</button></div>
+<details style="margin-top:12px" open><summary style="cursor:pointer;min-height:36px"><b>Claude 的辨識說明</b></summary><div id="rvai" class="mut">尚未辨識。</div></details>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="rvres" hidden><div class="wrap">
+<h2 style="margin:0 0 6px">逆向分析結果 · <span id="rvname"></span></h2>
+<div class="mut" style="font-size:13px">由照片標點與公開規格推估，誤差主要來自照片透視、標點精度與規格假設；適合比較設計取向，不等同原廠數據。</div>
+<div class="kpi" id="rvkpi"></div>
+<h3 style="margin:18px 0 0;font-size:19px">工程評價</h3><div id="rveval"></div>
+<h3 style="margin:22px 0 8px;font-size:19px">性能曲線</h3>
+<div class="legend" id="rvleg"></div>
+<div class="charts">
+<div class="card"><h3>Leverage Ratio [mm/mm]</h3><div class="fig"><svg id="r1"></svg></div></div>
+<div class="card"><h3>Anti-squat [%] <span class="mut" id="rvgear"></span></h3><div class="fig"><svg id="r2"></svg></div></div>
+<div class="card"><h3>Anti-rise [%]</h3><div class="fig"><svg id="r3"></svg></div></div>
+<div class="card"><h3>Chain growth [mm]</h3><div class="fig"><svg id="r4"></svg></div></div>
+<div class="card" style="grid-column:1/-1"><h3>Rear wheel path：後軸水平位移 [mm]</h3><div class="fig"><svg id="r5"></svg></div></div>
+</div>
+</div></section>
+</div>

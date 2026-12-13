@@ -2792,3 +2792,67 @@ html:has(.market-filter-dialog[open]){overflow:hidden}
   .market-controls-row .market-search{grid-column:1/-1;min-width:0}
   .market-controls-row .market-select{min-width:0;width:100%}
 }
+
+/* ==========================================================================
+   Module 10: MTB Linkage Simulator (embedded tools/linkage-simulator)
+   ========================================================================== */
+
+.linkage-tab-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.linkage-tab-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+
+.linkage-tab-card h3 {
+  margin: 4px 0 6px;
+  font-size: 0.95rem;
+}
+
+.linkage-tab-card p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.linkage-frame-wrap {
+  padding: 0;
+  overflow: hidden;
+}
+
+.linkage-frame {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 150px);
+  min-height: 680px;
+  border: 0;
+  background: #ffffff;
+}
+
+[data-theme="dark"] .linkage-frame {
+  background: #101418;
+}
+
+@media (max-width: 1100px) {
+  .linkage-tab-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .linkage-tab-cards {
+    grid-template-columns: 1fr;
+  }
+  .linkage-frame {
+    height: calc(100vh - 120px);
+    min-height: 560px;
+  }
+}

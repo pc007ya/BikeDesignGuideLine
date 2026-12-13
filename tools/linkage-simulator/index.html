@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MTB 連桿性能曲線模擬器</title>
+<meta name="claude:search" content="An interactive mountain-bike rear suspension simulator for a dual short-link (Maestro style) layout. Engineers edit pivot coordinates and link lengths per version and instantly see leverage ratio, anti-squat, anti-rise and chain growth curves, with an animated linkage drawing and a travel slider. It also has a guided analysis wizard and a photo-based reverse engineering tab that estimates pivots from a bike picture. Similar to Linkage design software or a kinematics calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: engineering review sheet — calm, exact, data first
+   IDEA: a kinematics check plot from the pivot layout review, live
+   PICTURE: the linkage drawn to scale moving through its travel, beside the leverage curve
+   COLOUR+TYPE: white / ink #101418, slate rules, one yellow slab for the live readout; Manrope + Noto Sans TC
+   LAYOUT: figure-first: linkage + key numbers, then four curves, then the editable pivot table and assumptions */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#e9edf2);--mut:light-dark(#5b6673,#96a1ad);--rule:light-dark(#dfe3e8,#2a323b);--soft:light-dark(#f4f6f8,#171d24);--hi:#ffd84a;--frame:light-dark(#2e3843,#8d9aa8);--fork:light-dark(#b8c0c9,#59636e);--tire:light-dark(#c9cfd6,#3a434d);--hiink:#101418}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.1;margin:0 0 6px;text-wrap:balance}h2{font-size:21px;margin:0 0 12px}
+.mut{color:var(--mut);font-size:14px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+pre,.scroll{overflow-x:auto}
+input,select,button{font:inherit;font-size:16px;color:inherit}
+button{background:var(--soft);border:1px solid var(--rule);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}button:hover{border-color:var(--mut)}
+:focus-visible{outline:2px solid #2f6fe0;outline-offset:2px}
+
+.evsum{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:6px 0 4px;font-size:14px;font-weight:600}.evsum i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.evg{font-size:15px;margin:18px 0 8px}.evl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.evi{border:1px solid var(--rule);border-left:4px solid;border-radius:10px;padding:10px 12px;background:var(--bg)}.ev-ok{border-left-color:#1b9e77}.ev-note{border-left-color:#d98e04}.ev-warn{border-left-color:#d6336c}
+.evh{display:flex;justify-content:space-between;gap:8px;align-items:center}.evb{color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;flex:none}
+.evv{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;margin:4px 0}.evv span{display:block;font-size:12px;font-weight:400;color:var(--mut)}
+.evi p{margin:4px 0 0;font-size:14px;line-height:1.5}.evi .evt{color:var(--mut);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+#lkfig{min-height:460px;border:1px solid var(--rule);border-radius:12px;background:var(--soft)}
+.ctl{display:grid;gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.slab{background:var(--hi);color:var(--hiink);border-radius:12px;padding:16px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+.slab b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}
+.slab span{font-size:13px}
+input[type=range]{width:100%;accent-color:#101418;height:44px}
+select{min-height:44px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:0 10px}
+label.ck{display:flex;gap:8px;align-items:center;font-size:14px;min-height:32px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:860px){.hero{grid-template-columns:1fr}#lkfig{min-height:360px}}
+</style>
+<header class="band" style="padding-bottom:8px"><div class="wrap">
+<h1>MTB 連桿性能曲線模擬器</h1>
+<div class="mut">GGTA_MY25 Elite · Maestro 雙短連桿 · 依 <i>V9_check_Fedde.pptx</i> 的 Pivot Layout Review 參數建立（座標原點 = BB，單位 mm）</div>
+</div></header>
+<style>
+.tabs{display:flex;overflow-x:auto;gap:4px;border-bottom:1px solid var(--rule);padding:0 max(4vw,16px);position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs a{flex:none;padding:12px 16px;min-height:44px;text-decoration:none;color:var(--mut);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+</style>
+<nav class="tabs"><a href="#sim" data-tab="sim">連桿模擬</a><a href="#compare" data-tab="compare">競品分析：Orbea Wild LT</a><a href="#guide" data-tab="guide">指引式連桿分析</a><a href="#reverse" data-tab="reverse">逆向分析</a></nav>
+<div id="view-sim">
+<section class="band" style="padding-top:12px"><div class="wrap hero">
+<div><div class="fig" id="lkfig"><svg id="lk" role="img" aria-label="連桿機構示意圖"></svg></div>
+<div class="mut" style="margin-top:6px">車架外形依 GGMY27 量產幾何繪製（示意，非 CAD），連桿依 PPT pivot 計算。實線＝目前行程位置；淡線＝top-out。黃點＝瞬心 IC，虛線＝anti-squat / anti-rise 作用線。</div></div>
+<div class="ctl">
+<div class="row"><button type="button" data-view="full">整車</button><button type="button" data-view="zoom">連桿放大</button>
+<label for="gsz" class="mut">尺寸</label><select id="gsz"><option>S</option><option>M</option><option>L</option><option>XL</option></select>
+<label for="gfc" class="mut">Flip-chip</label><select id="gfc"><option value="0">Low</option><option value="1">Mid</option><option value="2">High</option></select></div>
+<div class="row"><label for="act" class="mut">檢視版本</label><select id="act"></select><button id="play" type="button">▶ 播放</button></div>
+<div><div class="row" style="justify-content:space-between"><span class="mut">後輪垂直行程</span><b id="tv" style="font-variant-numeric:tabular-nums">0 mm</b></div>
+<input type="range" id="tr" min="0" max="150" step="1" value="0" aria-label="後輪行程"></div>
+<div class="slab" id="slab"></div>
+<div class="row"><label for="crsel" class="mut">前齒盤</label><select id="crsel"></select><label for="cogsel" class="mut">後飛輪</label><select id="cogsel"></select><span class="mut" id="gearinfo"></span></div>
+<div class="row sagrow"><label class="ck"><input type="checkbox" id="showSag" checked> 標示 sag 參考線</label><label class="ck">Sag <input id="sagp" inputmode="decimal" aria-label="Sag 百分比" style="width:64px;min-height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:4px 8px;text-align:right"> % 避震器行程</label><span class="mut" id="sagmm"></span><button type="button" id="tosag">跳到 sag</button></div>
+<div class="row"><label class="ck"><input type="checkbox" id="showLines" checked> 顯示 IC 與作用線</label><label class="ck"><input type="checkbox" id="showPath" checked> 顯示軸心軌跡</label></div>
+<div class="row"><label class="ck"><input type="checkbox" id="showF"> 標示連桿受力方向</label><label class="ck">後輪垂直荷重 <input id="wn" inputmode="decimal" aria-label="後輪荷重" style="width:84px;min-height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:4px 8px;text-align:right"> N</label></div>
+<div id="fpanel"></div>
+<div id="warn" class="mut"></div>
+</div></div></section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--mut);font-size:13px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>版本比較摘要</h2>
+<div class="scroll"><table id="sum"></table></div>
+<div class="mut" style="margin-top:6px">漸進率 = (LR<sub>start</sub> − LR<sub>end</sub>) / LR<sub>start</sub>；sag 欄位取避震器行程 <span id="sagl"></span>% 對應的後輪行程。</div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">工程評價 · <span id="evname"></span></h2>
+<span class="row"><label for="evuse" class="mut">設計目標</label><select id="evuse"></select><label for="evspr" class="mut">避震器</label><select id="evspr"><option value="air">氣壓</option><option value="coil">彈簧</option></select></span></div>
+<div class="mut" style="font-size:13px">避震器規格以量產 185×55 檢核；判準為一般設計參考範圍，非 GG 內部規範。</div>
+<div id="simeval"></div>
+</div></section>
+
+<style>
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.card h3{font-size:16px;margin:0 0 4px}.card .fig{min-height:300px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-bottom:12px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;margin-right:6px;vertical-align:4px}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.45;box-shadow:0 4px 14px #0002;display:none;white-space:nowrap;z-index:2}
+@media(max-width:760px){.charts{grid-template-columns:1fr}}
+</style>
+<section class="band" style="background:var(--soft)"><div class="wrap">
+<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">性能曲線</h2>
+<label class="ck"><input type="checkbox" id="showRef" checked> 疊加 PPT 原始曲線（Linkage 軟體讀值，虛線）</label></div>
+<div class="legend" id="leg"></div>
+<div class="charts">
+<div class="card"><h3>Leverage Ratio [mm/mm]</h3><div class="fig"><svg id="c1"></svg></div></div>
+<div class="card"><h3>Anti-squat [%] <span class="mut" id="gearl"></span></h3><div class="fig"><svg id="c2"></svg></div></div>
+<div class="card"><h3>Anti-rise [%]</h3><div class="fig"><svg id="c3"></svg></div></div>
+<div class="card"><h3>Chain growth [mm]（上鏈段長度變化）</h3><div class="fig"><svg id="c4"></svg></div></div>
+<div class="card" style="grid-column:1/-1"><h3>Rear wheel path：後軸水平位移 [mm]（＋向前、−向後）</h3><div class="fig"><svg id="c5"></svg></div></div>
+</div></div></section>
+
+<style>
+.ed input{width:78px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);padding:6px 6px;text-align:right;min-height:38px}
+.ed input.nm{width:150px;text-align:left}.ed td{padding:5px 4px}
+.ed input[type=color]{width:38px;padding:2px}.ed input[type=checkbox]{width:20px;height:20px;min-height:0}
+.ed button{min-height:36px;padding:4px 10px;font-size:14px}
+.asm{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 18px}
+.asm label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.asm input{border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:8px 10px;min-height:44px;text-align:right}
+</style>
+<section class="band"><div class="wrap" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px;align-items:start" id="geowrap">
+<div><h2>整車幾何 · GGTA_MY27</h2>
+<div class="mut" style="margin-bottom:8px">SyncDrive Pro 4 · 120Nm · 2026 年 10 月發表的 2027 年式。數值取自 GG 官網幾何表，隨上方尺寸與 flip-chip 切換。</div>
+<table><tbody id="geo"></tbody></table></div>
+<div><h2>與 PPT 擬合值的對照</h2><p id="cmp"></p>
+<p class="mut">PPT 的 pivot 表標註 Flip-chip = MID，所以 Low / High 只改變整車外形與軸距，連桿 pivot 不變（PPT 沒有提供其他 flip-chip 位置的 pivot 座標）。</p>
+<button type="button" id="prod">套用量產後軸（CS 443 / BB drop）＋避震器 185×55</button>
+<p class="mut">套用後 LR 曲線會偏離 PPT 中 James 的曲線，可用來檢視 V9 到量產版之間的差異；按「還原 PPT 預設值」回到擬合值。</p>
+<p class="mut">來源：GGMY27 官方幾何表（來源已匿名）</p></div>
+</div></section>
+<style>@media(max-width:860px){#geowrap{grid-template-columns:1fr!important}}</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Pivot 參數（可直接修改，曲線即時更新）</h2>
+<div class="mut" style="margin-bottom:10px">欄位對應 PPT 第 1 頁表格：① ST Pivot　② Low Link − Front　③ Low Link 長度　④ CS to SS　⑤–⑦ Top Link 夾角與兩邊長。小數逗點（例如 209,8）也可輸入。</div>
+<div class="scroll ed"><table id="ver"></table></div>
+<div class="row" style="margin-top:10px"><button id="addv" type="button">＋ 新增版本（複製目前檢視版本）</button><button id="reset" type="button">還原 PPT 預設值</button></div>
+
+<h2 style="margin-top:34px">共用假設（PPT 未提供，已擬合到 V9 (James) 曲線）</h2>
+<div class="asm" id="asm"></div>
+<label class="ck" style="margin-top:10px"><input type="checkbox" id="seConc"> 避震器下眼與 LowLink_F 同心（依 PPT 示意圖）</label>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap" style="max-width:860px">
+<h2>計算方式與限制</h2>
+<p><b>機構模型：</b>車架固定，上連桿繞 ST Pivot 旋轉；上連桿為三角形（TopLink_R 邊接後上 pivot、TopLink_F 邊接避震器上眼，兩邊夾角 = TopLink_A）。下連桿由 LowLink_F 出發，後端與上連桿後 pivot 以 CS–SS 距離閉合成剛性後三角。後輪軸位置以 top-out 座標固定（即固定 chainstay 長與 BB drop），top-out 姿態由避震器全長決定。</p>
+<p><b>曲線定義：</b>Leverage ratio = d(後輪垂直行程) / d(避震器長度)。Anti-squat：鏈條上鏈段延長線與「後軸–IC 線」交點，自後輪接地點連線到前輪接地點垂線上的高度 ÷ 重心高。Anti-rise：後輪接地點經 IC 的連線在前輪垂線上的高度 ÷ 重心高。Chain growth 為大盤與飛輪上鏈段切線長度變化。Rear wheel path 為後軸相對 top-out 的水平位移。</p>
+<p><b>連桿受力：</b>只在後輪接地點施加垂直荷重（不含鏈條力、煞車力、摩擦與慣性），以靜力平衡求解：下連桿為二力桿；後三角三力平衡求出上連桿後 pivot 力；上連桿再以力矩平衡求出避震器力與 ST pivot 反力。箭頭為「作用在後三角／上連桿上的力」，避震器力應約等於 輪荷 × LR，可作為檢核。</p>
+<p><b>擬合結果：</b>以 V9 (James) 的 LR / AS / AR 三條曲線反推出後軸 (−455.3, 13.5)、避震器全長 186.5 mm（行程約 55 mm，與量產 185×55 吻合）、重心高 1148 mm（後輪 27.5″、軸距 1237 mm）。James 的 LR 誤差 &lt; 0.02、AS 誤差約 ±1.5%；AR 後段偏高約 2%。</p>
+<p><b>已知差異：</b>PPT 中 V9-2 (Fedde) 的 LR 比 James 低約 0.06，但本模型在「共用相同後軸與避震器全長」的假設下算出 Fedde 反而略高。這代表 Linkage 檔裡兩版的後軸位置、避震器安裝點或 top-out 定義應該不同，只靠表格的 7 個 pivot 參數無法還原。若補上各版本的後軸座標、避震器眼距與下眼座標，模擬即可對齊。</p>
+</div></section>
+</div>
+<div id="view-compare" hidden>
+<style>
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0 8px}
+.kpi div{border:1px solid var(--rule);border-radius:12px;padding:12px 14px}.kpi b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}.kpi span{font-size:13px;color:var(--mut)}
+.kpi .hl{background:var(--hi);color:var(--hiink);border-color:var(--hi)}.kpi .hl span{color:var(--hiink)}
+.vs td,.vs th{text-align:left;white-space:normal}.vs td:nth-child(2),.vs th:nth-child(2){color:#1f5fd6}.vs td:nth-child(3),.vs th:nth-child(3){color:#c2410c}
+.note{border-left:3px solid var(--hi);padding:6px 12px;background:var(--soft);font-size:14px;margin:12px 0}
+@media(max-width:760px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band"><div class="wrap">
+<h2 style="font-size:28px;line-height:1.15;margin-bottom:6px">Orbea Wild LT 比 GGTA_MY27 更漸進，anti-squat 在 sag 後下降得更多</h2>
+<div class="mut">競品：Orbea Wild LT 2027（DJI Avinox M2S，150Nm 峰值）· 本案：GGTA_MY27（SyncDrive Pro 4，120Nm）</div>
+<div class="kpi" id="ckpi"></div>
+<style>.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.duo .fig{min-height:340px;border:1px solid var(--rule);border-radius:12px;background:var(--soft)}.duo h3{font-size:15px;margin:0 0 6px}
+@media(max-width:860px){.duo{grid-template-columns:1fr}}</style>
+<h2 style="margin-top:22px">連桿作動對照</h2>
+<div class="duo">
+<div><h3 style="color:#1f5fd6">GGTA_MY27 · <span class="mut">Maestro 雙短連桿</span></h3><div class="fig"><svg id="gk" role="img" aria-label="GG 連桿動畫"></svg></div></div>
+<div><h3 style="color:#c2410c">Orbea Wild LT · <span class="mut">單樞紐＋同軸後軸 pivot（推估）</span></h3><div class="fig"><svg id="ok" role="img" aria-label="Orbea 連桿動畫"></svg></div></div>
+</div>
+<div class="duo" style="margin-top:14px;align-items:start">
+<div class="ctl">
+<div class="row"><button type="button" data-cview="full">整車</button><button type="button" data-cview="zoom">連桿放大</button><button type="button" id="cplay">▶ 播放</button><button type="button" id="ctosag">跳到 30% sag</button></div>
+<div><div class="row" style="justify-content:space-between"><span class="mut">行程（兩台同步，以各自全行程的 % 表示）</span><b id="ctv">30%</b></div>
+<input type="range" id="ct" min="0" max="100" step="1" value="30" aria-label="行程百分比"></div>
+<div class="row"><label class="ck"><input type="checkbox" id="cshowL" checked> 顯示 Orbea IC 與作用線</label><label class="ck"><input type="checkbox" id="cpath" checked> 顯示 Orbea 軸心軌跡</label></div>
+<div class="mut">GG 圖的 IC、受力箭頭、軌跡顯示設定沿用「連桿模擬」分頁。</div>
+</div>
+<div class="scroll"><table id="cro"></table></div>
+</div>
+<div class="row" style="margin:6px 0 4px"><span class="mut">X 軸</span><button type="button" data-cx="mm" aria-pressed="true">行程 mm</button><button type="button" data-cx="pct" aria-pressed="false">行程 %</button><span class="mut">GG 曲線取「連桿模擬」分頁目前檢視的版本（<span id="cver"></span>）</span></div>
+<div class="legend" id="cleg"></div>
+<div class="charts">
+<div class="card"><h3>Leverage Ratio [mm/mm]</h3><div class="fig"><svg id="k1"></svg></div></div>
+<div class="card"><h3>Anti-squat [%]</h3><div class="fig"><svg id="k2"></svg></div></div>
+<div class="card"><h3>Anti-rise [%]</h3><div class="fig"><svg id="k3"></svg></div></div>
+<div class="card"><h3>重點解讀</h3><div id="cread" style="font-size:15px"></div></div>
+</div>
+<div class="note"><b>Orbea 的機構是推估的，不是原廠 pivot 座標。</b>架構依公開資料（連桿驅動單樞紐＋同軸後軸 pivot、rocker 驅動避震器、205×65、170 mm、CS 448、BB drop 28），pivot 位置以最小平方法擬合到 Blister 公布的特徵值：LR 約 3.2→2.2（約 31% 漸進）、anti-squat 約 110%→略低於 50%、anti-rise 約 60% 且平坦。擬合出的避震器為 205.0×65.7。Orbea 的 anti-squat / anti-rise 用與 GG 相同的齒比與重心高計算；Blister 沒有公布它的假設，所以絕對值只供參考。動畫中的車架外形為示意（頭管長以 110 mm 假設）。</div>
+</div></section>
+<section class="band" style="background:var(--soft)"><div class="wrap">
+<h2>規格與幾何對照（M 號）</h2>
+<div class="scroll"><table class="vs"><thead><tr><th>項目</th><th>GGTA_MY27</th><th>Orbea Wild LT 2027</th></tr></thead><tbody id="cspec"></tbody></table></div>
+<p class="mut" style="margin-top:12px">來源：GG 官網幾何與規格；Orbea Wild LT 規格（orbea.com）、Blister First Look、The Loam Wolf、EMTB Forums 幾何表（slack 設定）。</p>
+<p class="mut">
+<a href="https://blisterreview.com/gear-reviews/orbea-wild-lt">Blister – First Look: Orbea Wild LT</a> ·
+<a href="https://theloamwolf.com/features/dissected/the-orbea-wild-lt-reimagined/">The Loam Wolf – Wild LT Reimagined</a> ·
+<a href="https://www.orbea.com/en-gb/wild-m-team">Orbea – Wild M-Team</a> ·
+<a href="https://www.emtbforums.com/posts/700692/">EMTB Forums – Wild LT geometry</a> ·
+GGTA_MY27 官方規格（來源已匿名）</p>
+</div></section>
+</div>
+<div id="view-guide" hidden>
+<style>
+.wz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;padding:0;list-style:none}
+.steps button{min-height:38px;padding:4px 12px;font-size:14px;border-radius:999px}
+.steps button[aria-current=step]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps button.done::before{content:"✓ ";color:#1b9e77}
+.steps button[aria-current=step].done::before{color:var(--hi)}
+.tcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tcard{display:grid;gap:4px;text-align:left;padding:10px;border-radius:12px;min-height:0;background:var(--bg)}
+.tcard[aria-pressed=true]{border:2px solid var(--ink);background:var(--soft)}
+.tcard svg{width:100%;height:120px;display:block}.tcard b{font-size:15px}.tcard span{font-size:13px;color:var(--mut);line-height:1.4}
+.pt{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+.pt label{font-size:14px}.pt small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35}
+.pt input,.sc input,.wz select{width:100%;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:8px;min-height:42px;text-align:right}
+.pt input.bad,.sc input.bad{border-color:#e0475a;background:light-dark(#fff1f2,#3a1d22)}
+.sc{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:8px;font-size:12px;color:var(--mut);padding-top:6px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.nav .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.msg{font-size:14px;margin-top:10px}.msg.err{color:#c0262d}.msg.ok{color:#1b7a5a}
+#wprevw{position:sticky;top:64px}#wprev{min-height:420px;border:1px solid var(--rule);border-radius:12px;background:var(--soft)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:40px}
+.pins{display:flex;flex-wrap:wrap;gap:6px}.pins span{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--rule);border-radius:999px;padding:2px 4px 2px 10px;font-size:13px}
+.pins button{min-height:28px;padding:0 8px;border-radius:999px;font-size:12px}
+textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:inherit;padding:8px}
+@media(max-width:900px){.wz{grid-template-columns:1fr}#wprevw{position:static}.tcards{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.tcards{grid-template-columns:1fr}.pt{grid-template-columns:minmax(0,1fr) 80px 80px}}
+</style>
+<section class="band"><div class="wrap">
+<h2 style="font-size:28px;line-height:1.15;margin-bottom:6px">指引式連桿分析：選系統、填 pivot、看曲線</h2>
+<div class="mut" style="margin-bottom:16px">所有座標以 BB 中心為原點，x 向前為正、y 向上為正，單位 mm，全部取 top-out（避震器完全伸展）時的位置。可直接從 NX 草圖量取。</div>
+<ol class="steps" id="wsteps"></ol>
+<div class="wz">
+<div id="wform"></div>
+<div id="wprevw"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b id="wptitle">預覽</b><span class="row"><button type="button" data-wv="zoom">後段放大</button><button type="button" data-wv="full">含前輪</button></span></div>
+<div class="fig" id="wprev"><svg id="wsvg" role="img" aria-label="連桿預覽"></svg></div>
+<div class="mut" id="wpnote" style="margin-top:6px"></div></div>
+</div>
+</div></section>
+<section class="band" id="wresult" style="background:var(--soft)" hidden><div class="wrap">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">分析結果</h2><span class="row"><button type="button" id="wpin">📌 釘選為比較曲線</button><label class="chk"><input type="checkbox" id="wgg"> 疊加 GG（連桿模擬分頁目前版本）</label></span></div>
+<div class="pins" id="wpins" style="margin:8px 0"></div>
+<div class="kpi" id="wkpi"></div>
+<h3 style="margin:18px 0 0;font-size:19px">工程評價</h3><div class="mut" style="font-size:13px">依設計目標（第 5 步）套用經驗判準，判準為一般設計參考範圍，非 GG 內部規範。</div><div id="weval"></div><h3 style="margin:22px 0 8px;font-size:19px">性能曲線</h3>
+<div class="legend" id="wleg"></div>
+<div class="charts">
+<div class="card"><h3>Leverage Ratio [mm/mm]</h3><div class="fig"><svg id="w1"></svg></div></div>
+<div class="card"><h3>Anti-squat [%] <span class="mut" id="wgear"></span></h3><div class="fig"><svg id="w2"></svg></div></div>
+<div class="card"><h3>Anti-rise [%]</h3><div class="fig"><svg id="w3"></svg></div></div>
+<div class="card"><h3>Chain growth [mm]</h3><div class="fig"><svg id="w4"></svg></div></div>
+<div class="card" style="grid-column:1/-1"><h3>Rear wheel path：後軸水平位移 [mm]</h3><div class="fig"><svg id="w5"></svg></div></div>
+</div>
+<details style="margin-top:20px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center"><b>匯出／匯入參數（JSON）</b></summary>
+<textarea id="wjson" aria-label="參數 JSON"></textarea>
+<div class="row" style="margin-top:8px"><button type="button" id="wcopy">複製</button><button type="button" id="wload">從上方文字載入</button><span class="mut" id="wjmsg"></span></div>
+</details>
+</div></section>
+</div>
+<div id="view-reverse" hidden>
+<style>
+.rv{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;align-items:start}
+.src{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.drop{border:2px dashed var(--rule);border-radius:12px;display:grid;place-items:center;text-align:center;padding:18px;min-height:150px;cursor:pointer;background:var(--soft)}
+.drop.over{border-color:var(--ink)}.drop img{max-width:100%;max-height:120px;border-radius:6px}
+.fld{display:grid;gap:4px;font-size:13px;color:var(--mut);margin-bottom:10px}
+.fld input,.fld select{border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px 10px;min-height:44px;font-size:16px}
+#rvfig{position:relative;border:1px solid var(--rule);border-radius:12px;background:var(--soft);overflow:hidden;touch-action:none}
+#rvsvg{display:block;width:100%;height:auto;max-height:70vh}
+.plist{display:grid;gap:4px;max-height:420px;overflow:auto;padding-right:4px}
+.pr{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;font-size:14px;cursor:pointer;background:var(--bg);min-height:44px}
+.pr[aria-current=true]{border-color:#e0475a;box-shadow:0 0 0 2px #e0475a33}
+.pr i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}.pr i.set{background:var(--ink)}
+.pr small{color:var(--mut);font-variant-numeric:tabular-nums}
+.aib{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rspec{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px}
+#rvai{font-size:14px;white-space:pre-wrap;line-height:1.5}
+@media(max-width:900px){.rv,.src{grid-template-columns:1fr}}
+</style>
+<section class="band"><div class="wrap">
+<h2 style="font-size:28px;line-height:1.15;margin-bottom:6px">逆向分析：從照片、網址或型號重建連桿</h2>
+<div class="mut" style="margin-bottom:16px">Claude 會先判斷避震系統類別、估出規格與 pivot 位置；你在照片上拖曳校正後，就能產生連桿動畫、性能曲線與工程評價。照片請用正側面、整台車入鏡的車款照（傳動側或非傳動側皆可）。</div>
+<div class="src">
+<label class="drop" id="rvdrop" for="rvfile"><div id="rvdropin"><b>拖放或點選上傳車款側視照片</b><br><span class="mut">JPG / PNG / WebP，照片只會在你按「AI 辨識」時傳給 Claude</span></div></label>
+<input type="file" id="rvfile" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+<div>
+<label class="fld">車款網址（只用網址文字辨識型號，頁面無法開啟網址）<input id="rvurl" placeholder="https://www.example.com/bikes/model-2027" inputmode="url"></label>
+<label class="fld">型號／年份<input id="rvmodel" placeholder="例如 Orbea Wild LT 2027、Specialized Levo 4"></label>
+<div class="row"><button type="button" class="aib" id="rvgo">✦ AI 辨識並估算 pivot</button><button type="button" id="rvmanual">手動標點</button><button type="button" id="rvclear">清除</button></div>
+<div class="msg" id="rvstat"></div>
+</div></div>
+</div></section>
+
+<section class="band" style="background:var(--soft);padding-top:24px" id="rvwork" hidden><div class="wrap">
+<div class="rv">
+<div>
+<div class="row" style="justify-content:space-between;margin-bottom:6px"><b id="rvtitle">標點與校正</b><span class="mut" id="rvhint"></span></div>
+<div id="rvfig"><svg id="rvsvg" role="img" aria-label="照片與 pivot 標點"></svg></div>
+<div id="rvanim" hidden>
+<div class="row" style="margin-top:10px"><button type="button" id="rvplay">▶ 播放</button><button type="button" id="rvsag">跳到 sag</button><label class="chk"><input type="checkbox" id="rvlines" checked> IC 與作用線</label><label class="chk"><input type="checkbox" id="rvphoto" checked> 顯示照片</label></div>
+<div class="row" style="justify-content:space-between"><span class="mut">後輪垂直行程</span><b id="rvxv">0 mm</b></div><input type="range" id="rvx" min="0" max="150" value="0" aria-label="行程">
+</div>
+</div>
+<div>
+<div class="fld">避震系統類別<select id="rvtype"></select></div>
+<div id="rvopts"></div>
+<div class="mut" style="font-size:13px;margin:6px 0">點選清單中的點，再到照片上點一下放置；已放置的點可以直接拖曳。BB、後軸、前軸用來校正比例與角度。</div>
+<div class="plist" id="rvpts"></div>
+<h3 style="font-size:15px;margin:16px 0 6px">規格（校正與分析用）</h3>
+<div class="rspec" id="rvspec"></div>
+<div class="msg" id="rvchk"></div>
+<div class="row" style="margin-top:10px"><button type="button" class="aib" id="rvrun">產生動畫與曲線 →</button><button type="button" id="rvtowiz">送到指引式分析</button></div>
+<details style="margin-top:12px" open><summary style="cursor:pointer;min-height:36px"><b>Claude 的辨識說明</b></summary><div id="rvai" class="mut">尚未辨識。</div></details>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="rvres" hidden><div class="wrap">
+<h2 style="margin:0 0 6px">逆向分析結果 · <span id="rvname"></span></h2>
+<div class="mut" style="font-size:13px">由照片標點與公開規格推估，誤差主要來自照片透視、標點精度與規格假設；適合比較設計取向，不等同原廠數據。</div>
+<div class="kpi" id="rvkpi"></div>
+<h3 style="margin:18px 0 0;font-size:19px">工程評價</h3><div id="rveval"></div>
+<h3 style="margin:22px 0 8px;font-size:19px">性能曲線</h3>
+<div class="legend" id="rvleg"></div>
+<div class="charts">
+<div class="card"><h3>Leverage Ratio [mm/mm]</h3><div class="fig"><svg id="r1"></svg></div></div>
+<div class="card"><h3>Anti-squat [%] <span class="mut" id="rvgear"></span></h3><div class="fig"><svg id="r2"></svg></div></div>
+<div class="card"><h3>Anti-rise [%]</h3><div class="fig"><svg id="r3"></svg></div></div>
+<div class="card"><h3>Chain growth [mm]</h3><div class="fig"><svg id="r4"></svg></div></div>
+<div class="card" style="grid-column:1/-1"><h3>Rear wheel path：後軸水平位移 [mm]</h3><div class="fig"><svg id="r5"></svg></div></div>
+</div>
+</div></section>
+</div>
+<script>
+// Maestro dual-link kinematics (shared by page + node test)
+const K = (() => {
+  const P = (x, y) => [x, y], sub = (a, b) => [a[0] - b[0], a[1] - b[1]], add = (a, b) => [a[0] + b[0], a[1] + b[1]],
+    mul = (a, s) => [a[0] * s, a[1] * s], len = a => Math.hypot(a[0], a[1]), dist = (a, b) => len(sub(a, b)),
+    rad = d => d * Math.PI / 180;
+  function circ(p0, r0, p1, r1, ref) {
+    const d = dist(p0, p1), a = (r0 * r0 - r1 * r1 + d * d) / (2 * d), h2 = r0 * r0 - a * a;
+    if (h2 < 0 || !isFinite(d) || d === 0) return null;
+    const h = Math.sqrt(h2), u = mul(sub(p1, p0), 1 / d), m = add(p0, mul(u, a)), n = [-u[1], u[0]];
+    const s1 = add(m, mul(n, h)), s2 = sub(m, mul(n, h));
+    return dist(s1, ref) < dist(s2, ref) ? s1 : s2;
+  }
+  function inter(p1, d1, p2, d2) {
+    const det = d1[0] * -d2[1] - -d2[0] * d1[1];
+    if (Math.abs(det) < 1e-12) return null;
+    const r = sub(p2, p1), t = (r[0] * -d2[1] - -d2[0] * r[1]) / det;
+    return add(p1, mul(d1, t));
+  }
+  const toothR = T => 12.7 / (2 * Math.sin(Math.PI / T));
+  // upper chain run tangent between chainring (BB, rc) and cog (A, rg)
+  function chain(A, rc, rg) {
+    const D = len(A), ang = Math.atan2(A[1], A[0]), beta = Math.asin((rc - rg) / D);
+    let nr = ang + Math.PI / 2 - beta, nv = [Math.cos(nr), Math.sin(nr)];
+    if (nv[1] < 0) { nr = ang - Math.PI / 2 + beta; nv = [Math.cos(nr), Math.sin(nr)]; }
+    return { T1: mul(nv, rc), T2: add(A, mul(nv, rg)), L: Math.sqrt(D * D - (rc - rg) ** 2) };
+  }
+  // v: version pivots, a: shared assumptions
+  function simulate(v, a) {
+    const ST = [v.stx, v.sty], LF = [v.lfx, v.lfy], SE = a.seConc ? LF : [a.sex, a.sey];
+    const top = th => {
+      const R = add(ST, mul([Math.cos(th), Math.sin(th)], v.tlr)), q = th - rad(v.ang);
+      return { R, F: add(ST, mul([Math.cos(q), Math.sin(q)], v.tlf)) };
+    };
+    // 1) top-out pose from shock eye-to-eye
+    const f = th => dist(top(th).F, SE) - a.e2e;
+    let roots = [], N = 720, t0 = 0, t1 = 2 * Math.PI;
+    for (let i = 0; i < N; i++) {
+      let x0 = t0 + (t1 - t0) * i / N, x1 = t0 + (t1 - t0) * (i + 1) / N, f0 = f(x0), f1 = f(x1);
+      if (f0 * f1 < 0) { for (let k = 0; k < 60; k++) { const xm = (x0 + x1) / 2, fm = f(xm); if (f0 * fm <= 0) { x1 = xm; f1 = fm } else { x0 = xm; f0 = fm } } roots.push((x0 + x1) / 2); }
+    }
+    if (!roots.length) return { err: '避震器全長無法與上連桿幾何相容（找不到 top-out 位置）' };
+    // choose root whose shock eye sits above the lower eye and rear pivot is rearward
+    const ok = roots.filter(r => top(r).R[0] < ST[0]), pool = ok.length ? ok : roots;
+    pool.sort((p, q) => top(q).F[1] - top(p).F[1]);
+    let th0 = pool[0];
+    let tp = top(th0), L = circ(LF, v.ll, tp.R, v.csss, sub(LF, [v.ll, 0]));
+    if (!L) return { err: '下連桿 / CS–SS 長度在 top-out 無法閉合' };
+    const A0 = [a.ax, a.ay];
+    const e1 = mul(sub(tp.R, L), 1 / dist(tp.R, L)), e2 = [-e1[1], e1[0]], d = sub(A0, L);
+    const u = d[0] * e1[0] + d[1] * e1[1], w = d[0] * e2[0] + d[1] * e2[1];
+    const poseAt = (th, Lref) => {
+      const t = top(th), Lq = circ(LF, v.ll, t.R, v.csss, Lref);
+      if (!Lq) return null;
+      const g1 = mul(sub(t.R, Lq), 1 / dist(t.R, Lq)), g2 = [-g1[1], g1[0]];
+      return { R: t.R, F: t.F, L: Lq, A: add(add(Lq, mul(g1, u)), mul(g2, w)) };
+    };
+    // 2) sweep top-link rotation
+    let p = poseAt(th0, L); const y0 = p.A[1];
+    const s = poseAt(th0 + 1e-3, p.L).A[1] > y0 ? 2e-4 : -2e-4;
+    const raw = [p]; let th = th0, lock = false;
+    while (p.A[1] - y0 < a.travel + 1 && raw.length < 40000) {
+      th += s; const q = poseAt(th, p.L);
+      if (!q || q.A[1] <= p.A[1]) { lock = true; break; }
+      p = q; raw.push(p);
+    }
+    const WT = raw.map(q => q.A[1] - y0), n = Math.round(a.travel), out = [];
+    const maxT = WT[WT.length - 1];
+    let j = 0;
+    const rc = toothR(a.cr), rg = toothR(a.sprocket), gy = A0[1] - a.rw, c0 = chain(A0, rc, rg).L;
+    for (let i = 0; i <= n; i++) {
+      const x = a.travel * i / n; if (x > maxT) break;
+      while (j < WT.length - 2 && WT[j + 1] < x) j++;
+      const t = (x - WT[j]) / (WT[j + 1] - WT[j] || 1), lp = (k) => {
+        const P0 = raw[j][k], P1 = raw[j + 1][k]; return [P0[0] + (P1[0] - P0[0]) * t, P0[1] + (P1[1] - P0[1]) * t];
+      };
+      const A = lp('A'), Lp = lp('L'), R = lp('R'), F = lp('F');
+      const IC = inter(Lp, sub(Lp, LF), R, sub(R, ST)), cp = [A[0], A[1] - a.rw];
+      const ch = chain(A, rc, rg);
+      let as = NaN, ar = NaN, Pq = null;
+      if (IC) {
+        Pq = inter(ch.T1, sub(ch.T2, ch.T1), A, sub(IC, A));
+        if (Pq) as = (cp[1] + (Pq[1] - cp[1]) / (Pq[0] - cp[0]) * (a.fx - cp[0]) - gy) / a.hcg * 100;
+        ar = (cp[1] + (IC[1] - cp[1]) / (IC[0] - cp[0]) * (a.fx - cp[0]) - gy) / a.hcg * 100;
+      }
+      const growth = ch.L - c0;
+      out.push({ x, A, L: Lp, R, F, IC, P: Pq, T1: ch.T1, T2: ch.T2, cp, sl: dist(F, SE), as, ar, growth, path: A[0] - A0[0], kick: growth / rc * 180 / Math.PI });
+    }
+    for (let i = 0; i < out.length; i++) {
+      const a0 = out[Math.max(0, i - 1)], a1 = out[Math.min(out.length - 1, i + 1)];
+      out[i].lr = -(a1.x - a0.x) / (a1.sl - a0.sl);
+    }
+    return { pts: out, ST, LF, SE, A0, gy, rc, rg, lock, maxT, stroke: out[0].sl - out[out.length - 1].sl, e2e: out[0].sl };
+  }
+  return { simulate, toothR };
+})();
+</script>
+<script>
+// Generic planar rear-suspension solver: single pivot / linkage-driven single pivot / Horst 4-bar / dual short link
+const WK = (() => {
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], add = (a, b) => [a[0] + b[0], a[1] + b[1]], mul = (a, k) => [a[0] * k, a[1] * k], L = a => Math.hypot(a[0], a[1]);
+  const rot = (v, t) => [v[0] * Math.cos(t) - v[1] * Math.sin(t), v[0] * Math.sin(t) + v[1] * Math.cos(t)];
+  function circ(p0, r0, p1, r1, ref) { const d = L(sub(p1, p0)), a = (r0 * r0 - r1 * r1 + d * d) / (2 * d), h2 = r0 * r0 - a * a; if (h2 < 0 || !d) return null; const h = Math.sqrt(h2), u = mul(sub(p1, p0), 1 / d), m = add(p0, mul(u, a)), n = [-u[1], u[0]], s1 = add(m, mul(n, h)), s2 = sub(m, mul(n, h)); return L(sub(s1, ref)) < L(sub(s2, ref)) ? s1 : s2 }
+  function inter(p1, d1, p2, d2) { const det = -d1[0] * d2[1] + d2[0] * d1[1]; if (Math.abs(det) < 1e-9) return null; const r = sub(p2, p1), t = (-r[0] * d2[1] + d2[0] * r[1]) / det; return add(p1, mul(d1, t)) }
+  const toLocal = (q, p0, p1) => { const e1 = mul(sub(p1, p0), 1 / L(sub(p1, p0))), e2 = [-e1[1], e1[0]], d = sub(q, p0); return [d[0] * e1[0] + d[1] * e1[1], d[0] * e2[0] + d[1] * e2[1]] };
+  const toWorld = (uv, p0, p1) => { const e1 = mul(sub(p1, p0), 1 / L(sub(p1, p0))), e2 = [-e1[1], e1[0]]; return add(add(p0, mul(e1, uv[0])), mul(e2, uv[1])) };
+  const tR = T => 12.7 / (2 * Math.sin(Math.PI / T));
+  function chain(A, rc, rg) { const D = L(A), an = Math.atan2(A[1], A[0]), b = Math.asin((rc - rg) / D); let nr = an + Math.PI / 2 - b, nv = [Math.cos(nr), Math.sin(nr)]; if (nv[1] < 0) { nr = an - Math.PI / 2 + b; nv = [Math.cos(nr), Math.sin(nr)] } return { T1: mul(nv, rc), T2: add(A, mul(nv, rg)), L: Math.sqrt(D * D - (rc - rg) ** 2) } }
+  // topology: G1 (crank ground), J1 (crank-coupler), J2 (coupler-rocker), G2 (rocker ground)
+  // axle/shock/brake bodies: 'crank' | 'coupler' | 'rocker'
+  function topo(m) {
+    const p = m.pts, o = m.opts || {};
+    if (m.type === 'sp') return { G1: p.P, J1: p.A, axle: 'crank', shock: 'crank', brake: 'crank', four: false };
+    if (m.type === 'lsp') return { G1: p.P, J1: o.concentric ? p.A : p.J1, J2: p.J2, G2: p.Q, axle: 'crank', shock: 'rocker', brake: o.brake === 'cs' ? 'crank' : 'coupler', four: true };
+    if (m.type === 'horst') return { G1: p.P, J1: p.H, J2: p.J2, G2: p.Q, axle: 'coupler', shock: 'rocker', brake: o.brake === 'cs' ? 'crank' : 'coupler', four: true };
+    if (m.type === 'dual') return { G1: p.G1, J1: p.J1, J2: p.J2, G2: p.G2, axle: 'coupler', shock: o.shockOn === 'lower' ? 'crank' : 'rocker', brake: 'coupler', four: true };
+  }
+  function solve(m) {
+    const t = topo(m), A0 = m.pts.A, D0 = m.pts.D, E = m.pts.E, a = m.a;
+    const errs = [];
+    const allPts = [t.G1, t.J1, A0, D0, E].concat(t.four ? [t.J2, t.G2] : []);
+    if (allPts.some(q => !q || !isFinite(q[0]) || !isFinite(q[1]))) return { err: '有座標未填或不是數字' };
+    const frameOf = { crank: [t.G1, t.J1], coupler: t.four ? [t.J1, t.J2] : null, rocker: t.four ? [t.G2, t.J2] : null };
+    if (t.axle !== 'crank' && L(sub(t.J1, t.J2)) < 1) return { err: '連桿點重疊' };
+    const locA = toLocal(A0, ...frameOf[t.axle]), locD = toLocal(D0, ...frameOf[t.shock]);
+    const lc = L(sub(t.J1, t.G1)); if (lc < 1) return { err: '主樞紐與連接點重疊' };
+    const lcp = t.four ? L(sub(t.J2, t.J1)) : 0, lr = t.four ? L(sub(t.J2, t.G2)) : 0;
+    const pose = (phi, ref) => {
+      const J1 = add(t.G1, rot(sub(t.J1, t.G1), phi)); let J2 = null;
+      if (t.four) { J2 = circ(J1, lcp, t.G2, lr, ref); if (!J2) return null }
+      const fr = { crank: [t.G1, J1], coupler: t.four ? [J1, J2] : null, rocker: t.four ? [t.G2, J2] : null };
+      return { phi, J1, J2, A: toWorld(locA, ...fr[t.axle]), D: toWorld(locD, ...fr[t.shock]) };
+    };
+    let p = pose(0, t.J2); if (!p) return { err: '連桿在 top-out 位置無法閉合（請檢查長度）' };
+    const up = pose(1e-3, t.J2), dir = up && up.A[1] > p.A[1] ? 1 : -1, raw = [p];
+    let lock = false;
+    while (p.A[1] - A0[1] < a.travel + 1 && raw.length < 20000) {
+      const q = pose(p.phi + dir * 2e-4, p.J2); if (!q || q.A[1] <= p.A[1] + 1e-9) { lock = true; break } p = q; raw.push(q);
+    }
+    const WT = raw.map(q => q.A[1] - A0[1]), maxT = WT[WT.length - 1];
+    if (maxT < 5) return { err: '後輪幾乎無法向上移動，請檢查 pivot 位置' };
+    const rc = tR(a.cr), rg = tR(a.cog), gy = A0[1] - a.rw, fx = A0[0] + a.wb, c0 = chain(A0, rc, rg).L, out = []; let j = 0;
+    const T = Math.min(a.travel, Math.floor(maxT));
+    for (let x = 0; x <= T; x++) {
+      while (j < raw.length - 2 && WT[j + 1] < x) j++;
+      const k = (x - WT[j]) / ((WT[j + 1] - WT[j]) || 1), lp = n => raw[j][n] ? add(raw[j][n], mul(sub(raw[j + 1][n], raw[j][n]), k)) : null;
+      const A = lp('A'), D = lp('D'), J1 = lp('J1'), J2 = lp('J2'), cp = [A[0], A[1] - a.rw], ch = chain(A, rc, rg);
+      const icOf = b => b === 'crank' ? t.G1 : inter(t.G1, sub(J1, t.G1), t.G2, sub(J2, t.G2));
+      const ICa = icOf(t.axle), ICb = icOf(t.brake);
+      const Pq = ICa ? inter(ch.T1, sub(ch.T2, ch.T1), A, sub(ICa, A)) : null;
+      const h = q => (cp[1] + (q[1] - cp[1]) / (q[0] - cp[0]) * (fx - cp[0]) - gy) / a.hcg * 100;
+      out.push({ x, A, D, J1, J2, cp, ICa, ICb, P: Pq, T1: ch.T1, T2: ch.T2, sl: L(sub(D, E)), as: Pq ? h(Pq) : NaN, ar: ICb ? h(ICb) : NaN, growth: ch.L - c0, path: A[0] - A0[0], kick: (ch.L - c0) / rc * 180 / Math.PI });
+    }
+    out.forEach((q, i) => { const q0 = out[Math.max(0, i - 1)], q1 = out[Math.min(out.length - 1, i + 1)]; q.lr = -(q1.x - q0.x) / (q1.sl - q0.sl) });
+    if (out.some(q => !(q.lr > 0))) errs.push('避震器在部分行程中沒有被壓縮（LR ≤ 0），請檢查避震器安裝點');
+    if (T < a.travel) errs.push(`連桿在 ${T} mm 行程處卡死或後輪開始下降，未達設定的 ${a.travel} mm`);
+    return { pts: out, t, A0, E, gy, fx, rc, rg, e2e: out[0].sl, stroke: out[0].sl - out[out.length - 1].sl, T, warn: errs };
+  }
+  return { solve, topo, tR };
+})();
+</script>
+<script>
+// Rule-of-thumb engineering assessment of rear-suspension kinematics
+const EV = (() => {
+  const USES = {
+    etrail: { name: 'Trail eMTB', asSag: [80, 110], prog: { air: [15, 30], coil: [22, 35] }, lr0: [2.4, 3.3], arSag: [50, 90], kick: [10, 18] },
+    eenduro: { name: 'Enduro eMTB', asSag: [75, 110], prog: { air: [18, 33], coil: [25, 40] }, lr0: [2.4, 3.4], arSag: [45, 85], kick: [10, 20] },
+    trail: { name: 'Trail MTB', asSag: [95, 125], prog: { air: [12, 28], coil: [20, 35] }, lr0: [2.3, 3.2], arSag: [50, 95], kick: [10, 18] },
+    enduro: { name: 'Enduro MTB', asSag: [90, 120], prog: { air: [15, 30], coil: [22, 38] }, lr0: [2.3, 3.3], arSag: [45, 90], kick: [12, 20] }
+  };
+  const TIP = {
+    prog: { dual: '調整驅動避震器那支連桿的三角形（夾角或邊長），讓行程後段避震器力臂變短；或移動避震器車架端 E。', lsp: '加大 rocker 上 D 點相對 J2 的夾角，或移動車架端 E，讓行程末段避震器軸線更靠近 rocker pivot Q。', horst: '加大 rocker 上 D 點相對 J2 的夾角，或移動車架端 E，讓行程末段避震器軸線更靠近 rocker pivot Q。', sp: '直推單樞紐的漸進率主要由 D、E 與主樞紐的相對位置決定；把 D 往主樞紐方向移、或讓避震器在 top-out 時更垂直於擺臂，可增加漸進率。' },
+    as: { dual: 'Anti-squat 由後三角瞬心（上下連桿延長線交點）高度決定：提高瞬心會增加 anti-squat，可調整下連桿角度或長度。', lsp: '單樞紐的 anti-squat 主要由主樞紐 P 的高度決定：P 每提高 10 mm，sag 時 anti-squat 約增加 15–25%（36/21，視軸距與重心而定）。', horst: 'Horst 四連桿的 anti-squat 由 chainstay 瞬心決定，主要看主樞紐 P 與 Horst pivot H 的位置；提高 P 會增加 anti-squat。', sp: '單樞紐的 anti-squat 完全由主樞紐 P 的高度決定：P 每提高 10 mm，sag 時 anti-squat 約增加 15–25%（36/21，視軸距與重心而定）。' },
+    ar: { dual: 'Anti-rise 由後三角瞬心與後輪接地點連線決定；瞬心往前、往下移會降低 anti-rise。', lsp: '煞車在 seatstay 時，anti-rise 由 seatstay 與 rocker 延長線的交點決定，可調整 J2、Q；煞車在 chainstay 時由主樞紐決定。', horst: '煞車在 seatstay 時，anti-rise 由 seatstay 與 rocker 延長線的交點決定，可調整 J2、Q。', sp: '單樞紐的 anti-rise 與主樞紐 P 綁在一起，無法獨立調整；若需要更低可考慮浮動煞車座或改用四連桿。' }
+  };
+  const lvl = (v, [a, b], soft = 0.15) => v >= a && v <= b ? 'ok' : (v >= a - (b - a) * soft - 5 && v <= b + (b - a) * soft + 5 ? 'note' : 'warn');
+  function evaluate(d) {
+    const U = USES[d.use] || USES.etrail, P = d.pts, n = P.length - 1, p0 = P[0], pe = P[n], ps = P[Math.min(n, d.sagX)] || p0, out = [];
+    const prog = (p0.lr - pe.lr) / p0.lr * 100, pr = U.prog[d.spring] || U.prog.air;
+    const push = (group, title, value, target, level, text, tip) => out.push({ group, title, value, target, level, text, tip });
+    // --- leverage ---
+    let l = lvl(prog, pr, 0.2);
+    push('避震手感', 'LR 漸進率', prog.toFixed(1) + '%', `${pr[0]}–${pr[1]}%（${U.name}・${d.spring === 'coil' ? '彈簧' : '氣壓'}避震器）`, l,
+      prog < pr[0] ? '漸進不足，行程後段支撐偏弱、較容易觸底；氣壓避震器需要較多 token 補償，彈簧避震器尤其不適合。' : prog > pr[1] ? '漸進偏多，後段會很硬、不容易用完行程；氣壓避震器 token 要減少，前段可能顯得太軟。' : '漸進率落在目標範圍，搭配一般氣室設定即可兼顧前段靈敏與後段支撐。',
+      l === 'ok' ? '' : TIP.prog[d.type]);
+    l = lvl(p0.lr, U.lr0, 0.25);
+    push('避震手感', 'LR 起點', p0.lr.toFixed(2), `${U.lr0[0]}–${U.lr0[1]}`, l,
+      p0.lr > U.lr0[1] ? 'LR 起點偏高，避震器需要較高氣壓，密封摩擦與起始阻力對小震動的影響會被放大。' : p0.lr < U.lr0[0] ? 'LR 起點偏低，同樣行程需要較長 stroke 的避震器。' : 'LR 起點適中，避震器工作壓力在常見範圍。', l === 'ok' ? '' : TIP.prog[d.type]);
+    let reg = 0; for (let i = 1; i <= n; i++) if (P[i].lr > P[i - 1].lr + 1e-4) reg++;
+    const mid = Math.round(n * .6), endDrop = (P[mid].lr - pe.lr) / P[mid].lr * 100, early = (p0.lr - P[Math.round(n * .4)].lr) / p0.lr * 100;
+    l = reg > n * 0.1 ? 'warn' : reg > 2 ? 'note' : (endDrop < early * 0.35 && d.spring === 'coil') ? 'note' : 'ok';
+    push('避震手感', 'LR 曲線形狀', reg ? `${reg} mm 區段 LR 上升` : (endDrop < early * 0.35 ? '後段趨平' : '持續下降'), '全行程單調下降', l,
+      reg ? '有 LR 上升（退化）區段，避震器在該段會變軟，可能出現中段塌陷或觸底。' : endDrop < early * 0.35 ? `前 40% 行程 LR 下降 ${early.toFixed(1)}%，最後 40% 只下降 ${endDrop.toFixed(1)}%，後段支撐要靠避震器氣室；搭配氣壓避震器沒問題，搭配彈簧避震器需留意觸底。` : '曲線平順單調下降，沒有退化區段。', l === 'ok' ? '' : TIP.prog[d.type]);
+    // --- shock usage ---
+    if (isFinite(d.strokeN) && d.strokeN > 0) {
+      const ds = d.stroke - d.strokeN;
+      l = ds > 0.5 ? 'warn' : ds < -3 ? 'note' : 'ok';
+      push('避震器搭配', 'Stroke 使用量', `${d.stroke.toFixed(1)} / ${d.strokeN} mm`, '≤ 規格，差距 3 mm 內', l,
+        ds > 0.5 ? `需要的 stroke 比規格多 ${ds.toFixed(1)} mm，避震器會在達到設計行程前觸底（實際行程約 ${(d.T * d.strokeN / d.stroke).toFixed(0)} mm）。` : ds < -3 ? `還有 ${(-ds).toFixed(1)} mm stroke 沒用到，可以增加行程或改用較短 stroke 的避震器。` : '避震器 stroke 與設計行程吻合。',
+        ds > 0.5 ? '降低整體 LR（D 點離 rocker pivot 遠一些）或縮小設計行程。' : '');
+    }
+    if (isFinite(d.e2eN) && d.e2eN > 0) {
+      const de = d.e2e - d.e2eN; l = Math.abs(de) > 2 ? 'warn' : Math.abs(de) > 0.5 ? 'note' : 'ok';
+      push('避震器搭配', 'Eye-to-eye', `${d.e2e.toFixed(1)} / ${d.e2eN} mm`, '與規格差 0.5 mm 內', l,
+        Math.abs(de) > 0.5 ? `座標算出的全長與避震器規格差 ${de.toFixed(1)} mm，實車 top-out 姿態會不同，所有曲線都會偏移。` : '座標與避震器規格一致。', Math.abs(de) > 0.5 ? '微調 D 或 E 的位置，讓 top-out 時兩點距離等於避震器全長。' : '');
+    }
+    // --- pedalling ---
+    l = lvl(ps.as, U.asSag, 0.2);
+    push('踩踏', `Anti-squat @sag（${d.gear}）`, ps.as.toFixed(0) + '%', `${U.asSag[0]}–${U.asSag[1]}%`, l,
+      ps.as < U.asSag[0] ? '踩踏時懸吊下沉（pedal bob）會比較明顯；eMTB 有電機輔助較能接受，但站立衝刺會感覺軟。' : ps.as > U.asSag[1] ? '踩踏時懸吊會被拉伸、變硬，坐姿爬坡效率好，但顛簸路面循跡與小震動吸收會變差。' : '踩踏支撐適中，兼顧效率與循跡。', l === 'ok' ? '' : TIP.as[d.type]);
+    const dAS = pe.as - ps.as; l = dAS > 25 ? 'note' : 'ok';
+    push('踩踏', 'Anti-squat 走勢（sag → 全行程）', `${ps.as.toFixed(0)}% → ${pe.as.toFixed(0)}%`, 'sag 後持平或下降', l,
+      dAS > 25 ? '深行程 anti-squat 回升，大衝擊時鏈條拉力會抵抗壓縮、增加 pedal kickback。' : dAS < -30 ? '深行程 anti-squat 明顯下降，大衝擊時懸吊更自由、kickback 較小，但深行程踩踏會較軟。' : 'sag 之後 anti-squat 變化不大。', l === 'ok' ? '' : TIP.as[d.type]);
+    l = pe.kick <= U.kick[0] ? 'ok' : pe.kick <= U.kick[1] ? 'note' : 'warn';
+    push('踩踏', `Pedal kickback（全行程，${d.gear}）`, `${pe.kick.toFixed(1)}°`, `≤ ${U.kick[0]}° 良好、≤ ${U.kick[1]}° 可接受`, l,
+      `全行程 chain growth ${pe.growth.toFixed(1)} mm。` + (l === 'ok' ? 'kickback 小，大衝擊時踏板回踢感不明顯。' : l === 'note' ? 'kickback 中等，連續大衝擊時會感覺到踏板回踢；eMTB 若有花鼓棘輪延遲或電機 freewheel 可部分吸收。' : 'kickback 偏大，大落差時踏板回踢明顯，也會影響懸吊動作。'), l === 'ok' ? '' : '降低深行程的 anti-squat（瞬心或主樞紐往鏈條上鏈段靠近）可減少 chain growth。');
+    // --- braking ---
+    l = lvl(ps.ar, U.arSag, 0.2);
+    push('煞車', 'Anti-rise @sag', ps.ar.toFixed(0) + '%', `${U.arSag[0]}–${U.arSag[1]}%`, l,
+      ps.ar < U.arSag[0] ? '煞車時後懸吊會伸展（車尾抬起），重心前移、前叉下沉較多。' : ps.ar > U.arSag[1] ? '煞車時後懸吊被壓縮變硬，煞車中的循跡與顛簸吸收會變差。' : '煞車時懸吊仍能自由動作，車身姿態穩定。', l === 'ok' ? '' : TIP.ar[d.type]);
+    const ars = P.map(p => p.ar), arR = Math.max(...ars) - Math.min(...ars); l = arR > 25 ? 'note' : 'ok';
+    push('煞車', 'Anti-rise 變化量', arR.toFixed(1) + '%', '≤ 25%', l, l === 'ok' ? '全行程 anti-rise 變化小，煞車手感一致。' : '全行程 anti-rise 變化大，不同壓縮深度下煞車手感會不一致。', l === 'ok' ? '' : TIP.ar[d.type]);
+    // --- axle path ---
+    const minPath = Math.min(...P.map(p => p.path));
+    l = ps.path > 5 ? 'note' : 'ok';
+    push('後輪軌跡', '後軸水平位移', `sag ${ps.path.toFixed(1)}／全程 ${pe.path.toFixed(1)} mm`, 'sag 前略向後', l,
+      ps.path <= 0 ? `到 sag 前後軸往後移 ${(-ps.path).toFixed(1)} mm，遇到方形衝擊時較容易越過。` : '到 sag 前後軸已往前移，方形衝擊時較容易被頂住。', l === 'ok' ? '' : '提高主樞紐或瞬心可讓前段軌跡更向後，但會同時增加 anti-squat 與 kickback。');
+    // --- linkage health ---
+    if (d.ta && isFinite(d.ta)) {
+      l = d.ta >= 35 ? 'ok' : d.ta >= 25 ? 'note' : 'warn';
+      push('連桿健康度', '最小傳動角', `${d.ta.toFixed(0)}°（${d.taWhere || ''}${isFinite(d.taAt) ? `，${d.taAt} mm 行程` : ''}）`, '≥ 35° 良好、≥ 25° 可接受', l,
+        l === 'ok' ? '連桿全行程傳動角足夠，pivot 受力與軸承負荷合理。' : '傳動角偏小，接近死點（toggle），該段 pivot 受力與軸承負荷會急遽增加，對製造公差與連桿彈性變形也很敏感。', l === 'ok' ? '' : '調整連桿長度或 pivot 位置，讓該處兩支桿件在全行程中保持接近垂直；短連桿設計在觸底附近常見 25–35°，需在 FEA 中確認 pivot 負荷。');
+    }
+    const sr = sram(d); sr.items.forEach(i => out.push(i));
+    const cnt = { ok: 0, note: 0, warn: 0 }; out.forEach(o => cnt[o.level]++);
+    return { items: out, cnt, use: U.name, sram: sr };
+  }
+  // SRAM / RockShox frame leverage check (from SRAM 計算表.xlsx)
+  function sram(d) {
+    const P = d.pts, T = d.T, at = f => P[Math.min(P.length - 1, Math.round(f * T))].lr;
+    const stroke = isFinite(d.strokeN) && d.strokeN > 0 ? d.strokeN : d.stroke, avg = T / stroke;
+    const l0 = at(0), l30 = at(.3), l95 = at(.95), c1 = (l0 - l30) / l0 * 100, c2 = (l30 - l95) / l30 * 100, G = 'SRAM 檢核（附件計算表）', items = [];
+    const f = v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
+    items.push({ group: G, title: '平均槓桿比（行程 ÷ stroke）', value: `${avg.toFixed(2)}（${T} ÷ ${stroke.toFixed(1)}）`, target: '2.1–3.0', level: avg > 3 || avg < 2.1 ? 'warn' : 'ok',
+      text: avg > 3 ? '平均 LR > 3.0：避震器可能無法提供足夠的阻尼。' : avg < 2.1 ? '平均 LR < 2.1：彈簧系統的摩擦問題會比較難避免。' : '平均 LR 在 SRAM 建議的 2.1–3.0 之間。', tip: avg > 3 ? '改用較長 stroke 的避震器，或降低整體 LR。' : avg < 2.1 ? '改用較短 stroke 的避震器，或提高整體 LR。' : '' });
+    items.push({ group: G, title: '0% → 30% 行程 LR 變化', value: `${f(c1)}（${l0.toFixed(3)} → ${l30.toFixed(3)}）`, target: '−10% ～ +20%', level: c1 > 20 || c1 < -10 ? 'warn' : 'ok',
+      text: c1 > 20 ? '變化 > 20%：行程開頭會感覺失控；有些設計刻意這樣做，讓車子感覺柔軟（plush）。' : c1 < -10 ? '變化 < −10%：行程開頭會感覺不必要地硬；有些設計刻意這樣做，營造「有效率」的踩踏感。' : '行程前段 LR 變化在 SRAM 建議範圍內。', tip: c1 > 20 || c1 < -10 ? '調整前 30% 行程的 LR 斜率（驅動避震器那支連桿的起始角度）。' : '' });
+    const lv2 = c2 > 15 || c2 < -3 ? 'warn' : c2 < 0 ? 'note' : 'ok';
+    items.push({ group: G, title: '30% → 95% 行程 LR 變化', value: `${f(c2)}（${l30.toFixed(3)} → ${l95.toFixed(3)}）`, target: '0% ～ +15%（圖表下限 −3%）', level: lv2,
+      text: c2 > 15 ? '變化 > 15%：必須使用 SRAM 最大容積的空氣彈簧，仍可能難以用完行程；有些設計刻意這樣做，營造「無底感」。' : c2 < 0 ? '變化 < 0%：只能使用最小容積的空氣彈簧，可能難以抵抗觸底。' : '行程中後段 LR 變化在 SRAM 建議範圍內，可使用一般容積的空氣彈簧。', tip: lv2 === 'ok' ? '' : '調整行程後段的 LR 斜率（rocker 或驅動連桿在末段的力臂）。' });
+    // envelope (SRAM sheet: bounds anchored at the 30 % LR, linear 0–30 % and 30–95 %)
+    const most = [[0, l30 * 1.2], [30, l30], [95, l30 * 0.85]], least = [[0, l30 * 0.9], [30, l30], [95, l30 * 1.03]];
+    return { items, avg, l0, l30, l95, c1, c2, most, least, curve: P.map(p => [p.x / T * 100, p.lr]) };
+  }
+  function sramSvg(s) {
+    const W = 640, H = 280, ml = 44, mr = 14, mt = 14, mb = 34, ys = [...s.most, ...s.least, ...s.curve].map(p => p[1]);
+    let lo = Math.min(...ys), hi = Math.max(...ys); const pad = (hi - lo) * .08; lo -= pad; hi += pad;
+    const X = v => ml + v / 100 * (W - ml - mr), Y = v => mt + (hi - v) / (hi - lo) * (H - mt - mb), pl = a => a.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ');
+    const st = Math.pow(10, Math.floor(Math.log10((hi - lo) / 5))), stp = [1, 2, 2.5, 5, 10].find(k => (hi - lo) / (st * k) <= 6) * st;
+    let g = '';
+    for (let y = Math.ceil(lo / stp) * stp; y <= hi; y += stp) g += `<line x1="${ml}" x2="${W - mr}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--rule)"/><text x="${ml - 6}" y="${Y(y) + 4}" text-anchor="end" font-size="11" fill="var(--mut)">${+y.toFixed(2)}</text>`;
+    for (let x = 0; x <= 100; x += 10) g += `<line x1="${X(x)}" x2="${X(x)}" y1="${mt}" y2="${H - mb}" stroke="var(--rule)"/><text x="${X(x)}" y="${H - mb + 15}" text-anchor="middle" font-size="11" fill="var(--mut)">${x}%</text>`;
+    g += `<polygon points="${pl(s.most)} ${pl(s.least.slice().reverse())}" fill="#1b9e77" opacity=".12"/>`;
+    g += `<polyline points="${pl(s.most)}" fill="none" stroke="#1b9e77" stroke-width="1.6" stroke-dasharray="6 4"/><polyline points="${pl(s.least)}" fill="none" stroke="#d98e04" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+    g += `<polyline points="${pl(s.curve)}" fill="none" stroke="#2f6fe0" stroke-width="2.6"/>`;
+    g += [[0, s.l0], [30, s.l30], [95, s.l95]].map(([x, y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="4.5" fill="#2f6fe0" stroke="var(--bg)" stroke-width="1.5"/>`).join('');
+    g += `<text x="${W - mr}" y="${H - 3}" text-anchor="end" font-size="11" fill="var(--mut)">wheel travel [%]</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;max-width:760px;display:block" role="img" aria-label="SRAM 槓桿比包絡線">${g}</svg>
+<div class="legend" style="margin:6px 0 0"><span><i style="border-color:#2f6fe0"></i>本車 LR</span><span><i style="border-color:#1b9e77;border-top-style:dashed"></i>最漸進界線（0–30%：+20%、30–95%：+15%）</span><span><i style="border-color:#d98e04;border-top-style:dashed"></i>最不漸進界線（0–30%：−10%、30–95%：−3%）</span></div>`;
+  }
+  const C = { ok: ['#1b9e77', '良好'], note: ['#d98e04', '注意'], warn: ['#d6336c', '警告'] };
+  function html(res) {
+    const groups = [...new Set(res.items.map(i => i.group))];
+    const head = `<div class="evsum"><span><i style="background:${C.ok[0]}"></i>良好 ${res.cnt.ok}</span><span><i style="background:${C.note[0]}"></i>注意 ${res.cnt.note}</span><span><i style="background:${C.warn[0]}"></i>警告 ${res.cnt.warn}</span><span class="mut">判準：${res.use}</span></div>`;
+    return head + groups.map(g => `<h4 class="evg">${g}</h4>${g.startsWith('SRAM') && res.sram ? `<div class="mut" style="font-size:13px;margin:-4px 0 8px">依 SRAM 車架槓桿比計算表：以 30% 行程的 LR 為基準，0–30% 與 30–95% 兩段的變化需落在綠色包絡範圍內；平均 LR = 行程 ÷ 避震器 stroke。</div>${sramSvg(res.sram)}<div style="height:12px"></div>` : ''}<div class="evl">` + res.items.filter(i => i.group === g).map(i => `<div class="evi ev-${i.level}"><div class="evh"><b>${i.title}</b><span class="evb" style="background:${C[i.level][0]}">${C[i.level][1]}</span></div><div class="evv">${i.value}<span>目標 ${i.target}</span></div><p>${i.text}</p>${i.tip ? `<p class="evt">調整方向：${i.tip}</p>` : ''}</div>`).join('') + '</div>').join('');
+  }
+  return { evaluate, USES, html, sram };
+})();
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const DEF_V = [
+  { name: 'V9', color: '#7b8794', show: true, stx: -13, sty: 209, lfx: 36, lfy: 80, ll: 105, csss: 180, ang: 111, tlf: 80, tlr: 94 },
+  { name: 'V9 (James)', color: '#1f5fd6', show: true, stx: -14, sty: 209.8, lfx: 35.6, lfy: 80.2, ll: 105.05, csss: 180, ang: 111.59, tlf: 80.84, tlr: 93.93 },
+  { name: 'V9-2 (Fedde)', color: '#8a2b0e', show: true, stx: -14, sty: 209, lfx: 35.6, lfy: 80.2, ll: 105, csss: 180, ang: 112, tlf: 81, tlr: 94 }];
+const DEF_A = { ax: -455.3, ay: 13.5, e2e: 186.5, travel: 150, rw: 357, rwf: 380, wb: 1237, hcg: 1148, cr: 36, sprocket: 21, sag: 30, seConc: true, sex: 35.6, sey: 80.2 };
+const AF = [['ax', '後軸 X（top-out）', 'mm'], ['ay', '後軸 Y（top-out）', 'mm'], ['e2e', '避震器全長 eye-to-eye', 'mm'], ['travel', '後輪行程', 'mm'],
+  ['rw', '後輪半徑（27.5″）', 'mm'], ['rwf', '前輪半徑（29″）', 'mm'], ['wb', '軸距（隨幾何預設）', 'mm'], ['hcg', '重心高（離地）', 'mm'], ['cr', '大盤齒數', 'T'], ['sprocket', '飛輪齒數', 'T'],
+  ['sag', 'Sag（避震器行程 %）', '%'], ['sex', '避震器下眼 X', 'mm'], ['sey', '避震器下眼 Y', 'mm']];
+const VF = [['stx', 'ST x'], ['sty', 'ST y'], ['lfx', 'LL_F x'], ['lfy', 'LL_F y'], ['ll', 'Low Link'], ['csss', 'CS–SS'], ['ang', 'TL 角°'], ['tlf', 'TL_F'], ['tlr', 'TL_R']];
+const X16 = [...Array(16)].map((_, i) => i * 10);
+const REF = [
+  { name: 'V9 (James) · PPT', color: '#1f5fd6', lr: [3.213,3.105,3.01,2.93,2.86,2.795,2.74,2.69,2.645,2.61,2.578,2.55,2.53,2.51,2.497,2.487], as: [89.9,85.6,82,79.4,77.5,76.7,76.8,78.2,79.9,82.2,85,88.2,91.8,95.6,99.6,103.8], ar: [70.3,69.4,68.8,68.3,68.05,67.95,68,68.2,68.5,68.9,69.4,69.9,70.4,70.9,71.4,71.85] },
+  { name: 'V9-2 (Fedde) · PPT', color: '#8a2b0e', lr: [3.147,3.045,2.955,2.875,2.805,2.745,2.69,2.64,2.6,2.565,2.535,2.51,2.49,2.473,2.46,2.45], as: [90.4,86,82.4,79.8,77.9,77,77,78.4,80.1,82.4,85.2,88.4,91.9,95.7,99.6,103.8], ar: [70.1,69.2,68.6,68.2,67.9,67.8,67.8,68,68.4,68.8,69.3,69.8,70.3,70.8,71.3,71.8] },
+  { name: 'GGTX_EL (FINAL) · PPT', color: '#d62f9e', lr: [3.155,3.05,2.965,2.89,2.82,2.76,2.705,2.66,2.62,2.585,2.555,2.53,2.51,2.495,2.485,2.482], as: [94.3,88.8,84.3,81.2,79.3,78.2,78,78.6,80.1,82.4,85.2,88.4,91.9,95.6,99.4,103.3], ar: [68.5,67.6,67,66.6,66.4,66.35,66.4,66.6,66.9,67.3,67.8,68.4,69,69.6,70.2,70.8] }];
+const KEY = 'mtbLinkSim.v2';
+// GGTA_MY27 (120Nm SyncDrive Pro 4) — （來源已匿名）, index 0/1/2 = Low/Mid/High flip-chip
+const GEO = { S: { reach: [422, 425, 428], stack: [634, 631, 629], wb: [1200, 1199, 1197], tt: [568, 567, 566], ht: 110, st: 400 },
+  M: { reach: [457, 460, 463], stack: [643, 640, 638], wb: [1239, 1237, 1236], tt: [605, 604, 603], ht: 120, st: 425 },
+  L: { reach: [477, 480, 484], stack: [652, 649, 647], wb: [1267, 1265, 1264], tt: [630, 629, 628], ht: 130, st: 450 },
+  XL: { reach: [504, 510, 513], stack: [661, 659, 658], wb: [1300, 1299, 1298], tt: [662, 661, 660], ht: 140, st: 475 } };
+const FC = ['Low', 'Mid', 'High'], HTA = [64.1, 64.5, 64.9], STA = [76.6, 77.0, 77.4], DROP = [17, 12, 7], CSL = 443;
+const geo = () => { const G = GEO[S.g.size], i = S.g.fc; return { reach: G.reach[i], stack: G.stack[i], wb: G.wb[i], tt: G.tt[i], ht: G.ht, st: G.st, hta: HTA[i], sta: STA[i], drop: DROP[i] } };
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) } catch (e) { }
+if (S && S.showSag === undefined) S.showSag = true;
+if (S && S.showF === undefined) { S.showF = false; S.Wn = 1000; }
+if (!S || !S.v || !S.a || !S.g) S = { v: structuredClone(DEF_V), a: { ...DEF_A }, act: 1, g: { size: 'M', fc: 1 }, view: 'full', showSag: true, showF: false, Wn: 1000 };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } };
+let R = [], tx = 0;
+const num = s => parseFloat(String(s).replace(',', '.'));
+const f = (x, d = 1) => isFinite(x) ? x.toFixed(d) : '—';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function compute() { const a = { ...S.a, fx: S.a.ax + S.a.wb }; R = S.v.map(v => K.simulate(v, a)); }
+function atX(r, x) { if (!r || r.err) return null; const p = r.pts; return p[Math.min(p.length - 1, Math.round(x / S.a.travel * (p.length - 1)))] }
+function sagX(r) { if (!r || r.err) return NaN; const target = r.e2e - r.stroke * S.a.sag / 100; const p = r.pts.find(q => q.sl <= target); return p ? p.x : NaN }
+
+function renderSelect() {
+  $('act').innerHTML = S.v.map((v, i) => `<option value="${i}" ${i == S.act ? 'selected' : ''}>${esc(v.name)}</option>`).join('');
+}
+function renderForce() {
+  const el = $('fpanel'); if (!S.showF) { el.innerHTML = ''; return }
+  const r = R[S.act], p = atX(r, tx); if (!p) return; const F = forces(r, p, S.Wn), N = x => Math.abs(x).toFixed(0);
+  el.innerHTML = `<table><tbody>${[['避震器軸向力', N(F.s) + ' N', F.s >= 0 ? '壓縮' : '拉伸'], ['下連桿軸向力', N(F.t) + ' N', F.t >= 0 ? '壓縮' : '拉伸'], ['上連桿後 pivot（SS）合力', N(Math.hypot(...F.fR)) + ' N', ''], ['ST pivot 反力', N(Math.hypot(...F.gST)) + ' N', ''], ['檢核：輪荷 × LR', N(S.Wn * p.lr) + ' N', '≈ 避震器力']].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>`;
+}
+function renderSlab() { renderForce();
+  const r = R[S.act], p = atX(r, tx);
+  $('tv').textContent = tx + ' mm';
+  $('warn').textContent = r.err ? '⚠ ' + r.err : (r.lock ? `⚠ 連桿在 ${f(r.maxT, 0)} mm 行程處卡死／無解` : '');
+  if (!p) { $('slab').innerHTML = '<div>無法計算</div>'; return }
+  const used = r.e2e - p.sl;
+  $('slab').innerHTML = [['Leverage ratio', f(p.lr, 3)], ['Anti-squat', f(p.as, 1) + '%'], ['Anti-rise', f(p.ar, 1) + '%'], ['避震器已壓縮', f(used, 1) + ' / ' + f(r.stroke, 1)],
+    ['Chain growth', f(p.growth, 1) + ' mm'], ['後軸 X 位移', f(p.A[0] - r.A0[0], 1) + ' mm']].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
+}
+const jang = (p, q, r) => { const u = [p[0] - q[0], p[1] - q[1]], v = [r[0] - q[0], r[1] - q[1]], t = Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)))) * 180 / Math.PI; return Math.min(t, 180 - t) };
+function renderEval() {
+  const r = R[S.act], v = S.v[S.act]; $('evname').textContent = v.name;
+  $('evuse').innerHTML = Object.entries(EV.USES).map(([k, u]) => `<option value="${k}" ${(S.evUse || 'etrail') === k ? 'selected' : ''}>${u.name}</option>`).join(''); $('evspr').value = S.evSpr || 'air';
+  if (r.err) { $('simeval').innerHTML = ''; return }
+  let ta = { ta: 1e9 };
+  r.pts.forEach(p => { const a1 = jang(r.LF, p.L, p.R), a2 = jang(p.L, p.R, r.ST); if (a1 < ta.ta) ta = { ta: a1, taAt: p.x, taWhere: '下連桿 CS 處' }; if (a2 < ta.ta) ta = { ta: a2, taAt: p.x, taWhere: '上連桿 SS 處' } });
+  const pts = r.pts.map(p => ({ ...p, kick: p.growth / r.rc * 180 / Math.PI }));
+  $('simeval').innerHTML = EV.html(EV.evaluate({ pts, T: S.a.travel, e2e: r.e2e, stroke: r.stroke, e2eN: 185, strokeN: 55, sagX: sagX(r), type: 'dual', use: S.evUse || 'etrail', spring: S.evSpr || 'air', gear: `${S.a.cr}/${S.a.sprocket}`, ...ta }));
+}
+function renderSum() { renderEval();
+  $('sagl').textContent = S.a.sag;
+  const rows = S.v.map((v, i) => {
+    const r = R[i]; if (r.err) return `<tr><td><span class="sw" style="background:${v.color}"></span>${esc(v.name)}</td><td colspan="8" style="text-align:left">${esc(r.err)}</td></tr>`;
+    const p0 = r.pts[0], pe = r.pts[r.pts.length - 1], sx = sagX(r), ps = atX(r, sx);
+    return `<tr><td><span class="sw" style="background:${v.color}"></span>${esc(v.name)}</td><td>${f(r.stroke, 1)}</td><td>${f(p0.lr, 3)}</td><td>${f(pe.lr, 3)}</td><td>${f((p0.lr - pe.lr) / p0.lr * 100, 1)}%</td><td>${f(sx, 0)}</td><td>${ps ? f(ps.as, 1) + '%' : '—'}</td><td>${ps ? f(ps.ar, 1) + '%' : '—'}</td><td>${f(pe.growth, 1)}</td></tr>`
+  });
+  $('sum').innerHTML = `<thead><tr><th>版本</th><th>避震器行程</th><th>LR 起點</th><th>LR 終點</th><th>漸進率</th><th>Sag 行程</th><th>AS @sag</th><th>AR @sag</th><th>Chain growth 總量</th></tr></thead><tbody>${rows.join('')}</tbody>`;
+}
+function series(key) {
+  const out = [];
+  S.v.forEach((v, i) => { const r = R[i]; if (v.show && !r.err) out.push({ name: v.name, color: v.color, w: i == S.act ? 2.6 : 1.6, pts: r.pts.map(p => [p.x, p[key]]).filter(p => isFinite(p[1])) }) });
+  if ($('showRef').checked && REF[0][key] && !(key === 'as' && (S.a.cr != 36 || S.a.sprocket != 21))) REF.forEach(rf => out.push({ name: rf.name, color: rf.color, dash: '5 4', w: 1.3, pts: X16.map((x, i) => [x, rf[key][i]]) }));
+  return out;
+}
+const CH = [['c1', 'lr', 3], ['c2', 'as', 1], ['c3', 'ar', 1], ['c4', 'growth', 1], ['c5', 'path', 1]];
+function nice(lo, hi, n) { const st = Math.pow(10, Math.floor(Math.log10((hi - lo) / n))), m = [1, 2, 2.5, 5, 10].find(k => (hi - lo) / (st * k) <= n) * st; return m }
+function chart(id, key, dp) {
+  const s = $(id), W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const ser = series(key), ml = 46, mr = 12, mt = 22, mb = 30, pw = W - ml - mr, ph = H - mt - mb;
+  let ys = ser.flatMap(q => q.pts.map(p => p[1])); if (!ys.length) { s.innerHTML = ''; return }
+  let lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+  const T = S.a.travel, sx = x => ml + x / T * pw, sy = y => mt + (hi - y) / (hi - lo) * ph;
+  const ystep = nice(lo, hi, W < 520 ? 5 : 8), xstep = W < 520 ? 50 : 25;
+  let g = '';
+  for (let y = Math.ceil(lo / ystep) * ystep; y <= hi; y += ystep) g += `<line x1="${ml}" x2="${W - mr}" y1="${sy(y)}" y2="${sy(y)}" stroke="var(--rule)"/><text x="${ml - 6}" y="${sy(y) + 4}" text-anchor="end" font-size="11" fill="var(--mut)">${+y.toFixed(3)}</text>`;
+  for (let x = 0; x <= T + 0.1; x += xstep) g += `<line x1="${sx(x)}" x2="${sx(x)}" y1="${mt}" y2="${H - mb}" stroke="var(--rule)"/><text x="${sx(x)}" y="${H - mb + 16}" text-anchor="middle" font-size="11" fill="var(--mut)">${x}</text>`;
+  g += `<text x="${W - mr}" y="${H - 2}" text-anchor="end" font-size="11" fill="var(--mut)">wheel travel [mm]</text>`;
+  const sg = sagX(R[S.act]); if (S.showSag && isFinite(sg)) g += `<rect x="${sx(0)}" y="${mt}" width="${sx(sg) - sx(0)}" height="${ph}" fill="#e8901a" opacity=".07"/><line x1="${sx(sg)}" x2="${sx(sg)}" y1="${mt}" y2="${H - mb}" stroke="#e8901a" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${sx(sg) - 4}" y="${H - mb - 6}" text-anchor="end" font-size="11" font-weight="600" fill="#c46f00" stroke="var(--bg)" stroke-width="3" paint-order="stroke">Sag ${S.a.sag}% · ${sg} mm</text>`;
+  ser.slice().reverse().forEach(q => g += `<polyline fill="none" stroke="${q.color}" stroke-width="${q.w}" ${q.dash ? `stroke-dasharray="${q.dash}"` : ''} points="${q.pts.map(p => sx(p[0]).toFixed(1) + ',' + sy(p[1]).toFixed(1)).join(' ')}"/>`);
+  g += `<g id="${id}d"></g>`;
+  s.innerHTML = g; SC[id] = { sx, sy, mt, H, mb, W, ser, dp, lo, hi }; moveMarker(id);
+  s.onpointermove = e => {
+    const b = s.getBoundingClientRect(), x = Math.max(0, Math.min(T, (e.clientX - b.left - ml) / pw * T));
+    let tip = s.parentNode.querySelector('.tip'); if (!tip) { tip = document.createElement('div'); tip.className = 'tip'; s.parentNode.appendChild(tip) }
+    tip.innerHTML = `<b>${x.toFixed(0)} mm</b><br>` + ser.map(q => { let best = q.pts.reduce((a, p) => Math.abs(p[0] - x) < Math.abs(a[0] - x) ? p : a, q.pts[0]); if (q.dash && Math.abs(best[0] - x) > 5) { const i = Math.min(14, Math.floor(x / 10)), p0 = q.pts[i], p1 = q.pts[i + 1]; best = [x, p0[1] + (p1[1] - p0[1]) * (x - p0[0]) / 10] } return `<span style="color:${q.color}">■</span> ${esc(q.name)}: ${best[1].toFixed(dp)}` }).join('<br>');
+    tip.style.display = 'block'; const tl = e.clientX - b.left + 14; tip.style.left = (tl + tip.offsetWidth > W ? tl - tip.offsetWidth - 28 : tl) + 'px'; tip.style.top = Math.max(0, e.clientY - b.top - 20) + 'px';
+  };
+  s.onpointerleave = () => { const t = s.parentNode.querySelector('.tip'); if (t) t.style.display = 'none' };
+}
+function renderCharts() {
+  $('gearl').textContent = `(${S.a.cr}/${S.a.sprocket})` + ($('showRef').checked && (S.a.cr != 36 || S.a.sprocket != 21) ? ' · PPT 參考曲線僅適用 36/21，已隱藏' : '');
+  $('leg').innerHTML = S.v.filter(v => v.show).map(v => `<span><i style="border-color:${v.color}"></i>${esc(v.name)}（模擬）</span>`).join('') + ($('showRef').checked ? REF.map(r => `<span><i style="border-color:${r.color};border-top-style:dashed"></i>${esc(r.name)}</span>`).join('') : '');
+  CH.forEach(c => chart(...c));
+}
+const SC = {};
+function moveMarker(id) {
+  const c = SC[id], d = $(id + 'd'); if (!c || !d) return;
+  const x = c.sx(tx), act = S.v[S.act] ? S.v[S.act].name : '';
+  let g = `<line x1="${x}" x2="${x}" y1="${c.mt}" y2="${c.H - c.mb}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  const lw = 52, lx = Math.min(Math.max(x - lw / 2, 0), c.W - lw);
+  c.ser.filter(q => !q.dash).forEach(q => {
+    const p = q.pts.find(p => p[0] >= tx) || q.pts[q.pts.length - 1]; if (!p) return;
+    const y = c.sy(p[1]);
+    g += `<circle cx="${x}" cy="${y}" r="${q.name === act ? 5 : 3.5}" fill="${q.color}" stroke="var(--bg)" stroke-width="1.5"/>`;
+    if (q.name === act) { const right = x < c.W - 90; g += `<text x="${right ? x + 9 : x - 9}" y="${y - 7}" text-anchor="${right ? 'start' : 'end'}" font-size="12" font-weight="700" fill="${q.color}" stroke="var(--bg)" stroke-width="3.5" paint-order="stroke">${p[1].toFixed(c.dp)}</text>` }
+  });
+  g += `<rect x="${lx}" y="${c.mt - 1}" width="${lw}" height="18" rx="9" fill="var(--ink)"/><text x="${lx + lw / 2}" y="${c.mt + 12}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)">${tx} mm</text>`;
+  d.innerHTML = g;
+}
+function moveMarkers() { CH.forEach(([id]) => moveMarker(id)) }
+
+const cr2 = (a, b) => a[0] * b[1] - a[1] * b[0], uv = (a, b) => { const d = [a[0] - b[0], a[1] - b[1]], l = Math.hypot(...d); return [d[0] / l, d[1] / l] };
+function forces(r, p, Wn) {
+  const ST = r.ST, LF = r.LF, W = [0, Wn], u = uv(p.L, LF), v = uv(p.F, r.SE);
+  const t = -cr2([p.A[0] - p.R[0], p.A[1] - p.R[1]], W) / cr2([p.L[0] - p.R[0], p.L[1] - p.R[1]], u);
+  const fR = [-(W[0] + t * u[0]), -(W[1] + t * u[1])];           // on rear triangle at R
+  const s = -cr2([p.R[0] - ST[0], p.R[1] - ST[1]], [-fR[0], -fR[1]]) / cr2([p.F[0] - ST[0], p.F[1] - ST[1]], v);
+  const gST = [fR[0] - s * v[0], fR[1] - s * v[1]];               // frame on top link at ST
+  return { W, t, u, fR, s, v, gST };
+}
+function drawLink(sid = 'lk', tt = tx, vw = S.view) {
+  const s = $(sid), W = s.clientWidth, H = s.clientHeight, r = R[S.act], v = S.v[S.act]; if (!W) return;
+  if (r.err) { s.innerHTML = `<text x="20" y="40" fill="var(--ink)">${esc(r.err)}</text>`; return }
+  const a = S.a, p = atX(r, tt), p0 = r.pts[0];
+  const G = geo(), rr = d => d * Math.PI / 180, dn = [Math.cos(rr(G.hta)), -Math.sin(rr(G.hta))], nf = [Math.sin(rr(G.hta)), Math.cos(rr(G.hta))];
+  const HT0 = [G.reach, G.stack], HT1 = [G.reach + G.ht * dn[0], G.stack + G.ht * dn[1]], FA = [r.A0[0] + a.wb, r.gy + a.rwf];
+  const SB = [25, 60], sd0 = [v.stx - SB[0], v.sty - SB[1]], sl0 = Math.hypot(...sd0), sd = [sd0[0] / sl0, sd0[1] / sl0];
+  const STt = [SB[0] + sd[0] * (G.st - 50), SB[1] + sd[1] * (G.st - 50)], SAD = [SB[0] + sd[0] * ((700 - SB[1]) / sd[1]), 700];
+  const full = vw === 'full';
+  const x0 = full ? r.A0[0] - a.rw - 40 : r.A0[0] - 70, x1 = full ? FA[0] + a.rwf + 40 : Math.max(200, v.lfx + 120),
+    y0 = full ? r.gy - 30 : Math.min(-110, r.A0[1] - 60), y1 = full ? Math.max(G.stack + 90, SAD[1] + 40, r.A0[1] + a.travel + a.rw + 10) : Math.max(v.sty + 110, r.A0[1] + a.travel + 60);
+  const k = Math.min(W / (x1 - x0), H / (y1 - y0)), ox = (W - (x1 - x0) * k) / 2, oy = (H - (y1 - y0) * k) / 2;
+  const X = q => (ox + (q[0] - x0) * k).toFixed(1), Y = q => (oy + (y1 - q[1]) * k).toFixed(1), pt = q => X(q) + ',' + Y(q);
+  const ln = (a1, b1, st, w = 2, ex = '') => `<line x1="${X(a1)}" y1="${Y(a1)}" x2="${X(b1)}" y2="${Y(b1)}" stroke="${st}" stroke-width="${w}" stroke-linecap="round" ${ex}/>`;
+  const piv = (q, c = 'var(--bg)') => `<circle cx="${X(q)}" cy="${Y(q)}" r="4.5" fill="${c}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  const lab = (q, t, dx = 8, dy = -8) => `<text x="${+X(q) + dx}" y="${+Y(q) + dy}" font-size="11" font-weight="600" fill="var(--ink)" stroke="var(--bg)" stroke-width="3" paint-order="stroke">${t}</text>`;
+  const col = v.color, ST = r.ST, LF = r.LF, BB = [0, 0];
+  let g = `<line x1="0" x2="${W}" y1="${Y([0, r.gy])}" y2="${Y([0, r.gy])}" stroke="var(--mut)" stroke-dasharray="4 4"/>`;
+  // ghost top-out
+  g += `<g opacity=".28">${ln(LF, p0.L, col)}<polygon points="${[p0.L, p0.R, p0.A].map(pt).join(' ')}" fill="none" stroke="${col}" stroke-width="1.5"/><polygon points="${[ST, p0.R, p0.F].map(pt).join(' ')}" fill="none" stroke="${col}" stroke-width="1.5"/></g>`;
+  { const sg = sagX(r); if (S.showSag && isFinite(sg)) { const ps = atX(r, sg); g += `<circle cx="${X(ps.A)}" cy="${Y(ps.A)}" r="6" fill="none" stroke="#e8901a" stroke-width="2"/>` + lab(ps.A, 'sag', -30, 18); } }
+  if ($('showPath').checked) g += `<polyline fill="none" stroke="${col}" stroke-width="1.5" points="${r.pts.map(q => pt(q.A)).join(' ')}"/>`;
+  // wheel, drivetrain
+  const tire = (c, rad) => `<circle cx="${X(c)}" cy="${Y(c)}" r="${(rad - 28) * k}" fill="none" stroke="var(--tire)" stroke-width="${Math.max(2, 56 * k)}"/><circle cx="${X(c)}" cy="${Y(c)}" r="${(rad - 62) * k}" fill="none" stroke="var(--mut)" stroke-width="${Math.max(1, 12 * k)}" opacity=".5"/>`;
+  g += tire(FA, a.rwf) + `<circle cx="${X(FA)}" cy="${Y(FA)}" r="4" fill="var(--ink)"/>`;
+  g += tire(p.A, a.rw) + `<circle cx="${X(p.A)}" cy="${Y(p.A)}" r="0" fill="none"/><circle cx="${X(p.A)}" cy="${Y(p.A)}" r="${r.rg * k}" fill="none" stroke="var(--mut)"/><circle cx="${X(BB)}" cy="${Y(BB)}" r="${r.rc * k}" fill="none" stroke="var(--mut)"/>`;
+  g += ln(p.T1, p.T2, 'var(--mut)', 1.2);
+  // frame (fixed, stylised outline from GGMY27 geometry)
+  const tube = (p1, p2, wmm, c = 'var(--frame)') => ln(p1, p2, c, Math.max(2, wmm * k));
+  const along = (P0, d, t) => [P0[0] + d[0] * t, P0[1] + d[1] * t];
+  const motor = [[-70, -35], [45, -80], [150, -45], [180, 45], [115, 125], [30, 140], [-40, 95]];
+  g += tube(along(HT1, dn, 40), along(along(HT1, dn, 40), nf, 44), 30, 'var(--fork)') + tube(along(along(HT1, dn, 40), nf, 44), FA, 34, 'var(--fork)');
+  g += tube(along(HT0, dn, -35), HT0, 32, 'var(--mut)') + tube(along(HT0, dn, -35), [HT0[0] - dn[0] * 35 + 45, HT0[1] - dn[1] * 35], 30, 'var(--mut)') + tube([HT0[0] - dn[0] * 35 + 45, HT0[1] - dn[1] * 35], [HT0[0] - dn[0] * 35 + 55, HT0[1] - dn[1] * 35 + 30], 22, 'var(--mut)');
+  g += tube(STt, SAD, 31, 'var(--mut)') + ln([SAD[0] - 120, SAD[1] + 12], [SAD[0] + 140, SAD[1] + 12], 'var(--ink)', Math.max(3, 22 * k));
+  g += `<polygon points="${motor.map(pt).join(' ')}" fill="var(--frame)" stroke="var(--frame)" stroke-width="${Math.max(2, 20 * k)}" stroke-linejoin="round"/>`;
+  g += tube(along(HT1, dn, -15), [150, 40], 78) + tube(along(HT0, dn, 35), along(SB, sd, (G.st - 50) * 0.72), 44) + tube(SB, STt, 42) + tube(HT0, HT1, 58);
+  g += `<circle cx="${X(BB)}" cy="${Y(BB)}" r="${r.rc * k}" fill="none" stroke="var(--bg)" stroke-width="1.5" opacity=".7"/>`;
+  if ($('showLines').checked && p.IC) {
+    const hit = q => [FA[0], p.cp[1] + (q[1] - p.cp[1]) / (q[0] - p.cp[0]) * (FA[0] - p.cp[0])];
+    g += ln(p.L, p.IC, '#c9a400', 1, 'stroke-dasharray="3 3"') + ln(p.R, p.IC, '#c9a400', 1, 'stroke-dasharray="3 3"');
+    g += ln(p.cp, hit(p.IC), '#c9a400', 1.2, 'stroke-dasharray="7 4"');
+    if (p.P) g += ln(p.cp, hit(p.P), '#e0475a', 1.2, 'stroke-dasharray="7 4"') + `<circle cx="${X(p.P)}" cy="${Y(p.P)}" r="3" fill="#e0475a"/>`;
+    g += `<circle cx="${X(p.IC)}" cy="${Y(p.IC)}" r="6" fill="#ffd84a" stroke="var(--ink)"/>` + lab(p.IC, 'IC');
+  }
+  // moving parts
+  g += `<polygon points="${[p.L, p.R, p.A].map(pt).join(' ')}" fill="${col}" fill-opacity=".14" stroke="${col}" stroke-width="3" stroke-linejoin="round"/>`;
+  g += ln(LF, p.L, col, 4);
+  g += `<polygon points="${[ST, p.R, p.F].map(pt).join(' ')}" fill="${col}" fill-opacity=".3" stroke="${col}" stroke-width="3" stroke-linejoin="round"/>`;
+  g += ln(r.SE, p.F, '#e8901a', 3.5) + ln(r.SE, [r.SE[0] + (p.F[0] - r.SE[0]) * .55, r.SE[1] + (p.F[1] - r.SE[1]) * .55], '#e8901a', 10);
+  g += [ST, LF, p.L, p.R, p.F, r.SE].map(q => piv(q)).join('') + piv(p.A, col) + `<line x1="${+X(BB) - 7}" x2="${+X(BB) + 7}" y1="${Y(BB)}" y2="${Y(BB)}" stroke="var(--bg)" stroke-width="2"/><line y1="${+Y(BB) - 7}" y2="${+Y(BB) + 7}" x1="${X(BB)}" x2="${X(BB)}" stroke="var(--bg)" stroke-width="2"/>`;
+  g += lab(ST, 'ST', 9, 4) + lab(LF, 'LL_F', 10, 14) + lab(p.R, 'SS', -22, -8) + lab(p.L, 'CS', -22, 16) + lab(BB, 'BB', 8, 16) + lab(p.A, '後軸', 8, -10) + (full ? lab(FA, '前軸', 8, -10) : '');
+  if (S.showF) {
+    const F = forces(r, p, S.Wn), mx = Math.max(Math.abs(F.s), Math.abs(F.t), Math.hypot(...F.fR), Math.hypot(...F.gST), S.Wn), sc = (full ? 260 : 150) / mx;
+    const arr = (o, f, c, txt, back = false) => {
+      const e = back ? o : [o[0] + f[0] * sc, o[1] + f[1] * sc], b0 = back ? [o[0] - f[0] * sc, o[1] - f[1] * sc] : o;
+      const ang = Math.atan2(-(e[1] - b0[1]), e[0] - b0[0]), hx = +X(e), hy = +Y(e), h = 10;
+      return `<line x1="${X(b0)}" y1="${Y(b0)}" x2="${hx}" y2="${hy}" stroke="${c}" stroke-width="3" stroke-linecap="round"/><polygon points="${hx},${hy} ${hx - h * Math.cos(ang - .4)},${hy - h * Math.sin(ang - .4)} ${hx - h * Math.cos(ang + .4)},${hy - h * Math.sin(ang + .4)}" fill="${c}"/>` +
+        `<text x="${hx + 6}" y="${hy - 6}" font-size="11" font-weight="700" fill="${c}" stroke="var(--bg)" stroke-width="3" paint-order="stroke">${txt}</text>`;
+    };
+    const N = x => Math.abs(x).toFixed(0) + ' N';
+    g += arr(p.cp, F.W, '#1b9e77', '輪荷 ' + N(S.Wn), false);
+    g += arr(p.L, [F.t * F.u[0], F.t * F.u[1]], '#7b4fd6', '下連桿 ' + N(F.t), true);
+    g += arr(p.R, F.fR, '#d6336c', '上連桿 ' + N(Math.hypot(...F.fR)), true);
+    g += arr(p.F, [F.s * F.v[0], F.s * F.v[1]], '#e8901a', '避震器 ' + N(F.s), true);
+    g += arr(ST, F.gST, '#1f7a8c', 'ST ' + N(Math.hypot(...F.gST)), true);
+  }
+  s.innerHTML = g;
+}
+
+function renderGeo() {
+  $('gsz').value = S.g.size; $('gfc').value = S.g.fc;
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === S.view));
+  const G = geo(), csFit = Math.hypot(S.a.ax, S.a.ay);
+  const rows = [['Reach', G.reach + ' mm'], ['Stack', G.stack + ' mm'], ['軸距 Wheelbase', G.wb + ' mm'], ['上管（水平）', G.tt + ' mm'], ['頭管長', G.ht + ' mm'], ['頭管角 HTA', G.hta + '°'], ['座管角 STA（有效）', G.sta + '°'], ['座管長', G.st + ' mm'],
+    ['Chainstay', CSL + ' mm'], ['BB drop', G.drop + ' mm'], ['前叉 offset', '44 mm'], ['輪徑', '前 29″ / 後 27.5″'], ['避震器', 'Fox Float X 185×55'], ['行程', '前 160 / 後 150 mm']];
+  $('geo').innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+  $('cmp').textContent = `目前模擬用的後軸換算 chainstay ＝ ${csFit.toFixed(1)} mm、BB drop ＝ ${S.a.ay} mm；量產 ${S.g.size}/${FC[S.g.fc]} 為 ${CSL} mm、${G.drop} mm。避震器擬合 ${S.a.e2e}×${(R[S.act] && !R[S.act].err) ? R[S.act].stroke.toFixed(1) : '—'} vs 量產 185×55。`;
+}
+function renderVer() {
+  $('ver').innerHTML = `<thead><tr><th>顯示</th><th>色</th><th style="text-align:left">名稱</th>${VF.map(c => `<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>` +
+    S.v.map((v, i) => `<tr><td><input type="checkbox" data-i="${i}" data-k="show" ${v.show ? 'checked' : ''} aria-label="顯示"></td><td><input type="color" data-i="${i}" data-k="color" value="${v.color}" aria-label="顏色"></td><td style="text-align:left"><input class="nm" data-i="${i}" data-k="name" value="${esc(v.name)}"></td>${VF.map(c => `<td><input inputmode="decimal" data-i="${i}" data-k="${c[0]}" value="${v[c[0]]}" aria-label="${c[1]}"></td>`).join('')}<td><button type="button" data-del="${i}" ${S.v.length < 2 ? 'disabled' : ''}>刪除</button></td></tr>`).join('') + '</tbody>';
+}
+function renderSagCtl() { $('showSag').checked = S.showSag; $('sagp').value = S.a.sag; const sg = sagX(R[S.act]); $('sagmm').textContent = isFinite(sg) ? `＝ 後輪 ${sg} mm` : ''; }
+const CRS = [30, 32, 34, 36, 38], COGS = [10, 11, 12, 13, 14, 15, 16, 18, 21, 24, 28, 32, 36, 42, 45, 51, 52];
+function renderGear() {
+  const opt = (list, v, suf) => [...new Set([...list, v])].sort((a, b) => a - b).map(t => `<option value="${t}" ${t == v ? 'selected' : ''}>${t}${suf}</option>`).join('');
+  $('crsel').innerHTML = opt(CRS, S.a.cr, 'T'); $('cogsel').innerHTML = opt(COGS, S.a.sprocket, 'T');
+  $('gearinfo').textContent = `齒比 ${(S.a.cr / S.a.sprocket).toFixed(2)}`;
+}
+function renderAsm() {
+  $('asm').innerHTML = AF.map(([k, l, u]) => `<label>${l}（${u}）<input inputmode="decimal" data-a="${k}" value="${S.a[k]}" ${(k == 'sex' || k == 'sey') && S.a.seConc ? 'disabled' : ''}></label>`).join('');
+  $('seConc').checked = S.a.seConc;
+}
+function all() { setTimeout(() => window.__cmpRender && window.__cmpRender(), 0); compute(); renderGear(); renderSagCtl(); renderGeo(); renderSelect(); renderSlab(); renderSum(); renderCharts(); drawLink(); save(); }
+
+$('tr').addEventListener('input', e => { tx = +e.target.value; renderSlab(); drawLink(); moveMarkers(); });
+$('act').addEventListener('change', e => { S.act = +e.target.value; all(); });
+['showLines', 'showPath'].forEach(id => $(id).addEventListener('change', () => drawLink()));
+$('showRef').addEventListener('change', renderCharts);
+$('ver').addEventListener('change', e => {
+  const t = e.target, i = +t.dataset.i, k = t.dataset.k; if (k == null) return;
+  if (k == 'show') S.v[i].show = t.checked; else if (k == 'name' || k == 'color') S.v[i][k] = t.value || S.v[i][k];
+  else { const n = num(t.value); if (isFinite(n)) S.v[i][k] = n; else t.value = S.v[i][k]; }
+  all();
+});
+$('ver').addEventListener('click', e => { const d = e.target.dataset.del; if (d != null && S.v.length > 1) { S.v.splice(+d, 1); S.act = Math.min(S.act, S.v.length - 1); renderVer(); all(); } });
+$('addv').addEventListener('click', () => { const pal = ['#1a9e77', '#d95f02', '#7570b3', '#e7298a', '#66a61e', '#e6ab02']; const c = structuredClone(S.v[S.act]); c.name = c.name + ' 改'; c.color = pal[S.v.length % pal.length]; c.show = true; S.v.push(c); S.act = S.v.length - 1; renderVer(); all(); });
+$('reset').addEventListener('click', () => { S = { v: structuredClone(DEF_V), a: { ...DEF_A }, act: 1, g: { size: 'M', fc: 1 }, view: 'full', showSag: true, showF: false, Wn: 1000 }; renderGeo(); tx = 0; $('tr').value = 0; renderVer(); renderAsm(); all(); });
+$('asm').addEventListener('change', e => { const k = e.target.dataset.a, n = num(e.target.value); if (k && isFinite(n) && (k != 'travel' || n > 10)) { S.a[k] = n; if (k == 'travel') { $('tr').max = n; tx = Math.min(tx, n); $('tr').value = tx } } else e.target.value = S.a[k]; all(); });
+$('seConc').addEventListener('change', e => { S.a.seConc = e.target.checked; renderAsm(); all(); });
+$('gsz').addEventListener('change', e => { S.g.size = e.target.value; S.a.wb = geo().wb; renderAsm(); all(); });
+$('gfc').addEventListener('change', e => { S.g.fc = +e.target.value; S.a.wb = geo().wb; renderAsm(); all(); });
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { S.view = b.dataset.view; renderGeo(); drawLink(); save(); }));
+$('prod').addEventListener('click', () => { const G = geo(); S.a.ay = G.drop; S.a.ax = -Math.sqrt(CSL * CSL - G.drop * G.drop); S.a.ax = +S.a.ax.toFixed(1); S.a.e2e = 185; S.a.wb = G.wb; renderAsm(); all(); });
+$('showSag').addEventListener('change', e => { S.showSag = e.target.checked; renderCharts(); drawLink(); save(); });
+$('sagp').addEventListener('change', e => { const n = num(e.target.value); if (isFinite(n) && n >= 0 && n <= 100) { S.a.sag = n; renderAsm(); all(); } else e.target.value = S.a.sag; });
+$('tosag').addEventListener('click', () => { const sg = sagX(R[S.act]); if (isFinite(sg)) { tx = sg; $('tr').value = tx; renderSlab(); drawLink(); moveMarkers(); } });
+$('crsel').addEventListener('change', e => { S.a.cr = +e.target.value; renderAsm(); all(); });
+$('cogsel').addEventListener('change', e => { S.a.sprocket = +e.target.value; renderAsm(); all(); });
+$('showF').checked = S.showF; $('wn').value = S.Wn;
+$('showF').addEventListener('change', e => { S.showF = e.target.checked; renderForce(); drawLink(); save(); });
+$('wn').addEventListener('change', e => { const n = num(e.target.value); if (isFinite(n) && n > 0) { S.Wn = n; renderForce(); drawLink(); save(); } else e.target.value = S.Wn; });
+$('evuse').addEventListener('change', e => { S.evUse = e.target.value; renderEval(); save(); });
+$('evspr').addEventListener('change', e => { S.evSpr = e.target.value; renderEval(); save(); });
+let timer = null;
+$('play').addEventListener('click', () => {
+  if (timer) { clearInterval(timer); timer = null; $('play').textContent = '▶ 播放'; return }
+  $('play').textContent = '❚❚ 暫停'; let dir = 1;
+  timer = setInterval(() => { tx += dir * 2; if (tx >= S.a.travel) { tx = S.a.travel; dir = -1 } if (tx <= 0) { tx = 0; dir = 1 } $('tr').value = tx; renderSlab(); drawLink(); moveMarkers(); }, 40);
+});
+$('tr').max = S.a.travel;
+const ro = new ResizeObserver(() => { renderCharts(); drawLink(); }); ['lk', 'c1', 'c2', 'c3', 'c4', 'c5'].forEach(id => ro.observe($(id)));
+window.__sim = () => { const r = R[S.act], v = S.v[S.act]; if (!r || r.err) return null; return { r, name: v.name, color: v.color, T: S.a.travel, sag: sagX(r), gear: `${S.a.cr}/${S.a.sprocket}` } };
+window.__ref = { lr: REF[0].lr, as: REF[0].as, ar: REF[0].ar };
+window.__geo = geo;
+window.__drawGG = (sid, t, vw) => drawLink(sid, t, vw);
+window.__S = () => S;
+renderVer(); renderAsm(); all();
+}
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = s => parseFloat(String(s).replace(',', '.'));
+const TYPES = {
+  dual: { name: '雙短連桿（虛擬樞紐）', desc: 'Maestro、DW-link、VPP 類。後三角為一個剛體，由上下兩支短連桿接到車架。' },
+  lsp: { name: '連桿驅動單樞紐', desc: '擺臂繞主樞紐轉動，seatstay 推 rocker 驅動避震器；可設同軸後軸 pivot（Split Pivot／Concentric）。' },
+  horst: { name: 'Horst Link／FSR 四連桿', desc: 'chainstay 在後軸前下方有 Horst pivot，後軸裝在 seatstay 上，rocker 驅動避震器。' },
+  sp: { name: '單樞紐（直推避震器）', desc: '擺臂繞單一主樞紐轉動，避震器直接裝在擺臂上。' }
+};
+const PTS = {
+  dual: [['G1', '下連桿 · 車架 pivot', '下連桿裝在車架上的點'], ['J1', '下連桿 · 後端 pivot', '下連桿接後三角的點'], ['G2', '上連桿 · 車架 pivot', '上連桿裝在車架上的點'], ['J2', '上連桿 · 後端 pivot', '上連桿接後三角（seatstay）的點']],
+  lsp: [['P', '主樞紐', '擺臂（chainstay）繞此點轉動'], ['J1', 'Seatstay 下 pivot', '勾選同軸時自動等於後軸'], ['J2', 'Seatstay 上 pivot', 'seatstay 接 rocker 的點'], ['Q', 'Rocker · 車架 pivot', 'rocker 裝在車架（座管）上的點']],
+  horst: [['P', '主樞紐', 'chainstay 前端接車架的點'], ['H', 'Horst pivot', 'chainstay 接 seatstay，通常在後軸前下方'], ['J2', 'Seatstay 上 pivot', 'seatstay 接 rocker 的點'], ['Q', 'Rocker · 車架 pivot', 'rocker 裝在車架上的點']],
+  sp: [['P', '主樞紐', '擺臂繞此點轉動']]
+};
+const base = { rw: 375, travel: 150, wb: 1240, rwf: 380, hcg: 1150, cr: 36, cog: 21, sag: 30, use: 'etrail', spring: 'air' };
+const EX = {
+  dual: { type: 'dual', opts: { shockOn: 'upper' }, pts: { A: [-455.3, 13.5], G1: [35.6, 80.2], J1: [-69, 70.45], G2: [-14, 209.8], J2: [-99.91, 247.77], D: [43.59, 266.53], E: [35.6, 80.2] }, a: { ...base, rw: 357, wb: 1237, hcg: 1148, e2eN: 185, strokeN: 55 }, src: '範例：GG V9 (James) pivot（PPT 擬合）' },
+  lsp: { type: 'lsp', opts: { concentric: true, brake: 'ss' }, pts: { A: [-447.1, 28], P: [-27.5, 72.7], J1: [-447.1, 28], J2: [-43.7, 271], Q: [40, 243.3], D: [31.6, 312.5], E: [192.6, 185.7] }, a: { ...base, rw: 380, travel: 170, wb: 1257, e2eN: 205, strokeN: 65 }, src: '範例：Orbea Wild LT 推估機構' },
+  horst: { type: 'horst', opts: { brake: 'ss' }, pts: { A: [-440, 15], P: [-18.7, 65.6], H: [-426.5, -13.3], J2: [-104.2, 353.4], Q: [36, 246.7], D: [85.8, 333.6], E: [217.8, 172.2] }, a: { ...base, e2eN: 210, strokeN: 55 }, src: '範例：示範用虛構 Horst 佈局' },
+  sp: { type: 'sp', opts: {}, pts: { A: [-440, 15], P: [48.4, 80.4], D: [-44.3, 294.4], E: [165.1, 239.2] }, a: { ...base, travel: 140, wb: 1230, e2eN: 215, strokeN: 55 }, src: '範例：示範用虛構單樞紐佈局' }
+};
+const STEPS = ['系統類別', '後輪與行程', '連桿 pivot', '避震器', '分析條件', '結果'];
+const KEY = 'mtbWizard.v1';
+let W; try { W = JSON.parse(localStorage.getItem(KEY)) } catch (e) { }
+if (!W || !W.models) W = { type: 'dual', step: 0, view: 'zoom', models: structuredClone(EX), pins: [] };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(W)) } catch (e) { } };
+const M = () => W.models[W.type];
+let RES = null, wx = 0, wtimer = null;
+function eff(m) { const c = structuredClone(m); if (c.type === 'lsp' && c.opts.concentric) c.pts.J1 = c.pts.A; return c }
+function run() { const m = eff(M()); try { RES = WK.solve(m) } catch (e) { RES = { err: '計算失敗：' + e.message } } return RES }
+const shockLabel = m => m.type === 'sp' ? '擺臂上的避震器眼' : m.type === 'dual' ? (m.opts.shockOn === 'lower' ? '下連桿上的避震器眼' : '上連桿上的避震器眼') : 'Rocker 上的避震器眼';
+
+// ---------- drawing ----------
+function hull(P) { const p = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (p.length < 3) return p; const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); const lo = [], up = []; for (const q of p) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q) } for (const q of p.reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q) } return lo.slice(0, -1).concat(up.slice(0, -1)) }
+function drawW(svg, m0, res, x, o = {}) {
+  const W_ = svg.clientWidth, H = svg.clientHeight; if (!W_) return;
+  const m = eff(m0), t = WK.topo(m), a = m.a, ok = res && !res.err, p = ok ? res.pts[Math.min(res.pts.length - 1, Math.round(x))] : null;
+  const A = p ? p.A : m.pts.A, J1 = p ? p.J1 : t.J1, J2 = p ? p.J2 : t.J2, D = p ? p.D : m.pts.D, E = m.pts.E, BB = [0, 0];
+  const fin = q => q && isFinite(q[0]) && isFinite(q[1]);
+  if (![A, t.G1, D, E].every(fin)) { svg.innerHTML = `<text x="16" y="30" fill="var(--mut)" font-size="13">座標未完整</text>`; return }
+  const gy = m.pts.A[1] - a.rw, FA = [m.pts.A[0] + a.wb, gy + a.rwf], full = !o.mini && W.view === 'full';
+  const xs = [m.pts.A[0] - (o.mini ? a.rw * .55 : 80), 250, ...[t.G1, t.G2, E, D].filter(fin).map(q => q[0] + 40)], ys = [Math.min(-110, m.pts.A[1] - 70), ...[t.G1, t.G2, E, D, J2].filter(fin).map(q => q[1] + 50), m.pts.A[1] + (o.mini ? 60 : a.travel + 50)];
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  if (full) { x0 = m.pts.A[0] - a.rw - 30; x1 = FA[0] + a.rwf + 30; y0 = gy - 25; y1 = Math.max(y1, m.pts.A[1] + a.rw + 20) }
+  const k = Math.min(W_ / (x1 - x0), H / (y1 - y0)), ox = (W_ - (x1 - x0) * k) / 2, oy = (H - (y1 - y0) * k) / 2;
+  const X = q => (ox + (q[0] - x0) * k).toFixed(1), Y = q => (oy + (y1 - q[1]) * k).toFixed(1), pt = q => X(q) + ',' + Y(q);
+  const ln = (a1, b1, c, w = 2, ex = '') => `<line x1="${X(a1)}" y1="${Y(a1)}" x2="${X(b1)}" y2="${Y(b1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${ex}/>`;
+  const piv = (q, c = 'var(--bg)') => `<circle cx="${X(q)}" cy="${Y(q)}" r="${o.mini ? 3 : 4.5}" fill="${c}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  const lab = (q, s, dx = 7, dy = -7) => o.mini ? '' : `<text x="${+X(q) + dx}" y="${+Y(q) + dy}" font-size="11" font-weight="700" fill="var(--ink)" stroke="var(--bg)" stroke-width="3" paint-order="stroke">${s}</text>`;
+  const col = '#2f6fe0';
+  let g = '';
+  if (full) g += `<line x1="0" x2="${W_}" y1="${Y([0, gy])}" y2="${Y([0, gy])}" stroke="var(--mut)" stroke-dasharray="4 4"/>` + `<circle cx="${X(FA)}" cy="${Y(FA)}" r="${(a.rwf - 28) * k}" fill="none" stroke="var(--tire)" stroke-width="${Math.max(2, 56 * k)}"/>`;
+  g += `<circle cx="${X(A)}" cy="${Y(A)}" r="${(a.rw - 28) * k}" fill="none" stroke="var(--tire)" stroke-width="${Math.max(2, 56 * k)}"/>`;
+  g += `<circle cx="${X(BB)}" cy="${Y(BB)}" r="${WK.tR(a.cr) * k}" fill="none" stroke="var(--mut)"/>`;
+  if (ok && o.path) g += `<polyline fill="none" stroke="${col}" stroke-width="1.5" points="${res.pts.map(q => pt(q.A)).join(' ')}"/>`;
+  if (ok && p) g += ln(p.T1, p.T2, 'var(--mut)', 1.2);
+  const fr = hull([BB, t.G1, E, ...(t.four ? [t.G2] : [])].filter(fin));
+  g += `<polygon points="${fr.map(pt).join(' ')}" fill="var(--frame)" fill-opacity=".14" stroke="var(--frame)" stroke-opacity=".35" stroke-width="${Math.max(2, 14 * k)}" stroke-linejoin="round"/>`;
+  if (ok && p && o.lines) {
+    const hit = q => [res.fx, p.cp[1] + (q[1] - p.cp[1]) / (q[0] - p.cp[0]) * (res.fx - p.cp[0])];
+    if (t.four && p.ICb) g += ln(t.G1, p.ICb, '#c9a400', 1, 'stroke-dasharray="3 3"') + ln(t.G2, p.ICb, '#c9a400', 1, 'stroke-dasharray="3 3"');
+    if (p.ICb) g += ln(p.cp, hit(p.ICb), '#c9a400', 1.2, 'stroke-dasharray="7 4"') + `<circle cx="${X(p.ICb)}" cy="${Y(p.ICb)}" r="5" fill="#ffd84a" stroke="var(--ink)"/>` + lab(p.ICb, 'IC');
+    if (p.P) g += ln(p.cp, hit(p.P), '#e0475a', 1.2, 'stroke-dasharray="7 4"');
+  }
+  const body = (pts, fill, w) => { const h = hull(pts.filter(fin)); return h.length > 2 ? `<polygon points="${h.map(pt).join(' ')}" fill="${col}" fill-opacity="${fill}" stroke="${col}" stroke-width="${w}" stroke-linejoin="round"/>` : (h.length === 2 ? ln(h[0], h[1], col, w + 1) : '') };
+  g += body([t.G1, J1, ...(t.axle === 'crank' ? [A] : []), ...(t.shock === 'crank' ? [D] : [])], .18, 3);
+  if (t.four) { g += body([J1, J2, ...(t.axle === 'coupler' ? [A] : [])], .14, 3); g += body([t.G2, J2, ...(t.shock === 'rocker' ? [D] : [])], .3, 3); }
+  g += ln(E, D, '#e8901a', o.mini ? 3 : 3.5) + ln(E, [E[0] + (D[0] - E[0]) * .55, E[1] + (D[1] - E[1]) * .55], '#e8901a', o.mini ? 6 : 10);
+  const named = m.type === 'dual' ? { G1: t.G1, J1, G2: t.G2, J2 } : m.type === 'sp' ? { P: t.G1 } : m.type === 'lsp' ? { P: t.G1, J1, J2, Q: t.G2 } : { P: t.G1, H: J1, J2, Q: t.G2 };
+  g += Object.entries(named).filter(([, q]) => fin(q)).map(([n, q]) => piv(q) + lab(q, n)).join('') + piv(D) + lab(D, 'D') + piv(E) + lab(E, 'E', 7, 14) + piv(A, col) + lab(A, 'A') + `<line x1="${+X(BB) - 6}" x2="${+X(BB) + 6}" y1="${Y(BB)}" y2="${Y(BB)}" stroke="var(--ink)"/><line y1="${+Y(BB) - 6}" y2="${+Y(BB) + 6}" x1="${X(BB)}" x2="${X(BB)}" stroke="var(--ink)"/>` + lab(BB, 'BB', 7, 14);
+  if (o.hl && fin(o.hl)) g += `<circle cx="${X(o.hl)}" cy="${Y(o.hl)}" r="11" fill="none" stroke="#e0475a" stroke-width="2.5"/>`;
+  svg.innerHTML = g;
+}
+
+// ---------- form ----------
+const ptRow = (key, label, hint, val, dis = false) => `<div class="pt"><label for="wp_${key}_0">${esc(label)}<small>${esc(hint)}</small></label><input id="wp_${key}_0" inputmode="decimal" data-pt="${key}" data-i="0" value="${val ? val[0] : ''}" aria-label="${esc(label)} x" ${dis ? 'disabled' : ''}><input inputmode="decimal" data-pt="${key}" data-i="1" value="${val ? val[1] : ''}" aria-label="${esc(label)} y" ${dis ? 'disabled' : ''}></div>`;
+const scRow = (key, label, unit) => `<div class="sc"><label for="wa_${key}">${esc(label)}（${unit}）</label><input id="wa_${key}" inputmode="decimal" data-a="${key}" value="${M().a[key] ?? ''}"></div>`;
+const PH = '<div class="ph"><span>點位</span><span style="text-align:right">x</span><span style="text-align:right">y</span></div>';
+function stepOK(i) {
+  const m = M(), fin = q => q && isFinite(q[0]) && isFinite(q[1]), pos = v => isFinite(v) && v > 0;
+  if (i === 0) return !!TYPES[W.type];
+  if (i === 1) return fin(m.pts.A) && pos(m.a.rw) && pos(m.a.travel);
+  if (i === 2) return PTS[W.type].every(([k]) => (k === 'J1' && W.type === 'lsp' && m.opts.concentric) || fin(m.pts[k]));
+  if (i === 3) return fin(m.pts.D) && fin(m.pts.E);
+  if (i === 4) return ['wb', 'rwf', 'hcg', 'cr', 'cog'].every(k => pos(m.a[k])) && isFinite(m.a.sag);
+  return true;
+}
+function renderSteps() {
+  $('wsteps').innerHTML = STEPS.map((s, i) => { const reach = i === 0 || [...Array(i).keys()].every(stepOK); return `<li><button type="button" data-step="${i}" ${i === W.step ? 'aria-current="step"' : ''} class="${i < W.step && stepOK(i) ? 'done' : ''}" ${reach ? '' : 'disabled'}>${i + 1}. ${s}</button></li>` }).join('');
+}
+function form() {
+  const m = M(), s = W.step; let h = '';
+  if (s === 0) {
+    h = `<h3 style="margin:0 0 4px">1. 選擇避震系統類別</h3><p class="mut" style="margin:0 0 12px">選好後會帶入該類別的範例數值，之後每一步都可以改成你的設計。</p><div class="tcards">` +
+      Object.entries(TYPES).map(([k, v]) => `<button type="button" class="tcard" data-type="${k}" aria-pressed="${k === W.type}"><svg data-mini="${k}"></svg><b>${v.name}</b><span>${v.desc}</span></button>`).join('') + '</div>';
+  } else if (s === 1) {
+    h = `<h3 style="margin:0 0 4px">2. 後輪位置與行程</h3><p class="mut" style="margin:0 0 6px">後軸 y 為正代表高於 BB（BB drop 為正值時 y 為正）。</p>${PH}` + ptRow('A', '後軸 A（top-out）', 'chainstay 長 = √(x² + y²)', m.pts.A) + scRow('rw', '後輪半徑（輪胎外徑 / 2）', 'mm') + scRow('travel', '後輪垂直行程', 'mm') +
+      `<div class="mut" style="margin-top:8px">目前 chainstay 長 ${isFinite(Math.hypot(...m.pts.A)) ? Math.hypot(...m.pts.A).toFixed(1) : '—'} mm。參考：27.5″×2.5 約 357、29″×2.5 約 380。</div>`;
+  } else if (s === 2) {
+    h = `<h3 style="margin:0 0 4px">3. 連桿 pivot 座標 · ${TYPES[W.type].name}</h3>`;
+    if (W.type === 'lsp') h += `<label class="chk"><input type="checkbox" data-opt="concentric" ${m.opts.concentric ? 'checked' : ''}> 同軸後軸 pivot（seatstay 下 pivot = 後軸）</label>`;
+    h += PH + PTS[W.type].map(([k, l, hint]) => ptRow(k, `${k} · ${l}`, hint, (W.type === 'lsp' && k === 'J1' && m.opts.concentric) ? m.pts.A : m.pts[k], W.type === 'lsp' && k === 'J1' && m.opts.concentric)).join('');
+    if (W.type === 'dual') h += `<div class="sc"><label for="wo_shockOn">避震器由哪支連桿驅動</label><select id="wo_shockOn" data-opt="shockOn"><option value="upper" ${m.opts.shockOn !== 'lower' ? 'selected' : ''}>上連桿</option><option value="lower" ${m.opts.shockOn === 'lower' ? 'selected' : ''}>下連桿</option></select></div>`;
+    if (W.type === 'lsp' || W.type === 'horst') h += `<div class="sc"><label for="wo_brake">煞車卡鉗裝在</label><select id="wo_brake" data-opt="brake"><option value="ss" ${m.opts.brake !== 'cs' ? 'selected' : ''}>Seatstay</option><option value="cs" ${m.opts.brake === 'cs' ? 'selected' : ''}>Chainstay（擺臂）</option></select></div>`;
+  } else if (s === 3) {
+    const r = run();
+    h = `<h3 style="margin:0 0 4px">4. 避震器安裝點</h3>${PH}` + ptRow('D', 'D · ' + shockLabel(m), '隨連桿移動的那一端', m.pts.D) + ptRow('E', 'E · 車架端', '固定在車架上的那一端', m.pts.E) + scRow('e2eN', '避震器規格 eye-to-eye（檢核用）', 'mm') + scRow('strokeN', '避震器規格 stroke（檢核用）', 'mm');
+    if (r && !r.err) { const de = r.e2e - m.a.e2eN, ds = r.stroke - m.a.strokeN; h += `<div class="msg ${Math.abs(de) > 2 || ds > 0.5 ? 'err' : 'ok'}">依座標算出：eye-to-eye ${r.e2e.toFixed(1)} mm、${r.T} mm 行程需要 stroke ${r.stroke.toFixed(1)} mm。${Math.abs(de) > 2 ? `全長與規格差 ${de.toFixed(1)} mm。` : ''}${ds > 0.5 ? `超過規格 stroke ${ds.toFixed(1)} mm，會先觸底。` : ''}${Math.abs(de) <= 2 && ds <= 0.5 ? '與規格相符。' : ''}</div>` }
+  } else if (s === 4) {
+    h = `<h3 style="margin:0 0 4px">5. 分析條件</h3><p class="mut" style="margin:0 0 6px">Anti-squat／anti-rise 需要前輪接地點與重心高；Linkage 軟體也用同樣的定義。</p>` + scRow('wb', '軸距', 'mm') + scRow('rwf', '前輪半徑', 'mm') + scRow('hcg', '系統重心高（離地）', 'mm') + scRow('cr', '前齒盤', 'T') + scRow('cog', '後飛輪', 'T') + scRow('sag', 'Sag（避震器行程 %）', '%') +
+      `<div class="sc"><label for="wa_use">設計目標（工程評價判準）</label><select id="wa_use" data-as="use">${Object.entries(EV.USES).map(([k, v]) => `<option value="${k}" ${(m.a.use || 'etrail') === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select></div>` +
+      `<div class="sc"><label for="wa_spring">避震器類型</label><select id="wa_spring" data-as="spring"><option value="air" ${m.a.spring !== 'coil' ? 'selected' : ''}>氣壓</option><option value="coil" ${m.a.spring === 'coil' ? 'selected' : ''}>彈簧</option></select></div>`;
+  } else {
+    h = `<h3 style="margin:0 0 4px">6. 結果 · ${TYPES[W.type].name}</h3><div class="row" style="margin:6px 0"><button type="button" id="wplay">▶ 播放</button><button type="button" id="wsag">跳到 sag</button></div>
+<div class="row" style="justify-content:space-between"><span class="mut">後輪垂直行程</span><b id="wxv">0 mm</b></div><input type="range" id="wx" min="0" max="${RES && !RES.err ? RES.T : 0}" value="${wx}" aria-label="行程">
+<div class="slab" id="wslab" style="margin-top:10px"></div>
+<div class="row"><label class="chk"><input type="checkbox" id="wlines" ${W.lines !== false ? 'checked' : ''}> 顯示 IC 與作用線</label><label class="chk"><input type="checkbox" id="wpath" ${W.path !== false ? 'checked' : ''}> 顯示軸心軌跡</label></div>`;
+  }
+  const errMsg = s >= 2 && s < 5 && RES && RES.err ? `<div class="msg err">⚠ ${esc(RES.err)}</div>` : '';
+  const warn = s === 5 && RES ? (RES.err ? `<div class="msg err">⚠ ${esc(RES.err)}，請回到前面的步驟修正。</div>` : RES.warn.map(w => `<div class="msg err">⚠ ${esc(w)}</div>`).join('')) : '';
+  h += errMsg + warn + `<div class="nav"><button type="button" id="wback" ${s === 0 ? 'disabled' : ''}>← 上一步</button>${s === 0 ? `<button type="button" id="wex">重新載入此類別範例</button>` : ''}${s < 5 ? `<button type="button" class="pri" id="wnext" ${stepOK(s) ? '' : 'disabled'}>${s === 4 ? '開始分析 →' : '下一步 →'}</button>` : `<button type="button" id="wre">修改參數</button>`}</div>`;
+  $('wform').innerHTML = h;
+  if (s === 0) document.querySelectorAll('[data-mini]').forEach(sv => { const mm = W.models[sv.dataset.mini]; drawW(sv, mm, null, 0, { mini: true }) });
+}
+function preview(hl) {
+  const s = W.step; $('wptitle').textContent = s === 5 ? '連桿作動' : 'Top-out 預覽（即時更新）';
+  document.querySelectorAll('[data-wv]').forEach(b => b.setAttribute('aria-pressed', b.dataset.wv === W.view));
+  const ok = RES && !RES.err;
+  drawW($('wsvg'), M(), ok ? RES : null, s === 5 ? wx : 0, { lines: s === 5 && W.lines !== false, path: s >= 3 && W.path !== false, hl });
+  $('wpnote').textContent = (M().src || '') + (ok && s < 5 ? `｜目前可行程 ${RES.T} mm、LR ${RES.pts[0].lr.toFixed(2)} → ${RES.pts[RES.pts.length - 1].lr.toFixed(2)}` : '');
+}
+// ---------- results ----------
+const sagX = r => { const t = r.e2e - r.stroke * M().a.sag / 100, q = r.pts.find(p => p.sl <= t); return q ? q.x : 0 };
+function slab() {
+  if (!RES || RES.err || W.step !== 5) return; const p = RES.pts[Math.min(RES.pts.length - 1, wx)];
+  $('wxv').textContent = wx + ' mm';
+  $('wslab').innerHTML = [['Leverage ratio', p.lr.toFixed(3)], ['Anti-squat', p.as.toFixed(1) + '%'], ['Anti-rise', p.ar.toFixed(1) + '%'], ['避震器已壓縮', (RES.e2e - p.sl).toFixed(1) + ' / ' + RES.stroke.toFixed(1)], ['Chain growth', p.growth.toFixed(1) + ' mm'], ['後軸 X 位移', p.path.toFixed(1) + ' mm']].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
+}
+function series(key) {
+  const out = [];
+  W.pins.forEach(pn => out.push({ name: pn.name, color: pn.color, w: 1.6, dash: '6 4', pts: pn[key] }));
+  if ($('wgg').checked && window.__sim) { const g = window.__sim(); if (g) out.push({ name: g.name + '（GG 分頁）', color: '#7b8794', w: 1.6, dash: '2 3', pts: g.r.pts.map(q => [q.x, q[key]]) }) }
+  if (RES && !RES.err) out.push({ name: '目前設計', color: '#2f6fe0', w: 2.6, cur: true, pts: RES.pts.map(q => [q.x, q[key]]) });
+  return out;
+}
+const WC = {};
+function chart(id, key, dp) {
+  const s = $(id), Wd = s.clientWidth, H = s.clientHeight; if (!Wd) return;
+  const ser = series(key); if (!ser.length) { s.innerHTML = ''; return }
+  const ml = 46, mr = 12, mt = 22, mb = 30, pw = Wd - ml - mr, ph = H - mt - mb, xmax = Math.max(...ser.map(q => q.pts[q.pts.length - 1][0]));
+  let ys = ser.flatMap(q => q.pts.map(p => p[1])).filter(isFinite), lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi - lo) * .08 || 1; lo -= pad; hi += pad;
+  const sx = v => ml + v / xmax * pw, sy = v => mt + (hi - v) / (hi - lo) * ph;
+  const st = Math.pow(10, Math.floor(Math.log10((hi - lo) / 6))), ystep = [1, 2, 2.5, 5, 10].find(k => (hi - lo) / (st * k) <= (Wd < 520 ? 5 : 8)) * st, xstep = Wd < 520 ? 50 : 25;
+  let g = '';
+  for (let y = Math.ceil(lo / ystep) * ystep; y <= hi; y += ystep) g += `<line x1="${ml}" x2="${Wd - mr}" y1="${sy(y)}" y2="${sy(y)}" stroke="var(--rule)"/><text x="${ml - 6}" y="${sy(y) + 4}" text-anchor="end" font-size="11" fill="var(--mut)">${+y.toFixed(3)}</text>`;
+  for (let v = 0; v <= xmax; v += xstep) g += `<line x1="${sx(v)}" x2="${sx(v)}" y1="${mt}" y2="${H - mb}" stroke="var(--rule)"/><text x="${sx(v)}" y="${H - mb + 16}" text-anchor="middle" font-size="11" fill="var(--mut)">${v}</text>`;
+  g += `<text x="${Wd - mr}" y="${H - 2}" text-anchor="end" font-size="11" fill="var(--mut)">wheel travel [mm]</text>`;
+  if (RES && !RES.err) { const sg = sagX(RES); g += `<line x1="${sx(sg)}" x2="${sx(sg)}" y1="${mt}" y2="${H - mb}" stroke="#e8901a" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${sx(sg) - 4}" y="${H - mb - 6}" text-anchor="end" font-size="11" font-weight="600" fill="#c46f00" stroke="var(--bg)" stroke-width="3" paint-order="stroke">Sag ${M().a.sag}% · ${sg} mm</text>` }
+  ser.slice().reverse().forEach(q => g += `<polyline fill="none" stroke="${q.color}" stroke-width="${q.w}" ${q.dash ? `stroke-dasharray="${q.dash}"` : ''} points="${q.pts.filter(p => isFinite(p[1])).map(p => sx(p[0]).toFixed(1) + ',' + sy(p[1]).toFixed(1)).join(' ')}"/>`);
+  g += `<g id="${id}d"></g>`; s.innerHTML = g; WC[id] = { sx, sy, mt, H, mb, Wd, ser, dp }; mark(id);
+  s.onpointermove = e => {
+    const b = s.getBoundingClientRect(), v = Math.max(0, Math.min(xmax, (e.clientX - b.left - ml) / pw * xmax));
+    let tip = s.parentNode.querySelector('.tip'); if (!tip) { tip = document.createElement('div'); tip.className = 'tip'; s.parentNode.appendChild(tip) }
+    tip.innerHTML = `<b>${v.toFixed(0)} mm</b><br>` + ser.map(q => { const p = q.pts.reduce((a, p) => Math.abs(p[0] - v) < Math.abs(a[0] - v) ? p : a, q.pts[0]); return Math.abs(p[0] - v) > 3 ? '' : `<span style="color:${q.color}">■</span> ${esc(q.name)}: ${p[1].toFixed(dp)}` }).filter(Boolean).join('<br>');
+    tip.style.display = 'block'; const tl = e.clientX - b.left + 14; tip.style.left = (tl + tip.offsetWidth > Wd ? tl - tip.offsetWidth - 28 : tl) + 'px'; tip.style.top = Math.max(0, e.clientY - b.top - 20) + 'px';
+  };
+  s.onpointerleave = () => { const t = s.parentNode.querySelector('.tip'); if (t) t.style.display = 'none' };
+}
+function mark(id) {
+  const c = WC[id], d = $(id + 'd'); if (!c || !d) return; const x = c.sx(wx); let g = `<line x1="${x}" x2="${x}" y1="${c.mt}" y2="${c.H - c.mb}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  c.ser.forEach(q => { const p = q.pts.find(p => p[0] >= wx); if (!p || !isFinite(p[1])) return; const y = c.sy(p[1]); g += `<circle cx="${x}" cy="${y}" r="${q.cur ? 5 : 3.5}" fill="${q.color}" stroke="var(--bg)" stroke-width="1.5"/>`; if (q.cur) { const r = x < c.Wd - 90; g += `<text x="${r ? x + 9 : x - 9}" y="${y - 7}" text-anchor="${r ? 'start' : 'end'}" font-size="12" font-weight="700" fill="${q.color}" stroke="var(--bg)" stroke-width="3.5" paint-order="stroke">${p[1].toFixed(c.dp)}</text>` } });
+  const lx = Math.min(Math.max(x - 26, 0), c.Wd - 52); g += `<rect x="${lx}" y="${c.mt - 20}" width="52" height="18" rx="9" fill="var(--ink)"/><text x="${lx + 26}" y="${c.mt - 7}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)">${wx} mm</text>`;
+  d.innerHTML = g;
+}
+const jang = (a, b, c) => { const u = [a[0] - b[0], a[1] - b[1]], v = [c[0] - b[0], c[1] - b[1]], t = Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)))) * 180 / Math.PI; return Math.min(t, 180 - t) };
+function taOf(r) {
+  const t = r.t; if (!t.four) return {};
+  const nm = W.type === 'dual' ? ['下連桿 J1 處', '上連桿 J2 處'] : W.type === 'horst' ? ['Horst pivot H 處', 'rocker J2 處'] : ['seatstay J1 處', 'rocker J2 處'];
+  let best = { ta: 1e9 };
+  r.pts.forEach(p => { const a1 = jang(t.G1, p.J1, p.J2), a2 = jang(p.J1, p.J2, t.G2); if (a1 < best.ta) best = { ta: a1, taAt: p.x, taWhere: nm[0] }; if (a2 < best.ta) best = { ta: a2, taAt: p.x, taWhere: nm[1] } });
+  return best;
+}
+const CHW = [['w1', 'lr', 3], ['w2', 'as', 1], ['w3', 'ar', 1], ['w4', 'growth', 1], ['w5', 'path', 1]];
+function results() {
+  const show = W.step === 5; $('wresult').hidden = !show; if (!show) return;
+  const ok = RES && !RES.err; const m = M();
+  $('wgear').textContent = `(${m.a.cr}/${m.a.cog})`;
+  $('wpins').innerHTML = W.pins.map((p, i) => `<span><i class="sw" style="background:${p.color}"></i>${esc(p.name)}<button type="button" data-unpin="${i}" aria-label="移除">✕</button></span>`).join('');
+  $('wleg').innerHTML = series('lr').map(q => `<span><i style="border-color:${q.color};${q.dash ? 'border-top-style:dashed' : ''}"></i>${esc(q.name)}</span>`).join('');
+  if (ok) {
+    const P = RES.pts, p0 = P[0], pe = P[P.length - 1], sg = P[sagX(RES)];
+    $('wkpi').innerHTML = [['LR 起點 → 終點', `${p0.lr.toFixed(2)} → ${pe.lr.toFixed(2)}`, `漸進率 ${((p0.lr - pe.lr) / p0.lr * 100).toFixed(1)}%`, true], ['避震器', `${RES.e2e.toFixed(1)} × ${RES.stroke.toFixed(1)}`, `規格 ${m.a.e2eN} × ${m.a.strokeN}`], ['Sag 時 AS / AR', `${sg.as.toFixed(0)}% / ${sg.ar.toFixed(0)}%`, `sag ${m.a.sag}% ＝ ${sg.x} mm`], ['Chain growth / kickback', `${pe.growth.toFixed(1)} mm / ${pe.kick.toFixed(1)}°`, '全行程']]
+      .map(([k, v, s2, h]) => `<div class="${h ? 'hl' : ''}"><span>${k}</span><b>${v}</b><span>${s2}</span></div>`).join('');
+    $('weval').innerHTML = EV.html(EV.evaluate({ pts: P, T: RES.T, e2e: RES.e2e, stroke: RES.stroke, e2eN: m.a.e2eN, strokeN: m.a.strokeN, sagX: sagX(RES), type: W.type, use: m.a.use || 'etrail', spring: m.a.spring || 'air', gear: `${m.a.cr}/${m.a.cog}`, ...taOf(RES) }));
+  } else { $('wkpi').innerHTML = ''; $('weval').innerHTML = ''; }
+  CHW.forEach(c => chart(...c));
+  $('wjson').value = JSON.stringify({ type: W.type, opts: m.opts, pts: m.pts, a: m.a }, null, 1);
+}
+function all() { run(); renderSteps(); form(); preview(); results(); slab(); save(); }
+// ---------- events ----------
+$('wsteps').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b && !b.disabled) { W.step = +b.dataset.step; all() } });
+$('wform').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.type) { W.type = t.dataset.type; wx = 0; all(); return }
+  if (t.id === 'wnext' && stepOK(W.step)) { W.step++; if (W.step === 5) wx = 0; all(); window.scrollTo({ top: $('view-guide').offsetTop, behavior: 'smooth' }) }
+  else if (t.id === 'wback') { W.step = Math.max(0, W.step - 1); all() }
+  else if (t.id === 'wre') { W.step = 2; all() }
+  else if (t.id === 'wex') { W.models[W.type] = structuredClone(EX[W.type]); all() }
+  else if (t.id === 'wsag' && RES && !RES.err) { wx = sagX(RES); $('wx').value = wx; slab(); preview(); CHW.forEach(([id]) => mark(id)) }
+  else if (t.id === 'wplay') {
+    if (wtimer) { clearInterval(wtimer); wtimer = null; t.textContent = '▶ 播放'; return }
+    t.textContent = '❚❚ 暫停'; let dir = 1;
+    wtimer = setInterval(() => { if (!RES || RES.err || W.step !== 5 || $('view-guide').hidden) { clearInterval(wtimer); wtimer = null; return } wx += dir * 2; if (wx >= RES.T) { wx = RES.T; dir = -1 } if (wx <= 0) { wx = 0; dir = 1 } const sl = $('wx'); if (sl) sl.value = wx; slab(); preview(); CHW.forEach(([id]) => mark(id)) }, 40);
+  }
+});
+$('wform').addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'wx') { wx = +t.value; slab(); preview(); CHW.forEach(([id]) => mark(id)); return }
+  const m = M();
+  if (t.dataset.pt) { const v = num(t.value); if (!m.pts[t.dataset.pt]) m.pts[t.dataset.pt] = [NaN, NaN]; m.pts[t.dataset.pt][+t.dataset.i] = v; t.classList.toggle('bad', !isFinite(v)); }
+  else if (t.dataset.a) { const v = num(t.value); m.a[t.dataset.a] = v; t.classList.toggle('bad', !isFinite(v)); }
+  else return;
+  m.src = '自訂參數';
+  run(); renderSteps(); const nx = $('wnext'); if (nx) nx.disabled = !stepOK(W.step); preview(t.dataset.pt ? m.pts[t.dataset.pt] : null); save();
+});
+$('wform').addEventListener('change', e => {
+  const t = e.target, m = M();
+  if (t.dataset.opt) { m.opts[t.dataset.opt] = t.type === 'checkbox' ? t.checked : t.value; m.src = '自訂參數'; all() }
+  else if (t.dataset.as) { m.a[t.dataset.as] = t.value; save() }
+  else if (t.id === 'wlines' || t.id === 'wpath') { W[t.id === 'wlines' ? 'lines' : 'path'] = t.checked; preview(); save() }
+  else if (t.dataset.pt || t.dataset.a) { if (W.step === 3) form() }
+});
+document.querySelectorAll('[data-wv]').forEach(b => b.addEventListener('click', () => { W.view = b.dataset.wv; preview(); save() }));
+$('wgg').addEventListener('change', results);
+$('wpin').addEventListener('click', () => {
+  if (!RES || RES.err) return; const pal = ['#d95f02', '#1b9e77', '#7570b3', '#e7298a', '#66a61e'];
+  const pn = { name: `${TYPES[W.type].name.split('（')[0]} #${W.pins.length + 1}`, color: pal[W.pins.length % pal.length] };
+  CHW.forEach(([, k]) => pn[k] = RES.pts.filter((_, i) => i % 2 === 0 || i === RES.pts.length - 1).map(q => [q.x, +q[k].toFixed(3)]));
+  W.pins.push(pn); if (W.pins.length > 5) W.pins.shift(); results(); save();
+});
+$('wpins').addEventListener('click', e => { const i = e.target.dataset.unpin; if (i != null) { W.pins.splice(+i, 1); results(); save() } });
+$('wcopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('wjson').value); $('wjmsg').textContent = '已複製' } catch (er) { $('wjson').select(); $('wjmsg').textContent = '請按 Ctrl+C 複製選取的文字' } });
+$('wload').addEventListener('click', () => {
+  try { const j = JSON.parse($('wjson').value); if (!TYPES[j.type] || !j.pts || !j.a) throw 0; W.type = j.type; W.models[j.type] = { type: j.type, opts: j.opts || {}, pts: j.pts, a: { ...base, ...j.a }, src: '由 JSON 載入' }; $('wjmsg').textContent = '已載入'; all() } catch (er) { $('wjmsg').textContent = 'JSON 格式不正確' }
+});
+const ro3 = new ResizeObserver(() => { if (!$('view-guide').hidden) { preview(); results() } }); ['wsvg', 'w1', 'w2', 'w3', 'w4', 'w5'].forEach(i => ro3.observe($(i)));
+window.__wizRender = all;
+window.__WZ = { TYPES, PTS, EX, base, load(m) { W.type = m.type; W.models[m.type] = m; W.step = 5; wx = 0; save(); } };
+all();
+}
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = s => parseFloat(String(s).replace(',', '.'));
+const Z = window.__WZ, TYPES = Z.TYPES, PTS = Z.PTS;
+const KEY = 'mtbReverse.v1', VW = 1800, VH = 1200;
+const SPEC = [['wb', '軸距', 'mm'], ['rw', '後輪半徑', 'mm'], ['rwf', '前輪半徑', 'mm'], ['travel', '後輪行程', 'mm'], ['e2eN', '避震器 eye-to-eye', 'mm'], ['strokeN', '避震器 stroke', 'mm'], ['cs', 'Chainstay（檢核）', 'mm'], ['drop', 'BB drop（檢核）', 'mm'], ['hcg', '重心高', 'mm'], ['cr', '前齒盤', 'T'], ['cog', '後飛輪', 'T'], ['sag', 'Sag', '%']];
+let R; try { R = JSON.parse(localStorage.getItem(KEY)) } catch (e) { }
+if (!R || !R.spec) R = { type: 'dual', opts: { shockOn: 'upper', concentric: true, brake: 'ss' }, px: {}, spec: { wb: 1240, rw: 375, rwf: 380, travel: 150, e2eN: 205, strokeN: 60, cs: 445, drop: 20, hcg: 1150, cr: 36, cog: 21, sag: 30 }, name: '', note: '', img: null, iw: VW, ih: VH, virtual: true, use: 'etrail', spring: 'air' };
+let IMG = null, cur = null, RES = null, rx = 0, tmr = null, mode = 'edit', sampleFn = null;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(R)) } catch (e) { try { const c = { ...R, img: null }; localStorage.setItem(KEY, JSON.stringify(c)) } catch (e2) { } } };
+if (R.img) { IMG = R.img }
+const keys = () => ['BB', 'A', 'FA', ...PTS[R.type].map(p => p[0]).filter(k => !(R.type === 'lsp' && k === 'J1' && R.opts.concentric)), 'D', 'E'];
+const LBL = { BB: ['BB 中心', '五通／電機曲柄軸心'], A: ['A · 後軸', '後輪花鼓中心'], FA: ['FA · 前軸', '前輪花鼓中心'], D: ['D · 避震器活動端', '隨連桿移動的避震器眼'], E: ['E · 避震器車架端', '固定在車架上的避震器眼'] };
+const lbl = k => LBL[k] || (() => { const p = PTS[R.type].find(q => q[0] === k); return p ? [`${k} · ${p[1]}`, p[2]] : [k, ''] })();
+// ---------- calibration ----------
+const rot = (v, t) => [v[0] * Math.cos(t) - v[1] * Math.sin(t), v[0] * Math.sin(t) + v[1] * Math.cos(t)];
+function calib() {
+  const P = R.px, s = R.spec;
+  if (R.virtual) return { ok: true, toMM: q => [q[0] - VW / 2, VH * 0.62 - q[1]], toPX: m => [m[0] + VW / 2, VH * 0.62 - m[1]] };
+  if (!P.BB || !P.A || !P.FA) return { ok: false };
+  const mir = P.FA[0] < P.A[0] ? -1 : 1, vec = q => [mir * (q[0] - P.BB[0]), -(q[1] - P.BB[1])];
+  const a = vec(P.A), f = vec(P.FA), d = Math.hypot(f[0] - a[0], f[1] - a[1]); if (d < 10) return { ok: false };
+  const sc = s.wb / d, th = Math.asin(Math.max(-1, Math.min(1, (s.rwf - s.rw) / s.wb))) - Math.atan2(f[1] - a[1], f[0] - a[0]);
+  return { ok: true, sc, th, mir, toMM: q => rot([vec(q)[0] * sc, vec(q)[1] * sc], th), toPX: m => { const r = rot(m, -th); return [P.BB[0] + mir * r[0] / sc, P.BB[1] - r[1] / sc] } };
+}
+function model() {
+  const c = calib(); if (!c.ok) return null; const pts = {};
+  for (const k of keys()) { if (!R.px[k]) return null; if (k !== 'BB' && k !== 'FA') pts[k] = c.toMM(R.px[k]).map(v => +v.toFixed(1)) }
+  if (R.type === 'lsp' && R.opts.concentric) pts.J1 = pts.A;
+  const s = R.spec;
+  return { type: R.type, opts: { ...R.opts }, pts, a: { rw: s.rw, travel: s.travel, wb: s.wb, rwf: s.rwf, hcg: s.hcg, cr: s.cr, cog: s.cog, sag: s.sag, e2eN: s.e2eN, strokeN: s.strokeN, use: R.use, spring: R.spring }, src: '逆向分析：' + (R.name || '未命名') };
+}
+// ---------- drawing ----------
+function draw() {
+  const sv = $('rvsvg'), W = R.virtual ? VW : R.iw, H = R.virtual ? VH : R.ih;
+  sv.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const u = Math.max(W, H) / 900, c = calib();
+  let g = '';
+  if (IMG && !R.virtual && (mode === 'edit' || $('rvphoto').checked)) g += `<image href="${IMG}" x="0" y="0" width="${W}" height="${H}" opacity="${mode === 'edit' ? 1 : .45}"/>`;
+  if (R.virtual) { for (let x = 0; x <= W; x += 100) g += `<line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="var(--rule)" stroke-width="${u * .6}"/>`; for (let y = 0; y <= H; y += 100) g += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--rule)" stroke-width="${u * .6}"/>`; g += `<text x="${10 * u}" y="${22 * u}" font-size="${14 * u}" fill="var(--mut)">無照片：以 mm 格線顯示（每格 100 mm），BB 為原點</text>` }
+  const L = (a, b, col, w, ex = '') => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col}" stroke-width="${w * u}" stroke-linecap="round" ${ex}/>`;
+  const T = (p, s, col = '#fff') => `<text x="${p[0] + 9 * u}" y="${p[1] - 9 * u}" font-size="${13 * u}" font-weight="700" fill="${col}" stroke="#101418" stroke-width="${3.2 * u}" paint-order="stroke">${esc(s)}</text>`;
+  if (mode === 'anim' && RES && !RES.err && c.ok) {
+    const p = RES.pts[Math.min(RES.pts.length - 1, rx)], t = RES.t, X = m => c.toPX(m), m0 = RES.pts[0], col = '#ffd84a', blue = '#2f6fe0';
+    const rr = R.spec.rw / (c.sc || 1);
+    g += `<circle cx="${X(m0.A)[0]}" cy="${X(m0.A)[1]}" r="${rr}" fill="none" stroke="#fff" stroke-width="${2 * u}" stroke-dasharray="${8 * u} ${6 * u}" opacity=".7"/>`;
+    g += `<circle cx="${X(p.A)[0]}" cy="${X(p.A)[1]}" r="${rr}" fill="none" stroke="${blue}" stroke-width="${5 * u}" opacity=".85"/>`;
+    g += `<polyline fill="none" stroke="${col}" stroke-width="${2.5 * u}" points="${RES.pts.map(q => X(q.A).join(',')).join(' ')}"/>`;
+    if ($('rvlines').checked && p.ICb) { const hit = q => [RES.fx, p.cp[1] + (q[1] - p.cp[1]) / (q[0] - p.cp[0]) * (RES.fx - p.cp[0])]; if (t.four) g += L(X(t.G1), X(p.ICb), '#c9a400', 1.5, `stroke-dasharray="${5 * u}"`) + L(X(t.G2), X(p.ICb), '#c9a400', 1.5, `stroke-dasharray="${5 * u}"`); g += L(X(p.cp), X(hit(p.ICb)), '#c9a400', 2, `stroke-dasharray="${10 * u} ${6 * u}"`); if (p.P) g += L(X(p.cp), X(hit(p.P)), '#e0475a', 2, `stroke-dasharray="${10 * u} ${6 * u}"`); g += `<circle cx="${X(p.ICb)[0]}" cy="${X(p.ICb)[1]}" r="${8 * u}" fill="#ffd84a" stroke="#101418" stroke-width="${2 * u}"/>` + T(X(p.ICb), 'IC') }
+    const body = (arr, w) => { const q = arr.filter(Boolean).map(X); return q.length > 2 ? `<polygon points="${q.map(v => v.join(',')).join(' ')}" fill="${blue}" fill-opacity=".25" stroke="${blue}" stroke-width="${w * u}" stroke-linejoin="round"/>` : L(q[0], q[1], blue, w + 1) };
+    g += body([t.G1, p.J1, ...(t.axle === 'crank' ? [p.A] : []), ...(t.shock === 'crank' ? [p.D] : [])], 6);
+    if (t.four) { g += body([p.J1, p.J2, ...(t.axle === 'coupler' ? [p.A] : [])], 5); g += body([t.G2, p.J2, ...(t.shock === 'rocker' ? [p.D] : [])], 5) }
+    g += L(X(RES.E), X(p.D), '#e8901a', 7) + L(X(RES.E), X([RES.E[0] + (p.D[0] - RES.E[0]) * .55, RES.E[1] + (p.D[1] - RES.E[1]) * .55]), '#e8901a', 16);
+    const piv = [t.G1, p.J1, ...(t.four ? [p.J2, t.G2] : []), p.D, RES.E, p.A, [0, 0]];
+    g += piv.map(q => { const v = X(q); return `<circle cx="${v[0]}" cy="${v[1]}" r="${6 * u}" fill="#fff" stroke="#101418" stroke-width="${2 * u}"/>` }).join('');
+  } else {
+    if (c.ok && R.px.A) { const rr = R.spec.rw / (c.sc || 1); g += `<circle cx="${R.px.A[0]}" cy="${R.px.A[1]}" r="${rr}" fill="none" stroke="#2f6fe0" stroke-width="${2 * u}" stroke-dasharray="${8 * u} ${6 * u}"/>` }
+    if (c.ok && R.px.FA) { const rr = R.spec.rwf / (c.sc || 1); g += `<circle cx="${R.px.FA[0]}" cy="${R.px.FA[1]}" r="${rr}" fill="none" stroke="#2f6fe0" stroke-width="${2 * u}" stroke-dasharray="${8 * u} ${6 * u}"/>` }
+    const P = R.px, ln = (a, b, col = '#2f6fe0', w = 3) => P[a] && P[b] ? L(P[a], P[b], col, w) : '';
+    const links = { dual: [['G1', 'J1'], ['J1', 'J2'], ['J1', 'A'], ['J2', 'A'], ['G2', 'J2'], ['G2', 'D']], lsp: [['P', 'A'], [R.opts.concentric ? 'A' : 'J1', 'J2'], ['Q', 'J2'], ['Q', 'D']], horst: [['P', 'H'], ['H', 'A'], ['H', 'J2'], ['A', 'J2'], ['Q', 'J2'], ['Q', 'D']], sp: [['P', 'A'], ['P', 'D'], ['A', 'D']] }[R.type];
+    if (R.type === 'dual' && R.opts.shockOn === 'lower') links[5] = ['G1', 'D'];
+    g += links.map(([a, b]) => ln(a, b)).join('') + ln('E', 'D', '#e8901a', 6);
+    for (const k of keys()) { const p = P[k]; if (!p) continue; const on = k === cur; g += `<g data-k="${k}" style="cursor:grab"><circle cx="${p[0]}" cy="${p[1]}" r="${(on ? 13 : 10) * u}" fill="${on ? '#e0475a' : '#fff'}" fill-opacity=".9" stroke="#101418" stroke-width="${2.5 * u}"/><circle cx="${p[0]}" cy="${p[1]}" r="${2 * u}" fill="#101418"/></g>` + T(p, k, on ? '#ffd5da' : '#fff') }
+  }
+  sv.innerHTML = g;
+  $('rvhint').textContent = mode === 'anim' ? '' : cur ? `正在放置：${lbl(cur)[0]}（在照片上點一下）` : '點右側清單選擇要放置的點';
+}
+function svgPt(e) { const sv = $('rvsvg'), p = sv.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(sv.getScreenCTM().inverse()); return [+q.x.toFixed(1), +q.y.toFixed(1)] }
+let drag = null;
+$('rvsvg').addEventListener('pointerdown', e => {
+  if (mode !== 'edit') return; const g = e.target.closest('[data-k]');
+  if (g) { drag = g.dataset.k; cur = drag; $('rvsvg').setPointerCapture(e.pointerId); renderPts(); draw(); return }
+  if (cur) { R.px[cur] = svgPt(e); const ks = keys(), i = ks.indexOf(cur); cur = ks.slice(i + 1).find(k => !R.px[k]) || null; renderPts(); draw(); check(); save() }
+});
+$('rvsvg').addEventListener('pointermove', e => { if (drag) { R.px[drag] = svgPt(e); draw(); renderPts() } });
+$('rvsvg').addEventListener('pointerup', () => { if (drag) { drag = null; check(); save() } });
+// ---------- side panel ----------
+function renderPanel() {
+  $('rvtype').innerHTML = Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${k === R.type ? 'selected' : ''}>${v.name}</option>`).join('');
+  let o = '';
+  if (R.type === 'dual') o = `<div class="fld">避震器由哪支連桿驅動<select data-o="shockOn"><option value="upper" ${R.opts.shockOn !== 'lower' ? 'selected' : ''}>上連桿</option><option value="lower" ${R.opts.shockOn === 'lower' ? 'selected' : ''}>下連桿</option></select></div>`;
+  if (R.type === 'lsp') o = `<label class="chk"><input type="checkbox" data-o="concentric" ${R.opts.concentric ? 'checked' : ''}> 同軸後軸 pivot</label>`;
+  if (R.type === 'lsp' || R.type === 'horst') o += `<div class="fld">煞車卡鉗裝在<select data-o="brake"><option value="ss" ${R.opts.brake !== 'cs' ? 'selected' : ''}>Seatstay</option><option value="cs" ${R.opts.brake === 'cs' ? 'selected' : ''}>Chainstay</option></select></div>`;
+  $('rvopts').innerHTML = o;
+  $('rvspec').innerHTML = SPEC.map(([k, l, u]) => `<label class="fld">${l}（${u}）<input inputmode="decimal" data-s="${k}" value="${R.spec[k] ?? ''}"></label>`).join('') +
+    `<label class="fld">設計目標<select data-s2="use">${Object.entries(EV.USES).map(([k, v]) => `<option value="${k}" ${R.use === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select></label><label class="fld">避震器類型<select data-s2="spring"><option value="air" ${R.spring !== 'coil' ? 'selected' : ''}>氣壓</option><option value="coil" ${R.spring === 'coil' ? 'selected' : ''}>彈簧</option></select></label>`;
+  renderPts(); $('rvai').textContent = R.note || '尚未辨識。';
+}
+function renderPts() {
+  const c = calib();
+  $('rvpts').innerHTML = keys().map(k => { const p = R.px[k], m = p && c.ok ? c.toMM(p) : null; return `<div class="pr" data-pk="${k}" aria-current="${k === cur}" role="button" tabindex="0"><i class="${p ? 'set' : ''}"></i><span>${esc(lbl(k)[0])}<br><small>${esc(lbl(k)[1])}</small></span><small>${m && k !== 'BB' ? `${m[0].toFixed(0)}, ${m[1].toFixed(0)}` : p ? '已放置' : '未放置'}</small><button type="button" data-clr="${k}" ${p ? '' : 'disabled'} style="min-height:32px;padding:0 8px" aria-label="移除">✕</button></div>` }).join('');
+}
+function check() {
+  const c = calib(), m = model(), el = $('rvchk'); let t = '', bad = false;
+  if (!c.ok) { t = '請先放置 BB、後軸 A、前軸 FA，用來換算比例。'; bad = true }
+  else {
+    const A = c.toMM(R.px.A), cs = Math.hypot(...A);
+    if (!R.virtual) t += `比例 ${(c.sc).toFixed(2)} mm/px、校正角 ${(c.th * 180 / Math.PI).toFixed(1)}°。`;
+    t += `照片量得 chainstay ${cs.toFixed(0)} mm、BB drop ${A[1].toFixed(0)} mm`;
+    if (isFinite(R.spec.cs)) { const d = cs - R.spec.cs; t += `（規格 ${R.spec.cs}，差 ${d.toFixed(0)}）`; if (Math.abs(d) > 12) { t += '，差距偏大，請檢查軸心或軸距是否點準'; bad = true } }
+    t += '。';
+    if (!m) t += ' 還有點位未放置。';
+  }
+  el.textContent = t; el.className = 'msg ' + (bad ? 'err' : 'ok');
+  $('rvrun').disabled = !m;
+}
+$('rvpts').addEventListener('click', e => { const x = e.target.closest('[data-clr]'); if (x) { delete R.px[x.dataset.clr]; cur = x.dataset.clr; } else { const r = e.target.closest('[data-pk]'); if (r) cur = r.dataset.pk } mode = 'edit'; $('rvanim').hidden = true; renderPts(); draw(); check(); save() });
+$('rvtype').addEventListener('change', e => { R.type = e.target.value; cur = keys().find(k => !R.px[k]) || null; renderPanel(); draw(); check(); save() });
+$('rvopts').addEventListener('change', e => { const k = e.target.dataset.o; if (!k) return; R.opts[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; renderPanel(); draw(); check(); save() });
+$('rvspec').addEventListener('change', e => { const k = e.target.dataset.s, k2 = e.target.dataset.s2; if (k) { const v = num(e.target.value); if (isFinite(v)) R.spec[k] = v; else e.target.value = R.spec[k] ?? '' } if (k2) R[k2] = e.target.value; renderPts(); draw(); check(); save(); if (mode === 'anim') run() });
+// ---------- source ----------
+function showSrc() { $('rvdropin').innerHTML = IMG ? `<img src="${IMG}" alt="已上傳照片"><br><span class="mut">點選可更換照片</span>` : '<b>拖放或點選上傳車款側視照片</b><br><span class="mut">JPG / PNG / WebP，照片只會在你按「AI 辨識」時傳給 Claude</span>' }
+function loadFile(f) {
+  if (!f || !/^image\//.test(f.type)) return; const fr = new FileReader();
+  fr.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); IMG = cv.toDataURL('image/jpeg', .86); R.img = IMG; R.iw = cv.width; R.ih = cv.height; R.virtual = false; R.px = {}; RES = null; showSrc(); start(); save() }; im.src = fr.result };
+  fr.readAsDataURL(f);
+}
+$('rvfile').addEventListener('change', e => loadFile(e.target.files[0]));
+const dz = $('rvdrop'); ['dragover', 'dragenter'].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.add('over') })); ['dragleave', 'drop'].forEach(t => dz.addEventListener(t, () => dz.classList.remove('over')));
+dz.addEventListener('drop', e => { e.preventDefault(); loadFile(e.dataTransfer.files[0]) });
+function start() { $('rvwork').hidden = false; mode = 'edit'; $('rvanim').hidden = true; $('rvres').hidden = true; cur = keys().find(k => !R.px[k]) || null; renderPanel(); draw(); check() }
+$('rvmanual').addEventListener('click', () => { if (!IMG) { R.virtual = true } start(); $('rvwork').scrollIntoView({ behavior: 'smooth' }) });
+$('rvclear').addEventListener('click', () => { R.px = {}; R.note = ''; R.name = ''; IMG = null; R.img = null; R.virtual = true; RES = null; $('rvurl').value = ''; $('rvmodel').value = ''; showSrc(); $('rvwork').hidden = true; $('rvres').hidden = true; $('rvstat').textContent = ''; save() });
+// ---------- AI ----------
+const d2b = u => { const [h, b] = u.split(','), bin = atob(b), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: h.slice(5, h.indexOf(';')) }) };
+const TDEF = { dual: 'G1=lower link frame pivot, J1=lower link rear pivot (on rear triangle), G2=upper link frame pivot, J2=upper link rear pivot (on seatstay), D=shock eye on the driving link, E=shock frame mount. opts.shockOn "upper"|"lower".', lsp: 'P=main pivot of the swingarm/chainstay, J1=seatstay lower pivot (same as A when concentric), J2=seatstay-to-rocker pivot, Q=rocker frame pivot, D=shock eye on rocker, E=shock frame mount. opts.concentric true|false, opts.brake "ss"|"cs".', horst: 'P=chainstay main pivot, H=Horst pivot (chainstay-seatstay, just ahead/below the axle), J2=seatstay-to-rocker pivot, Q=rocker frame pivot, D=shock eye on rocker, E=shock frame mount. opts.brake "ss"|"cs".', sp: 'P=main pivot, D=shock eye on the swingarm, E=shock frame mount.' };
+async function ai() {
+  const st = $('rvstat'), url = $('rvurl').value.trim(), mdl = $('rvmodel').value.trim();
+  if (!IMG && !url && !mdl) { st.className = 'msg err'; st.textContent = '請上傳照片，或輸入網址／型號。'; return }
+  try { sampleFn = sampleFn || (window.claude ? await claude.use('sample') : null) } catch (e) { sampleFn = null }
+  if (!sampleFn) { st.className = 'msg err'; st.textContent = '這個檢視無法呼叫 Claude，請改用「手動標點」。'; return }
+  const lim = await sampleFn.limits().catch(() => null), canImg = !!(lim && lim.images) && !!IMG;
+  const prompt = `You are a senior bicycle suspension kinematics engineer. Reverse-engineer the rear suspension of a full-suspension mountain bike or eMTB.
+Inputs:
+- Model text: ${mdl || '(none)'}
+- Product URL (text only; you cannot open it, use the URL words to identify the model): ${url || '(none)'}
+- Side-view photo: ${canImg ? `attached (${R.iw}×${R.ih} px original; give image points as fractions 0..1 of width/height, origin top-left)` : 'none'}
+Tasks:
+1. Identify the bike (brand, model, year) as precisely as possible. If unsure, say so.
+2. Classify the rear suspension into exactly one type: "dual" (two short links: Maestro, DW-link, VPP, Switch Infinity-like), "lsp" (linkage-driven single pivot, incl. concentric/split pivot), "horst" (Horst link / FSR four-bar), "sp" (single pivot, shock driven directly by swingarm).
+3. Estimate published-style specs for size M: wheelbase, rear and front wheel radius (tyre outer diameter / 2, e.g. 29x2.5 ≈ 380, 27.5x2.5 ≈ 357), rear travel, shock eye-to-eye and stroke, chainstay length, BB drop (positive = BB below rear axle).
+4. Give the key points. Always: BB (bottom bracket centre), A (rear axle), FA (front axle). Type points: ${Object.entries(TDEF).map(([k, v]) => `[${k}] ${v}`).join(' ')}
+${canImg ? 'Use "coord":"image" and give every point as [x,y] fractions of the photo, located as precisely as you can on the visible hardware (bolts/bearing housings).' : 'Use "coord":"mm" with BB at origin, x positive toward the FRONT wheel, y positive up, at top-out (shock fully extended), consistent with your chainstay and BB drop.'}
+Reply with ONLY one JSON object:
+{"name":"...", "confidence":"high|medium|low", "type":"dual|lsp|horst|sp", "opts":{...}, "coord":"image|mm", "spec":{"wb":0,"rw":0,"rwf":0,"travel":0,"e2eN":0,"strokeN":0,"cs":0,"drop":0}, "points":{"BB":[0,0],"A":[0,0],"FA":[0,0], ...}, "note":"Traditional Chinese, 3-6 sentences: how you identified it, why this suspension type, which values are published vs estimated, main uncertainties"}`;
+  const go = $('rvgo'); go.disabled = true; st.className = 'msg'; st.textContent = 'Claude 思考中…（含圖片約需 30–90 秒）';
+  try {
+    const j = await sampleFn.json(prompt, { images: canImg ? [d2b(IMG)] : undefined, modelTier: 'complex', onText: ({ text }) => { st.textContent = `Claude 正在撰寫結果…（${text.length} 字）` } });
+    if (!j || !TYPES[j.type] || !j.points) throw { code: 'invalid_json' };
+    R.type = j.type; R.opts = { shockOn: 'upper', concentric: true, brake: 'ss', ...(j.opts || {}) }; R.name = String(j.name || mdl || '未命名'); R.note = `${R.name}（信心：${j.confidence || '—'}）\n${j.note || ''}`;
+    for (const k of Object.keys(R.spec)) if (j.spec && isFinite(+j.spec[k]) && +j.spec[k] > -500) R.spec[k] = +(+j.spec[k]).toFixed(1);
+    R.px = {};
+    const useImg = j.coord === 'image' && canImg;
+    R.virtual = !useImg;
+    for (const [k, v] of Object.entries(j.points)) if (Array.isArray(v) && isFinite(+v[0]) && isFinite(+v[1])) R.px[k] = useImg ? [+v[0] * R.iw, +v[1] * R.ih] : [+v[0] + VW / 2, VH * 0.62 - +v[1]];
+    if (R.virtual) { R.px.BB = [VW / 2, VH * 0.62]; if (!R.px.FA && R.px.A) R.px.FA = [R.px.A[0] + R.spec.wb, R.px.A[1] - (R.spec.rwf - R.spec.rw)] }
+    st.className = 'msg ok'; st.textContent = `已辨識為 ${R.name}（${TYPES[R.type].name}）。請在照片上拖曳校正點位，再產生動畫與曲線。`;
+    save(); start(); $('rvwork').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) {
+    st.className = 'msg err';
+    st.textContent = { not_granted: '沒有取得使用 Claude 的許可，可改用「手動標點」。', rate_limited: '目前呼叫太頻繁，請稍後再試。', invalid_json: 'Claude 的回覆格式無法解析，請再試一次。', image_rejected: '這張照片無法使用，請換一張 JPG／PNG。', refused: 'Claude 無法處理這個輸入，請改用型號或手動標點。', sampling_disabled: '此帳號無法使用 Claude，請改用「手動標點」。' }[e && e.code] || '辨識失敗，請再試一次或改用「手動標點」。';
+  } finally { go.disabled = false }
+}
+$('rvgo').addEventListener('click', ai);
+// ---------- analysis ----------
+function run() {
+  const m = model(); if (!m) return; RES = WK.solve(m); $('rvres').hidden = false; $('rvname').textContent = R.name || '未命名車款';
+  if (RES.err) { $('rvkpi').innerHTML = `<div class="msg err">⚠ ${esc(RES.err)}，請檢查點位。</div>`; $('rveval').innerHTML = ''; return }
+  mode = 'anim'; $('rvanim').hidden = false; $('rvx').max = RES.T; rx = Math.min(rx, RES.T); $('rvx').value = rx;
+  const P = RES.pts, p0 = P[0], pe = P[P.length - 1], sg = sagX(), ps = P[sg];
+  $('rvkpi').innerHTML = (RES.warn.length ? `<div class="msg err" style="grid-column:1/-1">⚠ ${RES.warn.map(esc).join('；')}</div>` : '') + [['LR 起點 → 終點', `${p0.lr.toFixed(2)} → ${pe.lr.toFixed(2)}`, `漸進率 ${((p0.lr - pe.lr) / p0.lr * 100).toFixed(1)}%`, true], ['避震器（推算）', `${RES.e2e.toFixed(0)} × ${RES.stroke.toFixed(1)}`, `規格 ${R.spec.e2eN} × ${R.spec.strokeN}`], ['Sag 時 AS / AR', `${ps.as.toFixed(0)}% / ${ps.ar.toFixed(0)}%`, `sag ${R.spec.sag}% ＝ ${ps.x} mm`], ['Kickback', `${pe.kick.toFixed(1)}°`, `chain growth ${pe.growth.toFixed(1)} mm`]].map(([k, v, s, h]) => `<div class="${h ? 'hl' : ''}"><span>${k}</span><b>${v}</b><span>${s}</span></div>`).join('');
+  let ta = {}; if (RES.t.four) { const ja = (a, b, c) => { const u = [a[0] - b[0], a[1] - b[1]], v = [c[0] - b[0], c[1] - b[1]], t = Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)))) * 180 / Math.PI; return Math.min(t, 180 - t) }; let b = { ta: 1e9 }; P.forEach(p => { const a1 = ja(RES.t.G1, p.J1, p.J2), a2 = ja(p.J1, p.J2, RES.t.G2); if (a1 < b.ta) b = { ta: a1, taAt: p.x, taWhere: 'J1 處' }; if (a2 < b.ta) b = { ta: a2, taAt: p.x, taWhere: 'J2 處' } }); ta = b }
+  $('rveval').innerHTML = EV.html(EV.evaluate({ pts: P, T: RES.T, e2e: RES.e2e, stroke: RES.stroke, e2eN: R.spec.e2eN, strokeN: R.spec.strokeN, sagX: sg, type: R.type, use: R.use, spring: R.spring, gear: `${R.spec.cr}/${R.spec.cog}`, ...ta }));
+  charts(); draw(); $('rvxv').textContent = rx + ' mm';
+}
+const sagX = () => { const t = RES.e2e - RES.stroke * R.spec.sag / 100, q = RES.pts.find(p => p.sl <= t); return q ? q.x : 0 };
+const RC = {}, CH = [['r1', 'lr', 3], ['r2', 'as', 1], ['r3', 'ar', 1], ['r4', 'growth', 1], ['r5', 'path', 1]];
+function series(key) { const out = []; if ($('rvcmpg') && $('rvcmpg').checked && window.__sim) { const g = window.__sim(); if (g) out.push({ name: g.name + '（GG）', color: '#7b8794', dash: '5 4', w: 1.6, pts: g.r.pts.map(q => [q.x, q[key]]) }) } if (RES && !RES.err) out.push({ name: R.name || '逆向車款', color: '#2f6fe0', w: 2.6, cur: true, pts: RES.pts.map(q => [q.x, q[key]]) }); return out }
+function charts() {
+  $('rvgear').textContent = `(${R.spec.cr}/${R.spec.cog})`;
+  $('rvleg').innerHTML = series('lr').map(q => `<span><i style="border-color:${q.color};${q.dash ? 'border-top-style:dashed' : ''}"></i>${esc(q.name)}</span>`).join('') + `<label class="chk" style="min-height:0"><input type="checkbox" id="rvcmpg" ${R.cmpG ? 'checked' : ''}> 疊加 GG（連桿模擬分頁目前版本）</label>`;
+  CH.forEach(([id, key, dp]) => {
+    const s = $(id), W = s.clientWidth, H = s.clientHeight; if (!W) return; const ser = series(key); if (!ser.length) return;
+    const ml = 46, mr = 12, mt = 22, mb = 30, pw = W - ml - mr, ph = H - mt - mb, xmax = Math.max(...ser.map(q => q.pts[q.pts.length - 1][0]));
+    let ys = ser.flatMap(q => q.pts.map(p => p[1])).filter(isFinite), lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi - lo) * .08 || 1; lo -= pad; hi += pad;
+    const sx = v => ml + v / xmax * pw, sy = v => mt + (hi - v) / (hi - lo) * ph, st = Math.pow(10, Math.floor(Math.log10((hi - lo) / 6))), ys2 = [1, 2, 2.5, 5, 10].find(k => (hi - lo) / (st * k) <= (W < 520 ? 5 : 8)) * st;
+    let g = ''; for (let y = Math.ceil(lo / ys2) * ys2; y <= hi; y += ys2) g += `<line x1="${ml}" x2="${W - mr}" y1="${sy(y)}" y2="${sy(y)}" stroke="var(--rule)"/><text x="${ml - 6}" y="${sy(y) + 4}" text-anchor="end" font-size="11" fill="var(--mut)">${+y.toFixed(3)}</text>`;
+    for (let v = 0; v <= xmax; v += (W < 520 ? 50 : 25)) g += `<line x1="${sx(v)}" x2="${sx(v)}" y1="${mt}" y2="${H - mb}" stroke="var(--rule)"/><text x="${sx(v)}" y="${H - mb + 16}" text-anchor="middle" font-size="11" fill="var(--mut)">${v}</text>`;
+    const sg = sagX(); g += `<line x1="${sx(sg)}" x2="${sx(sg)}" y1="${mt}" y2="${H - mb}" stroke="#e8901a" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+    ser.slice().reverse().forEach(q => g += `<polyline fill="none" stroke="${q.color}" stroke-width="${q.w}" ${q.dash ? `stroke-dasharray="${q.dash}"` : ''} points="${q.pts.filter(p => isFinite(p[1])).map(p => sx(p[0]).toFixed(1) + ',' + sy(p[1]).toFixed(1)).join(' ')}"/>`);
+    g += `<g id="${id}d"></g>`; s.innerHTML = g; RC[id] = { sx, sy, mt, H, mb, W, ser, dp }; mark(id);
+  });
+}
+function mark(id) { const c = RC[id], d = $(id + 'd'); if (!c || !d) return; const x = c.sx(rx); let g = `<line x1="${x}" x2="${x}" y1="${c.mt}" y2="${c.H - c.mb}" stroke="var(--ink)" stroke-width="1.5"/>`; c.ser.forEach(q => { const p = q.pts.find(p => p[0] >= rx); if (!p) return; const y = c.sy(p[1]); g += `<circle cx="${x}" cy="${y}" r="${q.cur ? 5 : 3.5}" fill="${q.color}" stroke="var(--bg)" stroke-width="1.5"/>`; if (q.cur) { const r = x < c.W - 90; g += `<text x="${r ? x + 9 : x - 9}" y="${y - 7}" text-anchor="${r ? 'start' : 'end'}" font-size="12" font-weight="700" fill="${q.color}" stroke="var(--bg)" stroke-width="3.5" paint-order="stroke">${p[1].toFixed(c.dp)}</text>` } }); const lx = Math.min(Math.max(x - 26, 0), c.W - 52); g += `<rect x="${lx}" y="${c.mt - 20}" width="52" height="18" rx="9" fill="var(--ink)"/><text x="${lx + 26}" y="${c.mt - 7}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)">${rx} mm</text>`; d.innerHTML = g }
+const step = () => { $('rvxv').textContent = rx + ' mm'; draw(); CH.forEach(([id]) => mark(id)) };
+$('rvrun').addEventListener('click', () => { cur = null; run(); $('rvres').scrollIntoView({ behavior: 'smooth' }) });
+$('rvx').addEventListener('input', e => { rx = +e.target.value; step() });
+$('rvsag').addEventListener('click', () => { if (RES && !RES.err) { rx = sagX(); $('rvx').value = rx; step() } });
+['rvlines', 'rvphoto'].forEach(i => $(i).addEventListener('change', draw));
+$('rvleg').addEventListener('change', e => { if (e.target.id === 'rvcmpg') { R.cmpG = e.target.checked; save(); charts() } });
+$('rvplay').addEventListener('click', () => { const b = $('rvplay'); if (tmr) { clearInterval(tmr); tmr = null; b.textContent = '▶ 播放'; return } if (!RES || RES.err) return; b.textContent = '❚❚ 暫停'; let dir = 1; tmr = setInterval(() => { if ($('view-reverse').hidden || mode !== 'anim') { clearInterval(tmr); tmr = null; b.textContent = '▶ 播放'; return } rx += dir * 2; if (rx >= RES.T) { rx = RES.T; dir = -1 } if (rx <= 0) { rx = 0; dir = 1 } $('rvx').value = rx; step() }, 40) });
+$('rvtowiz').addEventListener('click', () => { const m = model(); if (!m) { $('rvchk').textContent = '請先放好所有點位。'; return } Z.load(m); location.hash = '#guide' });
+const ro = new ResizeObserver(() => { if (!$('view-reverse').hidden && RES && !RES.err) charts() }); CH.forEach(([id]) => ro.observe($(id)));
+window.__revRender = () => { showSrc(); if (Object.keys(R.px).length) { $('rvwork').hidden = false; renderPanel(); draw(); check() } };
+$('rvmodel').value = R.name || '';
+}
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+// ---- Orbea Wild LT: estimated linkage (single pivot + concentric axle pivot + rocker), fitted to published curves ----
+const OG = { reach: 455, stack: 637, wb: 1257, hta: 63.34, sta: 77.5, ht: 110, cs: 448, drop: 28, rw: 380, rwf: 380, T: 170 };
+const OP = { P: [-27.5, 72.7], Q: [40, 243.3], R0: [-43.7, 271], dang: -1.13, dl: 69.7, E: [192.6, 185.7] };
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], add = (a, b) => [a[0] + b[0], a[1] + b[1]], mul = (a, k) => [a[0] * k, a[1] * k], L = a => Math.hypot(a[0], a[1]);
+const rot = (v, t) => [v[0] * Math.cos(t) - v[1] * Math.sin(t), v[0] * Math.sin(t) + v[1] * Math.cos(t)];
+function circ(p0, r0, p1, r1, ref) { const d = L(sub(p1, p0)), a = (r0 * r0 - r1 * r1 + d * d) / (2 * d), h2 = r0 * r0 - a * a; if (h2 < 0) return null; const h = Math.sqrt(h2), u = mul(sub(p1, p0), 1 / d), m = add(p0, mul(u, a)), n = [-u[1], u[0]], s1 = add(m, mul(n, h)), s2 = sub(m, mul(n, h)); return L(sub(s1, ref)) < L(sub(s2, ref)) ? s1 : s2 }
+function inter(p1, d1, p2, d2) { const det = -d1[0] * d2[1] + d2[0] * d1[1]; if (Math.abs(det) < 1e-12) return null; const r = sub(p2, p1), t = (-r[0] * d2[1] + d2[0] * r[1]) / det; return add(p1, mul(d1, t)) }
+const tR = T => 12.7 / (2 * Math.sin(Math.PI / T));
+function chain(A, rc, rg) { const D = L(A), an = Math.atan2(A[1], A[0]), b = Math.asin((rc - rg) / D); let nr = an + Math.PI / 2 - b, nv = [Math.cos(nr), Math.sin(nr)]; if (nv[1] < 0) { nr = an - Math.PI / 2 + b; nv = [Math.cos(nr), Math.sin(nr)] } return { T1: mul(nv, rc), T2: add(A, mul(nv, rg)), L: Math.sqrt(D * D - (rc - rg) ** 2) } }
+function simOrb(a) {
+  const A0 = [-Math.sqrt(OG.cs ** 2 - OG.drop ** 2), OG.drop], P = OP.P, Q = OP.Q, R0 = OP.R0, E = OP.E;
+  const Lcs = L(sub(A0, P)), Lss = L(sub(R0, A0)), Lr = L(sub(R0, Q)), D0 = add(Q, mul(rot(mul(sub(R0, Q), 1 / Lr), OP.dang), OP.dl));
+  const th0 = Math.atan2(A0[1] - P[1], A0[0] - P[0]), sg = (P[1] + Lcs * Math.sin(th0 + 0.01)) > A0[1] ? 1 : -1;
+  const raw = []; let th = th0, R = R0, A = A0;
+  while (A[1] - A0[1] <= OG.T + 1 && raw.length < 6000) {
+    A = add(P, [Lcs * Math.cos(th), Lcs * Math.sin(th)]); const Rn = circ(A, Lss, Q, Lr, R); if (!Rn) break; R = Rn;
+    const ang = Math.atan2(R[1] - Q[1], R[0] - Q[0]) - Math.atan2(R0[1] - Q[1], R0[0] - Q[0]);
+    raw.push({ wt: A[1] - A0[1], A, R, D: add(Q, rot(sub(D0, Q), ang)) }); th += sg * 0.001;
+  }
+  const rc = tR(a.cr), rg = tR(a.sprocket), gy = A0[1] - OG.rw, fx = A0[0] + OG.wb, c0 = chain(A0, rc, rg).L, out = []; let j = 0;
+  for (let x = 0; x <= OG.T; x++) {
+    while (j < raw.length - 2 && raw[j + 1].wt < x) j++;
+    const t = (x - raw[j].wt) / ((raw[j + 1].wt - raw[j].wt) || 1), lp = k => add(raw[j][k], mul(sub(raw[j + 1][k], raw[j][k]), t));
+    const A = lp('A'), R = lp('R'), D = lp('D'), cp = [A[0], A[1] - OG.rw], ch = chain(A, rc, rg);
+    const Pq = inter(ch.T1, sub(ch.T2, ch.T1), A, sub(P, A)), IC = inter(P, sub(A, P), Q, sub(R, Q));
+    const h = q => (cp[1] + (q[1] - cp[1]) / (q[0] - cp[0]) * (fx - cp[0]) - gy) / a.hcg * 100;
+    out.push({ x, A, R, D, cp, IC, P: Pq, T1: ch.T1, T2: ch.T2, sl: L(sub(D, E)), as: Pq ? h(Pq) : NaN, ar: IC ? h(IC) : NaN, growth: ch.L - c0, path: A[0] - A0[0] });
+  }
+  out.forEach((p, i) => { const p0 = out[Math.max(0, i - 1)], p1 = out[Math.min(out.length - 1, i + 1)]; p.lr = -(p1.x - p0.x) / (p1.sl - p0.sl) });
+  return { pts: out, A0, gy, fx, rc, rg, e2e: out[0].sl, stroke: out[0].sl - out[out.length - 1].sl, D0 };
+}
+let O = null, cx = 'mm', ct = 30, ctimer = null;
+const ORB = { name: 'Orbea Wild LT（推估機構）', color: '#c2410c' };
+function gg() { return window.__sim ? window.__sim() : null }
+const atPct = (r, T, pc) => r.pts[Math.min(r.pts.length - 1, Math.round(pc / 100 * T))];
+function cser(key) {
+  const g = gg(), out = [], X = (x, T) => cx === 'pct' ? x / T * 100 : x;
+  if (g) out.push({ name: g.name + '（模擬）', color: g.color, w: 2.6, T: g.T, pts: g.r.pts.map(p => [X(p.x, g.T), p[key]]) });
+  const ref = window.__ref && window.__ref[key]; const gs = window.__S && window.__S().a; const refOk = key !== 'as' || (gs && gs.cr == 36 && gs.sprocket == 21);
+  if (ref && refOk) out.push({ name: 'V9 (James) · PPT', color: '#1f5fd6', w: 1.3, dash: '5 4', pts: ref.map((y, i) => [X(i * 10, 150), y]) });
+  if (O) out.push({ name: ORB.name, color: ORB.color, w: 2.6, dash: '9 5', T: OG.T, pts: O.pts.map(p => [X(p.x, OG.T), p[key]]) });
+  return out;
+}
+const CC = {};
+function cchart(id, key, dp) {
+  const s = $(id), W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const ser = cser(key), ml = 46, mr = 12, mt = 22, mb = 30, pw = W - ml - mr, ph = H - mt - mb, xmax = cx === 'pct' ? 100 : 170;
+  let ys = ser.flatMap(q => q.pts.map(p => p[1])).filter(isFinite), lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi - lo) * .08 || 2; lo -= pad; hi += pad;
+  const sx = x => ml + x / xmax * pw, sy = y => mt + (hi - y) / (hi - lo) * ph;
+  const st = Math.pow(10, Math.floor(Math.log10((hi - lo) / 6))), ystep = [1, 2, 2.5, 5, 10].find(k => (hi - lo) / (st * k) <= (W < 520 ? 5 : 8)) * st;
+  let g = '';
+  for (let y = Math.ceil(lo / ystep) * ystep; y <= hi; y += ystep) g += `<line x1="${ml}" x2="${W - mr}" y1="${sy(y)}" y2="${sy(y)}" stroke="var(--rule)"/><text x="${ml - 6}" y="${sy(y) + 4}" text-anchor="end" font-size="11" fill="var(--mut)">${+y.toFixed(3)}</text>`;
+  const xs = cx === 'pct' ? 20 : (W < 520 ? 50 : 25);
+  for (let x = 0; x <= xmax; x += xs) g += `<line x1="${sx(x)}" x2="${sx(x)}" y1="${mt}" y2="${H - mb}" stroke="var(--rule)"/><text x="${sx(x)}" y="${H - mb + 16}" text-anchor="middle" font-size="11" fill="var(--mut)">${x}</text>`;
+  g += `<text x="${W - mr}" y="${H - 2}" text-anchor="end" font-size="11" fill="var(--mut)">${cx === 'pct' ? 'travel [%]' : 'wheel travel [mm]'}</text>`;
+  ser.slice().reverse().forEach(q => g += `<polyline fill="none" stroke="${q.color}" stroke-width="${q.w}" ${q.dash ? `stroke-dasharray="${q.dash}"` : ''} points="${q.pts.filter(p => isFinite(p[1])).map(p => sx(p[0]).toFixed(1) + ',' + sy(p[1]).toFixed(1)).join(' ')}"/>`);
+  g += `<g id="${id}d"></g>`;
+  s.innerHTML = g; CC[id] = { sx, sy, mt, H, mb, W, ser, dp }; cmark(id);
+  s.onpointermove = e => {
+    const b = s.getBoundingClientRect(), x = Math.max(0, Math.min(xmax, (e.clientX - b.left - ml) / pw * xmax));
+    let tip = s.parentNode.querySelector('.tip'); if (!tip) { tip = document.createElement('div'); tip.className = 'tip'; s.parentNode.appendChild(tip) }
+    tip.innerHTML = `<b>${x.toFixed(0)} ${cx === 'pct' ? '%' : 'mm'}</b><br>` + ser.map(q => { const p = q.pts.reduce((a, p) => Math.abs(p[0] - x) < Math.abs(a[0] - x) ? p : a, q.pts[0]); return Math.abs(p[0] - x) > (cx === 'pct' ? 8 : 12) ? '' : `<span style="color:${q.color}">■</span> ${q.name}: ${p[1].toFixed(dp)}` }).filter(Boolean).join('<br>');
+    tip.style.display = 'block'; const tl = e.clientX - b.left + 14; tip.style.left = (tl + tip.offsetWidth > W ? tl - tip.offsetWidth - 28 : tl) + 'px'; tip.style.top = Math.max(0, e.clientY - b.top - 20) + 'px';
+  };
+  s.onpointerleave = () => { const t = s.parentNode.querySelector('.tip'); if (t) t.style.display = 'none' };
+}
+function cmark(id) {
+  const c = CC[id], d = $(id + 'd'); if (!c || !d) return; let g = '';
+  c.ser.filter(q => q.T).forEach((q, k) => {
+    const xv = cx === 'pct' ? ct : ct / 100 * q.T, x = c.sx(xv), p = q.pts[Math.min(q.pts.length - 1, Math.round(ct / 100 * q.T))]; if (!p) return;
+    const y = c.sy(p[1]), right = x < c.W - 90;
+    if (cx === 'mm' || k === 0) g += `<line x1="${x}" x2="${x}" y1="${c.mt}" y2="${c.H - c.mb}" stroke="${cx === 'pct' ? 'var(--ink)' : q.color}" stroke-width="1.5"/>`;
+    g += `<circle cx="${x}" cy="${y}" r="5" fill="${q.color}" stroke="var(--bg)" stroke-width="1.5"/><text x="${right ? x + 9 : x - 9}" y="${y - 7}" text-anchor="${right ? 'start' : 'end'}" font-size="12" font-weight="700" fill="${q.color}" stroke="var(--bg)" stroke-width="3.5" paint-order="stroke">${p[1].toFixed(c.dp)}</text>`;
+  });
+  const lx = Math.min(Math.max(c.sx(cx === 'pct' ? ct : ct * 1.5) - 26, 0), c.W - 52);
+  g += `<rect x="${lx}" y="${c.mt - 20}" width="52" height="18" rx="9" fill="var(--ink)"/><text x="${lx + 26}" y="${c.mt - 7}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)">${ct}%</text>`;
+  d.innerHTML = g;
+}
+// ---- Orbea drawing ----
+function drawOrb() {
+  const s = $('ok'), W = s.clientWidth, H = s.clientHeight; if (!W || !O) return;
+  const S = window.__S(), p = atPct(O, OG.T, ct), p0 = O.pts[0], full = S.view === 'full';
+  const rr = d => d * Math.PI / 180, dn = [Math.cos(rr(OG.hta)), -Math.sin(rr(OG.hta))], nf = [Math.sin(rr(OG.hta)), Math.cos(rr(OG.hta))];
+  const HT0 = [OG.reach, OG.stack], HT1 = add(HT0, mul(dn, OG.ht)), FA = [O.A0[0] + OG.wb, O.gy + OG.rwf], BB = [0, 0];
+  const sd = [-Math.cos(rr(74.5)), Math.sin(rr(74.5))], STt = mul(sd, 430), SAD = add(mul(sd, 430), mul(sd, (700 - 430 * sd[1]) / sd[1]));
+  const x0 = full ? O.A0[0] - OG.rw - 40 : O.A0[0] - 70, x1 = full ? FA[0] + OG.rwf + 40 : 260, y0 = full ? O.gy - 30 : -110, y1 = full ? Math.max(OG.stack + 90, SAD[1] + 40, O.A0[1] + OG.T + OG.rw + 10) : 400;
+  const k = Math.min(W / (x1 - x0), H / (y1 - y0)), ox = (W - (x1 - x0) * k) / 2, oy = (H - (y1 - y0) * k) / 2;
+  const X = q => (ox + (q[0] - x0) * k).toFixed(1), Y = q => (oy + (y1 - q[1]) * k).toFixed(1), pt = q => X(q) + ',' + Y(q);
+  const ln = (a, b, c, w = 2, ex = '') => `<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${ex}/>`;
+  const tube = (a, b, mm, c = 'var(--frame)') => ln(a, b, c, Math.max(2, mm * k));
+  const piv = (q, c = 'var(--bg)') => `<circle cx="${X(q)}" cy="${Y(q)}" r="4.5" fill="${c}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  const lab = (q, t, dx = 8, dy = -8) => `<text x="${+X(q) + dx}" y="${+Y(q) + dy}" font-size="11" font-weight="600" fill="var(--ink)" stroke="var(--bg)" stroke-width="3" paint-order="stroke">${t}</text>`;
+  const tire = (c, r) => `<circle cx="${X(c)}" cy="${Y(c)}" r="${(r - 28) * k}" fill="none" stroke="var(--tire)" stroke-width="${Math.max(2, 56 * k)}"/><circle cx="${X(c)}" cy="${Y(c)}" r="${(r - 62) * k}" fill="none" stroke="var(--mut)" stroke-width="${Math.max(1, 12 * k)}" opacity=".5"/>`;
+  const col = ORB.color, P = OP.P, Q = OP.Q, E = OP.E;
+  let g = `<line x1="0" x2="${W}" y1="${Y([0, O.gy])}" y2="${Y([0, O.gy])}" stroke="var(--mut)" stroke-dasharray="4 4"/>`;
+  g += tire(FA, OG.rwf) + tire(p.A, OG.rw);
+  g += `<g opacity=".28">${ln(P, p0.A, col, 2)}${ln(p0.A, p0.R, col, 2)}<polygon points="${[Q, p0.R, p0.D].map(pt).join(' ')}" fill="none" stroke="${col}" stroke-width="1.5"/></g>`;
+  if ($('cpath').checked) g += `<polyline fill="none" stroke="${col}" stroke-width="1.5" points="${O.pts.map(q => pt(q.A)).join(' ')}"/>`;
+  g += `<circle cx="${X(p.A)}" cy="${Y(p.A)}" r="${O.rg * k}" fill="none" stroke="var(--mut)"/>` + ln(p.T1, p.T2, 'var(--mut)', 1.2);
+  // frame
+  const along = (P0, d, t) => add(P0, mul(d, t));
+  g += tube(along(HT1, dn, 40), along(along(HT1, dn, 40), nf, 44), 30, 'var(--fork)') + tube(along(along(HT1, dn, 40), nf, 44), FA, 34, 'var(--fork)');
+  g += tube(along(HT0, dn, -35), HT0, 32, 'var(--mut)') + tube(STt, SAD, 31, 'var(--mut)') + ln([SAD[0] - 120, SAD[1] + 12], [SAD[0] + 140, SAD[1] + 12], 'var(--ink)', Math.max(3, 22 * k));
+  const motor = [[-60, -40], [40, -70], [130, -35], [150, 40], [90, 105], [0, 110], [-55, 60]];
+  g += `<polygon points="${motor.map(pt).join(' ')}" fill="var(--frame)" stroke="var(--frame)" stroke-width="${Math.max(2, 20 * k)}" stroke-linejoin="round"/>`;
+  g += tube(along(HT1, dn, -15), [110, 60], 80) + tube(along(HT0, dn, 30), along([0, 40], sd, 330), 44) + tube([0, 40], STt, 42) + tube(HT0, HT1, 58) + tube(along([0, 40], sd, 215), Q, 30) + tube(E, [E[0] - 10, E[1] - 45], 30);
+  g += `<circle cx="${X(BB)}" cy="${Y(BB)}" r="${O.rc * k}" fill="none" stroke="var(--bg)" stroke-width="1.5" opacity=".7"/>`;
+  if ($('cshowL').checked && p.IC) {
+    const hit = q => [O.fx, p.cp[1] + (q[1] - p.cp[1]) / (q[0] - p.cp[0]) * (O.fx - p.cp[0])];
+    g += ln(P, p.IC, '#c9a400', 1, 'stroke-dasharray="3 3"') + ln(p.R, p.IC, '#c9a400', 1, 'stroke-dasharray="3 3"') + ln(p.cp, hit(p.IC), '#c9a400', 1.2, 'stroke-dasharray="7 4"');
+    if (p.P) g += ln(p.cp, hit(p.P), '#e0475a', 1.2, 'stroke-dasharray="7 4"');
+    g += `<circle cx="${X(p.IC)}" cy="${Y(p.IC)}" r="6" fill="#ffd84a" stroke="var(--ink)"/>` + lab(p.IC, 'IC');
+  }
+  // moving parts: chainstay (single pivot), seatstay, rocker, shock
+  g += ln(P, p.A, col, 6) + ln(p.A, p.R, col, 4);
+  g += `<polygon points="${[Q, p.R, p.D].map(pt).join(' ')}" fill="${col}" fill-opacity=".3" stroke="${col}" stroke-width="3" stroke-linejoin="round"/>`;
+  g += ln(E, p.D, '#e8901a', 3.5) + ln(E, add(E, mul(sub(p.D, E), .55)), '#e8901a', 10);
+  g += [P, Q, p.R, p.D, E].map(q => piv(q)).join('') + piv(p.A, col);
+  g += lab(P, '主樞紐', 8, 16) + lab(Q, 'Rocker', 9, 4) + lab(p.R, 'SS', -22, -8) + lab(p.A, '後軸（同軸 pivot）', 8, -12) + lab(BB, 'BB', 8, 16) + (full ? lab(FA, '前軸', 8, -10) : '');
+  s.innerHTML = g;
+}
+function drawBoth() {
+  const g = gg(); if (g && window.__drawGG) window.__drawGG('gk', Math.round(ct / 100 * g.T), window.__S().view);
+  drawOrb();
+  const ro = $('cro'); if (!g || !O) return;
+  const pg = g.r.pts[Math.min(g.r.pts.length - 1, Math.round(ct / 100 * g.T))], po = atPct(O, OG.T, ct);
+  const rows = [['後輪行程', `${pg.x} mm`, `${po.x} mm`], ['Leverage ratio', pg.lr.toFixed(3), po.lr.toFixed(3)], ['Anti-squat', pg.as.toFixed(1) + '%', po.as.toFixed(1) + '%'], ['Anti-rise', pg.ar.toFixed(1) + '%', po.ar.toFixed(1) + '%'],
+    ['避震器已壓縮', `${(g.r.e2e - pg.sl).toFixed(1)} / ${g.r.stroke.toFixed(1)}`, `${(O.e2e - po.sl).toFixed(1)} / ${O.stroke.toFixed(1)}`], ['Chain growth', pg.growth.toFixed(1) + ' mm', po.growth.toFixed(1) + ' mm'], ['後軸 X 位移', pg.path.toFixed(1) + ' mm', po.path.toFixed(1) + ' mm']];
+  ro.innerHTML = `<thead><tr><th>${ct}% 行程</th><th style="color:${g.color}">${g.name}</th><th style="color:${ORB.color}">Orbea Wild LT</th></tr></thead><tbody>` + rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('') + '</tbody>';
+  $('ctv').textContent = ct + '%';
+  ['k1', 'k2', 'k3'].forEach(cmark);
+}
+function render() {
+  if ($('view-compare').hidden) return;
+  const g = gg(), S = window.__S && window.__S(); if (S) O = simOrb({ cr: S.a.cr, sprocket: S.a.sprocket, hcg: S.a.hcg });
+  $('cver').textContent = g ? g.name : '—';
+  document.querySelectorAll('[data-cx]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cx === cx));
+  document.querySelectorAll('[data-cview]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cview === S.view));
+  $('cleg').innerHTML = cser('lr').map(q => `<span><i style="border-color:${q.color};${q.dash ? 'border-top-style:dashed' : ''}"></i>${q.name}</span>`).join('');
+  cchart('k1', 'lr', 3); cchart('k2', 'as', 1); cchart('k3', 'ar', 1); drawBoth();
+  if (!g) return;
+  const P = g.r.pts, p0 = P[0], pe = P[P.length - 1], ps = P[Math.min(P.length - 1, g.sag)] || p0;
+  const o0 = O.pts[0], oe = O.pts[O.pts.length - 1], os = O.pts[Math.max(0, O.pts.findIndex(q => O.e2e - q.sl >= O.stroke * S.a.sag / 100))];
+  const gProg = (p0.lr - pe.lr) / p0.lr * 100, oProg = (o0.lr - oe.lr) / o0.lr * 100;
+  $('ckpi').innerHTML = [['LR 漸進率', `${gProg.toFixed(0)}% / ${oProg.toFixed(0)}%`, 'GG / Orbea', true], ['LR 起點 → 終點', `${p0.lr.toFixed(2)}→${pe.lr.toFixed(2)}`, `Orbea ${o0.lr.toFixed(2)}→${oe.lr.toFixed(2)}`], ['Anti-squat @sag', `${ps.as.toFixed(0)}% / ${os.as.toFixed(0)}%`, `兩者皆以 ${g.gear}、重心 ${S.a.hcg} mm 計算`], ['Anti-rise @sag', `${ps.ar.toFixed(0)}% / ${os.ar.toFixed(0)}%`, 'GG / Orbea']]
+    .map(([k, v, s, h]) => `<div class="${h ? 'hl' : ''}"><span>${k}</span><b>${v}</b><span>${s}</span></div>`).join('');
+  $('cread').innerHTML = `<p><b>避震手感：</b>兩者起點 LR 都約 3.2，Orbea 終點低到 ${oe.lr.toFixed(2)}，漸進率約 ${oProg.toFixed(0)}%，比 GG 的 ${gProg.toFixed(0)}% 高，深行程支撐更強、也更適合搭配 coil。GG 後段 LR 趨平（${pe.lr.toFixed(2)}），靠 185×55 air shock 的氣室補漸進。</p>
+<p><b>踩踏：</b>Orbea 是單樞紐，anti-squat 由主樞紐高度決定，從約 ${o0.as.toFixed(0)}% 一路下降到 ${oe.as.toFixed(0)}%，越壓越低。GG 的 Maestro 在 sag 附近最低（約 ${ps.as.toFixed(0)}%），之後回升到 ${pe.as.toFixed(0)}%。</p>
+<p><b>煞車：</b>Orbea 的煞車裝在同軸 pivot 的 seatstay 上，anti-rise 由 seatstay 與 rocker 的瞬心決定，約 ${os.ar.toFixed(0)}% 且平坦；GG 約 ${ps.ar.toFixed(0)}%。</p>
+<p class="mut"><b>定位差異：</b>Wild LT 是 170/170 mm 的 enduro，GGTA_MY27 是 160/150 mm 的 trail／all-mountain，用「行程 %」比較形狀會比較公平。</p>`;
+  const G = window.__geo();
+  const rows = [['電機', 'SyncDrive Pro 4，120Nm，850W 峰值', 'DJI Avinox M2S，130Nm（Boost 150Nm），1300W 峰值'], ['電池', 'EnergyPak 840Wh', 'Avinox 800 / 600Wh'], ['懸吊型式', 'Maestro 雙短連桿', '連桿驅動單樞紐＋同軸後軸 pivot（Concentric Boost）'],
+    ['行程 前 / 後', '160 / 150 mm', '170（可 180）/ 170 mm'], ['避震器', 'Fox Float X 185×55', `205×65（模型 ${O.e2e.toFixed(1)}×${O.stroke.toFixed(1)}）`], ['輪徑', '29″ / 27.5″', '29″ / 29″ 或 MX（換 rocker link）'],
+    ['Reach（M）', `${G.reach} mm`, '455 mm'], ['Stack（M）', `${G.stack} mm`, '637 mm'], ['頭管角', `${G.hta}°`, '63.3°（角度頭碗可調 63.9°）'], ['座管角', `${G.sta}°`, '77.5°'], ['Chainstay', '443 mm', '448 mm'], ['軸距（M）', `${G.wb} mm`, '1257 mm'],
+    ['LR 起點 → 終點', `${p0.lr.toFixed(2)} → ${pe.lr.toFixed(2)}`, `${o0.lr.toFixed(2)} → ${oe.lr.toFixed(2)}（公開：約 3.2 → 2.2）`], ['漸進率', `${gProg.toFixed(0)}%`, `${oProg.toFixed(0)}%（公開：約 31%）`], ['Anti-squat', `${p0.as.toFixed(0)}% → 最低 ${Math.min(...P.map(p => p.as)).toFixed(0)}% → ${pe.as.toFixed(0)}%（${g.gear}）`, `${o0.as.toFixed(0)}% → ${oe.as.toFixed(0)}%（公開：約 110% → 略低於 50%）`], ['Anti-rise', `${Math.min(...P.map(p => p.ar)).toFixed(0)}–${Math.max(...P.map(p => p.ar)).toFixed(0)}%`, `${Math.min(...O.pts.map(p => p.ar)).toFixed(0)}–${Math.max(...O.pts.map(p => p.ar)).toFixed(0)}%（公開：約 60%，平坦）`]];
+  $('cspec').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+}
+document.querySelectorAll('[data-cx]').forEach(b => b.addEventListener('click', () => { cx = b.dataset.cx; render(); }));
+document.querySelectorAll('[data-cview]').forEach(b => b.addEventListener('click', () => { window.__S().view = b.dataset.cview; render(); }));
+$('ct').addEventListener('input', e => { ct = +e.target.value; drawBoth(); });
+['cshowL', 'cpath'].forEach(i => $(i).addEventListener('change', drawBoth));
+$('ctosag').addEventListener('click', () => { ct = 30; $('ct').value = 30; drawBoth(); });
+$('cplay').addEventListener('click', () => {
+  if (ctimer) { clearInterval(ctimer); ctimer = null; $('cplay').textContent = '▶ 播放'; return }
+  $('cplay').textContent = '❚❚ 暫停'; let dir = 1;
+  ctimer = setInterval(() => { ct += dir; if (ct >= 100) { ct = 100; dir = -1 } if (ct <= 0) { ct = 0; dir = 1 } $('ct').value = ct; drawBoth(); }, 40);
+});
+function route() {
+  const t = { '#compare': 'compare', '#guide': 'guide', '#reverse': 'reverse' }[location.hash] || 'sim';
+  ['sim', 'compare', 'guide', 'reverse'].forEach(v => $('view-' + v).hidden = t !== v);
+  document.querySelectorAll('[data-tab]').forEach(a => a.dataset.tab === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (t === 'compare') requestAnimationFrame(render); else if (t === 'guide') requestAnimationFrame(() => window.__wizRender && window.__wizRender()); else if (t === 'reverse') requestAnimationFrame(() => window.__revRender && window.__revRender()); else window.dispatchEvent(new Event('resize'));
+}
+window.addEventListener('hashchange', route);
+const ro2 = new ResizeObserver(() => render()); ['k1', 'k2', 'k3', 'gk', 'ok'].forEach(i => ro2.observe($(i)));
+window.__cmpRender = render;
+route();
+}
+</script>
+</body></html>

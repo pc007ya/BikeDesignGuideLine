@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MTB 連桿性能曲線模擬器</title>
+<meta name="claude:search" content="An interactive mountain-bike rear suspension simulator for a dual short-link (Maestro style) layout. Engineers edit pivot coordinates and link lengths per version and instantly see leverage ratio, anti-squat, anti-rise and chain growth curves, with an animated linkage drawing and a travel slider. It also has a guided analysis wizard and a photo-based reverse engineering tab that estimates pivots from a bike picture. Similar to Linkage design software or a kinematics calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: engineering review sheet — calm, exact, data first
+   IDEA: a kinematics check plot from the pivot layout review, live
+   PICTURE: the linkage drawn to scale moving through its travel, beside the leverage curve
+   COLOUR+TYPE: white / ink #101418, slate rules, one yellow slab for the live readout; Manrope + Noto Sans TC
+   LAYOUT: figure-first: linkage + key numbers, then four curves, then the editable pivot table and assumptions */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#e9edf2);--mut:light-dark(#5b6673,#96a1ad);--rule:light-dark(#dfe3e8,#2a323b);--soft:light-dark(#f4f6f8,#171d24);--hi:#ffd84a;--frame:light-dark(#2e3843,#8d9aa8);--fork:light-dark(#b8c0c9,#59636e);--tire:light-dark(#c9cfd6,#3a434d);--hiink:#101418}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.1;margin:0 0 6px;text-wrap:balance}h2{font-size:21px;margin:0 0 12px}
+.mut{color:var(--mut);font-size:14px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+pre,.scroll{overflow-x:auto}
+input,select,button{font:inherit;font-size:16px;color:inherit}
+button{background:var(--soft);border:1px solid var(--rule);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}button:hover{border-color:var(--mut)}
+:focus-visible{outline:2px solid #2f6fe0;outline-offset:2px}
+
+.evsum{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:6px 0 4px;font-size:14px;font-weight:600}.evsum i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.evg{font-size:15px;margin:18px 0 8px}.evl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.evi{border:1px solid var(--rule);border-left:4px solid;border-radius:10px;padding:10px 12px;background:var(--bg)}.ev-ok{border-left-color:#1b9e77}.ev-note{border-left-color:#d98e04}.ev-warn{border-left-color:#d6336c}
+.evh{display:flex;justify-content:space-between;gap:8px;align-items:center}.evb{color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;flex:none}
+.evv{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;margin:4px 0}.evv span{display:block;font-size:12px;font-weight:400;color:var(--mut)}
+.evi p{margin:4px 0 0;font-size:14px;line-height:1.5}.evi .evt{color:var(--mut);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
