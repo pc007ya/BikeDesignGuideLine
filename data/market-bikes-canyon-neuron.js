@@ -15,6 +15,8 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
     "yearSourceUrl": "https://d21buns5ku92am.cloudfront.net/69671/images/551560-full_2025_FULL_neuron_5_4003_M118_P08-af15af-original-1725271484.png",
     "brandUrl": "https://www.canyon.com/en-at/outlet-bikes/mountain-bikes/neuron-5/4003.html",
     "sourceUrls": [
+      "https://www.canyon.com/en-it/outlet-bikes/mountain-bikes/neuron-5/4003.html?dwvar_4003_pv_rahmenfarbe=M118_P10&dwvar_4003_pv_rahmengroesse=M",
+      "https://www.canyon.com/en-pl/outlet-bikes/mountain-bikes/neuron-5/4003.html?dwvar_4003_pv_rahmenfarbe=M118_P11&dwvar_4003_pv_rahmengroesse=S",
       "https://media-centre.canyon.com/en-INT/240831-adventure-updated-canyon-refreshes-the-neuron-its-ultimate-mtb-all-rounder/",
       "https://www.canyon.com/en-de/productpdf/geometry/?pid=4003",
       "https://www.canyon.com/on/demandware.store/Sites-RoW-Site/en_DE/Product-IncludeComponents?pid=4003&tab=all&hideComponentsTabBar=true",
@@ -44,7 +46,8 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 50,
         "handlebar": 740,
         "crank": 170.0,
-        "wheels": "27.5\""
+        "wheels": "27.5\"",
+        "rearTire": "27.5×2.4"
       },
       "S": {
         "seatTube": 390,
@@ -61,7 +64,8 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 50,
         "handlebar": 740,
         "crank": 170.0,
-        "wheels": "27.5\""
+        "wheels": "27.5\"",
+        "rearTire": "27.5×2.4"
       },
       "M": {
         "seatTube": 425,
@@ -78,7 +82,8 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 50,
         "handlebar": 760,
         "crank": 170.0,
-        "wheels": "29\""
+        "wheels": "29\"",
+        "rearTire": "29×2.4"
       },
       "L": {
         "seatTube": 460,
@@ -95,7 +100,8 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 50,
         "handlebar": 760,
         "crank": 170.0,
-        "wheels": "29\""
+        "wheels": "29\"",
+        "rearTire": "29×2.4"
       },
       "XL": {
         "seatTube": 500,
@@ -112,7 +118,8 @@ window.BIKE_GUIDE_DATA.marketBikes.push(...[
         "stem": 50,
         "handlebar": 760,
         "crank": 170.0,
-        "wheels": "29\""
+        "wheels": "29\"",
+        "rearTire": "29×2.4"
       }
     },
     "fitRangesCm": {

@@ -163,6 +163,7 @@
     "brandUrl": "https://www.canyon.com/en-de/mountain-bikes/cross-country-bikes/exceed/exceed-cfr/exceed-cfr-gravel/4583.html",
     "yearSourceUrl": "https://dma.canyon.com/image/upload/v1781608254/2027_FULL_exceed_cfr-gravel_4583_M160_P07_xvr63d",
     "sourceUrls": [
+      "https://www.canyon.com/de-de/mountainbike/cross-country-bikes/exceed/exceed-cfr/exceed-cfr-gravel/4583.html",
       "https://www.canyon.com/en-de/mountain-bikes/cross-country-bikes/exceed/exceed-cfr/exceed-cfr-gravel/4583.html",
       "https://media-centre.canyon.com/en-INT/267627-beyond-the-tape-canyon-expands-exceed-family-into-a-comprehensive-racing-lineup-that-covers-all-distances/",
       "https://dma.canyon.com/image/upload/v1781608254/2027_FULL_exceed_cfr-gravel_4583_M160_P07_xvr63d"
@@ -189,7 +190,8 @@
         "reach": 408,
         "standover": 746,
         "bbDrop": 58,
-        "wheels": "29\""
+        "wheels": "29\"",
+        "rearTire": "Maxxis Aspen ST 29×2.4"
       },
       "M": {
         "seatTube": 415,
@@ -203,7 +205,8 @@
         "reach": 425,
         "standover": 771,
         "bbDrop": 58,
-        "wheels": "29\""
+        "wheels": "29\"",
+        "rearTire": "Maxxis Aspen ST 29×2.4"
       },
       "L": {
         "seatTube": 455,
@@ -217,7 +220,8 @@
         "reach": 447,
         "standover": 797,
         "bbDrop": 58,
-        "wheels": "29\""
+        "wheels": "29\"",
+        "rearTire": "Maxxis Aspen ST 29×2.4"
       },
       "XL": {
         "seatTube": 495,
@@ -231,7 +235,8 @@
         "reach": 465,
         "standover": 827,
         "bbDrop": 58,
-        "wheels": "29\""
+        "wheels": "29\"",
+        "rearTire": "Maxxis Aspen ST 29×2.4"
       }
     },
     "fitRangesCm": {

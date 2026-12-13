@@ -10,24 +10,24 @@ for(const cfg of [{...devices['iPhone 13'],viewport:{width:375,height:667}},{vie
   await p.route('https://**/*',r=>r.abort());
   if(test==='unknown')await p.route('**/data/market-bike-transmission.js',async r=>{
     const orig=await r.fetch(),body=await orig.text();
-    await r.fulfill({response:orig,body:body+'\nfor(const x of window.BIKE_GUIDE_DATA.marketBikes){if(x.id==="'+ex+'"){delete x.summarySpecs.wheelSize; for(const g of Object.values(x.geometry)) delete g.wheels;}if(x.id==="'+n+'"){delete x.gearing; x.detailedSpecs.crank="CUES U6000";}}'});
+    await r.fulfill({response:orig,body:body+'\nfor(const x of window.BIKE_GUIDE_DATA.marketBikes){if(x.id==="'+ex+'"){delete x.summarySpecs.wheelSize; for(const g of Object.values(x.geometry)) {delete g.wheels; delete g.rearTire;}}if(x.id==="'+n+'"){delete x.gearing; x.detailedSpecs.crank="CUES U6000";}}'});
   });
   await p.addInitScript(x=>sessionStorage.setItem('bdg_market_compare_v1',JSON.stringify(x)),ids);
   await p.goto(url);const c=p.locator('#browse-go-compare');await (cfg.hasTouch?c.tap():c.click());
   const row=id=>p.locator('[data-gear-bike="'+id+'"]');
   if(test==='main'){
    assert.match(await row(ex).innerText(),/38T × 10–52T/);
-   assert.doesNotMatch(await row(ex).innerText(),/km\/h/);
+   assert.match(await row(ex).innerText(),/約 48 km\/h.*Ø744 mm/s);
    assert.match(await row(am).innerText(),/約 43 km\/h/);
    assert.match(await row(n).innerText(),/30T × 11–50T/);
    assert.match(await row(n).innerText(),/· M\b/);
-   assert.doesNotMatch(await row(n).innerText(),/km\/h/);
+   assert.match(await row(n).innerText(),/約 34 km\/h.*Ø744 mm/s);
    await p.locator('[data-geo-size="'+n+'"]').selectOption('XS');
    assert.match(await row(n).innerText(),/· XS\b/);
-   assert.doesNotMatch(await row(n).innerText(),/km\/h/);
+   assert.match(await row(n).innerText(),/約 33 km\/h.*Ø706 mm/s);
    await p.locator('[data-geo-size="'+n+'"]').selectOption('M');
    assert.match(await row(n).innerText(),/· M\b/);
-   assert.doesNotMatch(await row(n).innerText(),/km\/h/);
+   assert.match(await row(n).innerText(),/約 34 km\/h.*Ø744 mm/s);
   }else if(test==='unknown'){
    assert.match(await row(ex).innerText(),/後輪周長未核實/);
    assert.doesNotMatch(await row(ex).innerText(),/km\/h/);
@@ -39,6 +39,15 @@ for(const cfg of [{...devices['iPhone 13'],viewport:{width:375,height:667}},{vie
   }
   assert.deepEqual(errors,[]);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.close();
  }
+ const detail=await b.newPage({...cfg,reducedMotion:'reduce'});
+ await detail.route('https://**/*',r=>r.abort());
+ for(const [id,size,diameter,speed] of [[ex,'M',744,48],[n,'XS',706,33],[n,'M',744,34]]){
+  await detail.goto(url+'?bike='+id);
+  await detail.locator('#market-detail-size').selectOption(size);
+  const value=await detail.locator('[data-gear-bike="'+id+'"]').innerText();
+  assert.ok(value.includes('Ø'+diameter+' mm')&&value.includes('約 '+speed+' km/h'),value);
+ }
+ await detail.close();
  const ids=['2023-cannondale-supersix-evo-4','2027-bh-gravelx-1-5','2026-cube-nuroad-race','2024-canyon-strive-on-cfr','2022-cannondale-topstone-carbon-2-l'];
  const p=await b.newPage({...cfg,reducedMotion:'reduce'}),errors=[];
  p.on('pageerror',e=>errors.push(e.message));
