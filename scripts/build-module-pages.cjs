@@ -17,8 +17,7 @@ const modules = {
   market: ['market', '參考市售產品', [
     ...marketData,
     'js/market-filters.js?v=market-usd-r1', 'js/market-view.js?v=market-trends-r10'
-  ]],
-  linkage: ['linkage', '連桿性能曲線模擬器', ['js/linkage-view.js']]
+  ]]
 };
 for (const [id, [slug, title, assets]] of Object.entries(modules)) {
   if (!shell.includes('href="modules/' + slug + '/"')) throw new Error('Missing sidebar link: ' + slug);

@@ -173,11 +173,11 @@
       });
     }
 
-    // 10. MTB Linkage Simulator
+    // 10. MTB Linkage Simulator (inside Module 06 tab)
     items.push({
-      section: 'linkage',
-      focusId: null,
-      moduleLabel: '連桿模擬',
+      section: 'calculators',
+      focusId: 'linkage',
+      moduleLabel: '工程試算 · 連桿',
       title: 'MTB 連桿性能曲線模擬器 (Linkage Simulator)',
       snippet: 'Leverage Ratio · Anti-squat · Anti-rise · Chain Growth · SRAM 槓桿比檢核 · 照片逆向分析',
       keywords: 'linkage simulator leverage ratio anti-squat anti-rise chain growth axle path horst fsr single pivot sram 連桿 避震 槓桿比 逆向 pivot 模擬器 orbea wild ggmy27 ggta_my27'
@@ -232,13 +232,6 @@
         title: '參考市售產品',
         desc: '14 大品牌經官網稽核之 2022–2027 市售車款，支援獨角獸加入比較動畫（最多 3 台）、Spec Level 等級熱力圖、幾何疊圖與完整規格對比。',
         tags: ['14 品牌', '2022–2027', '等級熱力圖', '幾何疊圖']
-      },
-      {
-        id: 'linkage',
-        num: '10 · LINKAGE SIMULATOR',
-        title: 'MTB 連桿性能曲線模擬器',
-        desc: '雙短連桿 / Horst / 單樞紐後避震求解，即時繪出 Leverage Ratio、Anti-squat、Anti-rise、Chain Growth，含 SRAM 槓桿比檢核與照片逆向分析。',
-        tags: ['Leverage Ratio', 'Anti-squat', 'Anti-rise', 'SRAM 檢核']
       }
     ];
 

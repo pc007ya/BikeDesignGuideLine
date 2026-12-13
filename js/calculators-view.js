@@ -329,7 +329,25 @@ window.BIKE_GUIDE_VIEWS.calculators = (function () {
     `;
   }
 
-  function render(container) {
+  const LINKAGE_SIM_URL = 'tools/linkage-simulator/index.html';
+
+  const LINKAGE_METRICS = [
+    ['Leverage Ratio', '槓桿比 = d(後輪垂直行程) / d(避震器長度)；搭配 SRAM 計算表檢核 30–95% 行程遞減率。'],
+    ['Anti-squat', '上鏈段與後軸瞬心線交點高度 ÷ 重心高；決定踩踏時避震下沉程度。'],
+    ['Anti-rise', '後輪接地點經煞車構件瞬心連線高度 ÷ 重心高；決定煞車時後避震伸展或下壓。'],
+    ['Chain Growth / Axle Path', '鏈條伸長量與後軸軌跡；影響 pedal kickback 與齒數選擇。']
+  ];
+
+  function syncLinkageTheme(frame) {
+    try {
+      const doc = frame.contentDocument;
+      if (!doc) return;
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      doc.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    } catch (e) { /* ignore cross-origin */ }
+  }
+
+  function render(container, _category, focusId) {
     const wheelOptions = WHEEL_PRESETS.map((w, i) =>
       `<option value="${w.dia}" ${i === 3 ? 'selected' : ''}>${w.label}</option>`
     ).join('');
@@ -348,10 +366,17 @@ window.BIKE_GUIDE_VIEWS.calculators = (function () {
         <div>
           <div class="section-kicker">MODULE 06 · ENGINEERING CALCULATORS</div>
           <h2>自行車工程試算小工具 (Engineering Calculators)</h2>
-          <p class="section-desc">內建三個車架與傳動開發最常使用的即時公式試算工具：拖曳距 (Trail)、齒比與時速展開距，以及 Gates Carbon Drive 皮帶驅動全功能工程計算機（含前後齒輪外徑、RC、輪胎收縮干涉、水平/滑動勾爪行程與 Snubber 參數）。</p>
+          <p class="section-desc">整合拖曳距 (Trail)、齒比與車速、Gates Carbon Drive 皮帶驅動工程計算機，以及 MTB 後避震連桿性能曲線模擬器。</p>
         </div>
+        <a id="calc-linkage-ext" class="btn-secondary" href="${LINKAGE_SIM_URL}" target="_blank" rel="noopener" style="text-decoration:none;display:none;">↗ 新分頁全螢幕開啟</a>
       </div>
 
+      <div class="tabs-bar" role="tablist" aria-label="工程試算分頁">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-calc-tab="core" id="tab-calc-core">幾何 / 齒比 / Gates 皮帶計算機</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-calc-tab="linkage" id="tab-calc-linkage">MTB 連桿性能曲線模擬器</button>
+      </div>
+
+      <div id="calc-panel-core">
       <div class="calc-grid">
         <!-- Calculator 3 FIRST / FULL-WIDTH: Gates Belt Drive Full Engineering Calculator -->
         <section class="surface calc-card full-span" id="gates-belt-calculator">
@@ -610,6 +635,32 @@ window.BIKE_GUIDE_VIEWS.calculators = (function () {
 
           <div class="callout" id="res-gear-note" style="padding:10px 12px;font-size:0.82rem;"></div>
         </section>
+      </div>
+      </div>
+
+      <div id="calc-panel-linkage" hidden>
+        <div class="linkage-frame-wrap surface">
+          <iframe id="linkage-sim-frame" class="linkage-frame" data-src="${LINKAGE_SIM_URL}" title="MTB 連桿性能曲線模擬器"></iframe>
+        </div>
+
+        <div class="grid-2" style="margin-top:18px;">
+          <div class="surface surface-pad">
+            <div class="sub-heading">曲線定義 (Kinematic Metrics)</div>
+            <ul class="dt-warnings">
+              ${LINKAGE_METRICS.map(([k, v]) => `<li><strong>${k}</strong>：${v}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="callout warn">
+            <div class="callout-title">模型限制 (Limitations)</div>
+            <ul class="dt-warnings">
+              <li>連桿受力只計後輪垂直荷重靜力平衡，不含鏈條力、煞車力與動態。</li>
+              <li>Orbea Wild LT pivot 為依公開數值擬合的推估機構；Horst 與單樞紐範例為示範佈局。</li>
+              <li>工程評價判準為一般設計參考範圍，非原廠內部規範。</li>
+              <li>逆向分析的 AI 辨識需在 claude.ai 成品頁執行；本站離線版可用手動標點校正。</li>
+              <li>6-bar（Specialized Horst 6-bar、Trek ABP）尚未支援。輸入參數存在瀏覽器 localStorage。</li>
+            </ul>
+          </div>
+        </div>
       </div>
     `;
 
@@ -942,6 +993,47 @@ window.BIKE_GUIDE_VIEWS.calculators = (function () {
     updateTrail();
     updateGear();
     updateBeltChain();
+
+    const corePanel = container.querySelector('#calc-panel-core');
+    const linkagePanel = container.querySelector('#calc-panel-linkage');
+    const linkageFrame = container.querySelector('#linkage-sim-frame');
+    const linkageExtBtn = container.querySelector('#calc-linkage-ext');
+
+    linkageFrame.addEventListener('load', () => syncLinkageTheme(linkageFrame));
+
+    function setCalcTab(tabId) {
+      const isLinkage = tabId === 'linkage';
+      container.querySelectorAll('[data-calc-tab]').forEach(btn => {
+        const active = btn.dataset.calcTab === tabId;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      corePanel.hidden = isLinkage;
+      linkagePanel.hidden = !isLinkage;
+      if (linkageExtBtn) linkageExtBtn.style.display = isLinkage ? '' : 'none';
+      if (isLinkage && !linkageFrame.getAttribute('src')) {
+        linkageFrame.setAttribute('src', linkageFrame.dataset.src);
+      } else if (isLinkage) {
+        syncLinkageTheme(linkageFrame);
+      }
+    }
+
+    container.querySelectorAll('[data-calc-tab]').forEach(btn => {
+      btn.addEventListener('click', () => setCalcTab(btn.dataset.calcTab));
+    });
+
+    const themeBtn = document.getElementById('theme-toggle');
+    if (themeBtn && !themeBtn.dataset.linkageBound) {
+      themeBtn.dataset.linkageBound = '1';
+      themeBtn.addEventListener('click', () => {
+        const f = document.getElementById('linkage-sim-frame');
+        if (f && f.getAttribute('src')) syncLinkageTheme(f);
+      });
+    }
+
+    if (focusId === 'linkage') {
+      setCalcTab('linkage');
+    }
   }
 
   return { render };
