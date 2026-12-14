@@ -79,6 +79,26 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;
 </div></div></section>
 
 <style>
+.sens-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 14px}
+.sens-card{border:1px solid var(--rule);border-radius:10px;padding:10px 12px;background:var(--soft)}
+.sens-card small{display:block;color:var(--mut);font-size:12px}
+.sens-card b{display:block;font-size:15px;margin:3px 0}
+.sens-pos{color:#1b9e77;font-weight:600}.sens-neg{color:#d6336c;font-weight:600}
+.sens-btn{min-height:28px;padding:2px 7px;font-size:12px}
+#senstbl th,#senstbl td{padding:7px 6px;font-size:13px}
+@media(max-width:760px){.sens-cards{grid-template-columns:1fr}}
+</style>
+<section class="band"><div class="wrap">
+<div class="row" style="justify-content:space-between;margin-bottom:6px">
+  <div><h2 style="margin:0">轉點靈敏度分析小工具（Pivot Sensitivity · <span id="sensname"></span>）</h2>
+  <div class="mut">將目前版本的各轉點逐一微調 ＋Δ，即時量化對漸進率、Anti-squat、Anti-rise、Chain growth 與避震行程的影響；點右側按鈕可直接微調試看曲線。</div></div>
+  <div class="row"><label for="sensstep" class="mut">微調步距 Δ</label><select id="sensstep"><option value="1">±1 mm / ±0.5°</option><option value="2" selected>±2 mm / ±1°</option><option value="5">±5 mm / ±2°</option></select></div>
+</div>
+<div class="sens-cards" id="senscards"></div>
+<div class="scroll"><table id="senstbl"></table></div>
+</div></section>
+
+<style>
 .ed input{width:78px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);padding:6px 6px;text-align:right;min-height:38px}
 .ed input.nm{width:150px;text-align:left}.ed td{padding:5px 4px}
 .ed input[type=color]{width:38px;padding:2px}.ed input[type=checkbox]{width:20px;height:20px;min-height:0}

@@ -387,6 +387,7 @@ window.BIKE_GUIDE_VIEWS.calculators = (function () {
               <div style="font-size:0.8rem;color:var(--text-secondary);">一次試算前後齒盤外徑與避讓、18 種 Gates 官方 CDX 11 mm 皮帶中心距、水平/滑動勾爪安裝收縮量 (-10 mm / +2 mm)、雙齒比共用槽長、最前縮胎隙防干涉、Snubber 間隙與定位距，以及高扭力 E-Bike 起步拉力與花鼓承載。</div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" class="cat-pill" data-belt-preset="55,22,24,470,225,706,rohloff,sliding">Amflow TL 實車 RC 470 (125T)</button>
               <button type="button" class="cat-pill" data-belt-preset="55,22,25,456,220,722,rohloff,sliding">DJI Avinox 55T/22T+25T (122T)</button>
               <button type="button" class="cat-pill" data-belt-preset="55,25,0,448,220,722,rohloff,horizontal">Avinox 55T/25T 水平勾爪</button>
               <button type="button" class="cat-pill" data-belt-preset="55,24,22,450,220,744,rohloff,sliding">Avinox 現貨 55T/24T+22T</button>

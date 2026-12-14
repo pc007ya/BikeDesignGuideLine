@@ -328,6 +328,11 @@ window.BIKE_GUIDE_DATA.driveSystems = {
           title: '選型結論：22T vs. 25T（或現貨 24T）怎麼挑？',
           level: 'ok',
           text: '追求 120 Nm Boost 全功率耐久性、標準料號與較高極速（> 35 km/h）→ 優先選 55T / 22T（花鼓扭力 88–96 Nm 餘裕足、現貨全支援）。若偏向重度爬坡與增加後輪嚙合齒數防跳齒 → 實務建議改用 Gates 現貨 24T（RC 450.5 mm、齒比 2.29）或 26T（RC 445.4 mm），並強制搭 Rohloff（130 Nm）+ Snubber（1.0–1.5 mm）與止退頂絲！'
+        },
+        {
+          title: '實車對照：Amflow TL Carbon（官方全尺碼 RC = 470 mm · Avinox M2 110/125 Nm）',
+          level: 'warn',
+          text: '依 Amflow TL Carbon 官方規格，S–XL 全尺碼後下叉長皆為 470 mm（全避震 190×45 mm、原廠 38T 鏈條傳動、12×148 mm 貫通軸）。若以 RC = 470 mm 評估 55T 皮帶改裝，122T 皮帶太短（短 14.4–22.1 mm），須改用 Gates 125T（1,375 mm）：55T/22T 名義 RC = 472.2 mm（+2.2 mm）、55T/24T 現貨 = 467.1 mm（-2.9 mm）、55T/25T = 464.5 mm（-5.5 mm）；且因全避震壓縮時 RC 會動態變化，須搭配全避震專用皮帶張力輪並確認後三角開口。'
         }
       ]
     }

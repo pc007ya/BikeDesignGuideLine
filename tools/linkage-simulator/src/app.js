@@ -228,7 +228,74 @@ function renderAsm() {
   $('asm').innerHTML = AF.map(([k, l, u]) => `<label>${l}（${u}）<input inputmode="decimal" data-a="${k}" value="${S.a[k]}" ${(k == 'sex' || k == 'sey') && S.a.seConc ? 'disabled' : ''}></label>`).join('');
   $('seConc').checked = S.a.seConc;
 }
-function all() { setTimeout(() => window.__cmpRender && window.__cmpRender(), 0); compute(); renderGear(); renderSagCtl(); renderGeo(); renderSelect(); renderSlab(); renderSum(); renderCharts(); drawLink(); save(); }
+const SENS_META = [
+  ['stx', 'ST Pivot X（前後）', 'mm', 1],
+  ['sty', 'ST Pivot Y（上下）', 'mm', 1],
+  ['lfx', 'LL_F X（下連桿前後）', 'mm', 1],
+  ['lfy', 'LL_F Y（下連桿上下）', 'mm', 1],
+  ['ll',  'Low Link 長度', 'mm', 1],
+  ['csss','CS–SS 轉點距', 'mm', 1],
+  ['ang', 'Top Link 夾角', '°', 0.5],
+  ['tlf', 'Top Link F 前臂', 'mm', 1],
+  ['tlr', 'Top Link R 後臂', 'mm', 1]
+];
+function kpiOf(r) {
+  if (!r || r.err || !r.pts || !r.pts.length) return null;
+  const p0 = r.pts[0], pe = r.pts[r.pts.length - 1], sx = sagX(r), ps = atX(r, sx);
+  const prog = (p0.lr - pe.lr) / p0.lr * 100;
+  return { stroke: r.stroke, lr0: p0.lr, lre: pe.lr, prog, asSag: ps ? ps.as : NaN, arSag: ps ? ps.ar : NaN, cg: pe.growth };
+}
+function fmtDelta(d, dec, unit) {
+  if (!isFinite(d)) return '—';
+  const cls = Math.abs(d) < 1e-4 ? '' : (d > 0 ? 'sens-pos' : 'sens-neg');
+  return `<span class="${cls}">${d >= 0 ? '+' : ''}${d.toFixed(dec)}${unit}</span>`;
+}
+function renderSens() {
+  const tbl = $('senstbl'), cards = $('senscards'); if (!tbl || !cards) return;
+  const v = S.v[S.act], r0 = R[S.act], base = kpiOf(r0);
+  $('sensname').textContent = v.name;
+  if (!base) { cards.innerHTML = ''; tbl.innerHTML = '<tbody><tr><td>目前版本無解，請先調整轉點</td></tr></tbody>'; return; }
+  const stepMm = +($('sensstep') ? $('sensstep').value : 2) || 2;
+  const a = { ...S.a, fx: S.a.ax + S.a.wb };
+  const rows = SENS_META.map(([k, lbl, u, mul]) => {
+    const dStep = k === 'ang' ? (stepMm === 1 ? 0.5 : stepMm === 2 ? 1 : 2) : stepMm * mul;
+    const v2 = { ...v, [k]: +(v[k] + dStep).toFixed(3) };
+    const k2 = kpiOf(K.simulate(v2, a));
+    if (!k2) return { k, lbl, u, dStep, cur: v[k], err: true };
+    return {
+      k, lbl, u, dStep, cur: v[k],
+      dProg: k2.prog - base.prog,
+      dLr0: k2.lr0 - base.lr0,
+      dLre: k2.lre - base.lre,
+      dAs: k2.asSag - base.asSag,
+      dAr: k2.arSag - base.arSag,
+      dCg: k2.cg - base.cg,
+      dSt: k2.stroke - base.stroke
+    };
+  });
+  const ok = rows.filter(x => !x.err);
+  const topBy = prop => ok.reduce((best, x) => (!best || Math.abs(x[prop]) > Math.abs(best[prop])) ? x : best, null);
+  const tProg = topBy('dProg'), tAs = topBy('dAs'), tAr = topBy('dAr');
+  cards.innerHTML = [
+    ['對「漸進率 Progression」最敏感', tProg, tProg ? `＋${tProg.dStep}${tProg.u} → ${fmtDelta(tProg.dProg, 2, '%')}（LR 終點 ${fmtDelta(tProg.dLre, 3, '')}）` : '—'],
+    ['對「Anti-squat @sag」最敏感', tAs, tAs ? `＋${tAs.dStep}${tAs.u} → ${fmtDelta(tAs.dAs, 2, '%')}（Chain growth ${fmtDelta(tAs.dCg, 2, ' mm')}）` : '—'],
+    ['對「Anti-rise @sag」最敏感', tAr, tAr ? `＋${tAr.dStep}${tAr.u} → ${fmtDelta(tAr.dAr, 2, '%')}（避震行程 ${fmtDelta(tAr.dSt, 2, ' mm')}）` : '—']
+  ].map(([title, item, detail]) => `<div class="sens-card"><small>${title}</small><b>${item ? esc(item.lbl) : '—'}</b><div>${detail}</div></div>`).join('');
+  tbl.innerHTML = `<thead><tr><th>轉點 / 連桿參數</th><th>目前值</th><th>步距 ＋Δ</th><th>Δ 漸進率</th><th>Δ LR 起點</th><th>Δ LR 終點</th><th>Δ AS @sag</th><th>Δ AR @sag</th><th>Δ Chain growth</th><th>Δ 行程</th><th>直接微調</th></tr></thead><tbody>` +
+    rows.map(x => x.err
+      ? `<tr><td>${esc(x.lbl)}</td><td>${x.cur} ${x.u}</td><td>+${x.dStep}${x.u}</td><td colspan="7" style="text-align:left">＋Δ 處連桿無解／卡死</td><td><button type="button" class="sens-btn" data-nudge="${x.k}" data-d="${-x.dStep}">−${x.dStep}</button></td></tr>`
+      : `<tr><td>${esc(x.lbl)}</td><td>${x.cur} ${x.u}</td><td>+${x.dStep}${x.u}</td><td>${fmtDelta(x.dProg, 2, '%')}</td><td>${fmtDelta(x.dLr0, 3, '')}</td><td>${fmtDelta(x.dLre, 3, '')}</td><td>${fmtDelta(x.dAs, 2, '%')}</td><td>${fmtDelta(x.dAr, 2, '%')}</td><td>${fmtDelta(x.dCg, 2, ' mm')}</td><td>${fmtDelta(x.dSt, 2, ' mm')}</td><td><button type="button" class="sens-btn" data-nudge="${x.k}" data-d="${-x.dStep}">−${x.dStep}</button> <button type="button" class="sens-btn" data-nudge="${x.k}" data-d="${x.dStep}">+${x.dStep}</button></td></tr>`
+    ).join('') + '</tbody>';
+}
+function all() { setTimeout(() => window.__cmpRender && window.__cmpRender(), 0); compute(); renderGear(); renderSagCtl(); renderGeo(); renderSelect(); renderSlab(); renderSum(); renderCharts(); renderSens(); drawLink(); save(); }
+if ($('sensstep')) $('sensstep').addEventListener('change', renderSens);
+if ($('senstbl')) $('senstbl').addEventListener('click', e => {
+  const b = e.target.closest('[data-nudge]'); if (!b) return;
+  const k = b.dataset.nudge, d = parseFloat(b.dataset.d);
+  if (!isFinite(d)) return;
+  S.v[S.act][k] = +(S.v[S.act][k] + d).toFixed(2);
+  renderVer(); all();
+});
 
 $('tr').addEventListener('input', e => { tx = +e.target.value; renderSlab(); drawLink(); moveMarkers(); });
 $('act').addEventListener('change', e => { S.act = +e.target.value; all(); });
