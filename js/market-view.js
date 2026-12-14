@@ -559,7 +559,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       const sta = (staDeg * Math.PI) / 180;
       const stLen = g.seatTube || (isRoad ? 510 : 430);
       const htLen = g.headTube || 120;
-      const rake = g.rake != null ? g.rake : 44;
+      const rake = (g.rake != null ? g.rake : g.forkOffset != null ? g.forkOffset : 44);
       const stemLen = g.stem || (isRoad ? 100 : 45);
       const crankLen = g.crank || 170;
 
@@ -1454,23 +1454,52 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       ['車架',s.frame],['前叉',s.fork],['後避震',s.shock],['前／後行程',[s.frontTravel,s.rearTravel].filter(available).join('／')],
       ['輪徑',s.wheelSize],['變速套件',s.groupset],['傳動',s.drivetrain],['煞車',s.brakes],['馬達',s.motor],['電池',s.battery]
     ].filter(([,v])=>available(v));
+  const GEO_ALIAS = { rake: ['rake', 'forkOffset'] };
+  const getGeoVal = (g, k) => {
+    if (!g) return undefined;
+    for (const ak of (GEO_ALIAS[k] || [k])) {
+      if (available(g[ak])) return g[ak];
+    }
+    return undefined;
+  };
+  const SPEC_ALIAS = {
+    shock: ['shock', 'rearShock'],
+    bb: ['bb', 'bottomBracket'],
+    grips: ['grips', 'barTape'],
+    chainrings: ['chainrings', 'chainring'],
+    rims: ['rims', 'wheels']
+  };
+  const getDetailVal = (b, k) => {
+    const d = b.detailedSpecs || {}, s = b.summarySpecs || {};
+    for (const ak of (SPEC_ALIAS[k] || [k])) {
+      const raw = b[ak] ?? d[ak] ?? s[ak];
+      if (available(raw)) return raw;
+    }
+    return k === 'rims' && available(s.wheels) ? s.wheels : undefined;
+  };
+
     const groups=[
-      ['車架與座艙',[['車架','frame'],['前叉','fork'],['後避震','shock'],['後避震安裝尺寸','shockFit'],['龍頭','stem'],['車把','handlebar'],['座墊','saddle'],['座管','seatpost'],['把套／把帶','grips']]],
-      ['傳動與煞車',[['前變速器','frontDerailleur'],['後變速器','rearDerailleur'],['曲柄／大盤','crank'],['變把','shifters'],['飛輪','cassette'],['鏈條','chain'],['皮帶','belt'],['煞車','brakes'],['碟盤','rotors'],['五通','bb']]],
-      ['輪組與外胎',[['輪組','rims'],['前輪組','frontWheel'],['後輪組','rearWheel'],['外胎','tires'],['輪組材質','wheelMaterial'],['原配胎寬','stockTireWidthMm'],['最大胎寬','maxTireClearanceMm']]],
-      ['電輔系統',[['馬達','motor'],['標準扭矩','motorTorqueStandard'],['可選扭矩','motorTorqueOptional'],['電池','battery'],['顯示器','display'],['充電器','charger']]]
+      ['車架與座艙',[['車架','frame'],['前叉','fork'],['後避震','shock'],['後避震安裝尺寸','shockFit'],['頭碗','headset'],['勾爪／吊耳','derailleurHanger'],['龍頭','stem'],['車把','handlebar'],['座墊','saddle'],['座管','seatpost'],['把套／把帶','grips']]],
+      ['傳動與煞車',[['前變速器','frontDerailleur'],['後變速器','rearDerailleur'],['曲柄／大盤','crank'],['齒盤','chainrings'],['導鏈器','chainGuide'],['變把','shifters'],['飛輪','cassette'],['鏈條','chain'],['皮帶','belt'],['煞車','brakes'],['後煞車','rearBrake'],['煞把','brakeLevers'],['碟盤','rotors'],['五通','bb'],['踏板','pedals']]],
+      ['輪組與外胎',[['輪組','rims'],['前輪組','frontWheel'],['後輪組','rearWheel'],['花鼓','hubs'],['前花鼓','frontHub'],['後花鼓','rearHub'],['輻條','spokes'],['外胎','tires'],['前外胎','frontTire'],['後外胎','rearTire'],['內胎','tubes'],['貫通軸','axles'],['輪組材質','wheelMaterial'],['原配胎寬','stockTireWidthMm'],['最大胎寬','maxTireClearanceMm']]],
+      ['電輔系統',[['馬達','motor'],['標準扭矩','motorTorqueStandard'],['可選扭矩','motorTorqueOptional'],['電池','battery'],['顯示器','display'],['控制器','controller'],['充電器','charger'],['線束','wiringHarness'],['連線功能','connectivity']]],
+      ['其他配備',[['貨架','rack'],['泥除','fenders'],['停車柱','kickstand'],['前燈','frontLight'],['後燈','rearLight'],['配件','accessories'],['附屬配備','extras']]]
     ];
-    const used=new Set(groups.flatMap(([,fields])=>fields.map(([,k])=>k)));
+    const used=new Set(groups.flatMap(([,fields])=>fields.flatMap(([,k])=>SPEC_ALIAS[k]||[k])));
     const componentGroups=groups.map(([name,fields])=>[name,fields.map(([caption,k])=>{
-      const raw=b[k]??d[k]??s[k]??(k==='rims'?s.wheels:undefined);
+      const raw=getDetailVal(b,k);
       return [caption,available(raw)&&k.endsWith('Mm')?raw+' mm':raw];
     }).filter(([,v])=>available(v))]);
     const extra=Object.entries(d).filter(([k,v])=>!used.has(k)&&available(v));
-    if(extra.length)componentGroups.push(['其他配備',extra]);
+    if(extra.length){
+      const otherGrp=componentGroups.find(([name])=>name==='其他配備');
+      if(otherGrp)otherGrp[1].push(...extra);
+      else componentGroups.push(['其他配備',extra]);
+    }
     const geoFields=[['輪徑','wheels',''],['Stack 堆高','stack',' mm'],['Reach 前伸量','reach',' mm'],
-      ['上管水平長','topTube',' mm'],['立管長','seatTube',' mm'],['座管角','seatTubeAngle','°'],['頭管長','headTube',' mm'],['頭管角','headTubeAngle','°'],
+      ['上管水平長','topTube',' mm'],['立管長','seatTube',' mm'],['座管角','seatTubeAngle','°'],['有效座管角','effectiveSeatTubeAngle','°'],['頭管長','headTube',' mm'],['頭管角','headTubeAngle','°'],
       ['五通下沉','bbDrop',' mm'],['五通高度','bbHeight',' mm'],['前中心距','frontCenter',' mm'],['後下叉長','chainstay',' mm'],['軸距','wheelbase',' mm'],
-      ['前叉偏移','rake',' mm'],['拖曳距','trail',' mm'],['跨高','standover',' mm'],['龍頭長','stem',' mm'],['曲柄長','crank',' mm'],['車把寬','handlebar',' mm']];
+      ['前叉偏移','rake',' mm'],['前叉長度','forkLength',' mm'],['拖曳距','trail',' mm'],['跨高','standover',' mm'],['龍頭長','stem',' mm'],['曲柄長','crank',' mm'],['車把寬','handlebar',' mm'],['座管長','seatpostLength',' mm'],['座墊寬','saddleWidth',' mm']];
     const sizes = Object.keys(geom);
     let geoKey='stack';
     const drawGeometry = () => {
@@ -1481,7 +1510,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
     };
     const geometryHTML = () => {
       const selected=getSelectedSize(sb);
-      const rows=geoFields.filter(([,k])=>sizes.some(size=>available(geom[size]?.[k])));
+      const rows=geoFields.filter(([,k])=>sizes.some(size=>available(getGeoVal(geom[size],k))));
       const draw=drawGeometry();
       const hint=fitText(fit[selected]);
       return (hint?'<p class="bdg-bike-fit">原廠建議身高 '+h(hint)+'</p>':'')+
@@ -1490,7 +1519,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
           <div class="bdg-bike-gridscroll" role="region" aria-label="可橫向捲動的各尺碼幾何表" tabindex="0">
           <table class="bdg-bike-geo-table">
             <thead><tr><th scope="col">尺寸</th>${sizes.map(size=>`<th scope="col" ${selected===size?'class="selected"':''}><button type="button" data-detail-geo-size="${h(size)}" aria-pressed="${selected===size}">${h(size)}</button></th>`).join('')}</tr></thead>
-            <tbody>${rows.map(([l,k,u])=>`<tr data-detail-geo-key="${h(k)}"><th scope="row"><button type="button" data-detail-geo-measure="${h(k)}" aria-pressed="${geoKey===k}">${h(l)}</button></th>${sizes.map(size=>`<td ${selected===size?'class="selected"':''}>${available(geom[size]?.[k])?h(String(geom[size][k])+u):'—'}</td>`).join('')}</tr>`).join('')}</tbody>
+            <tbody>${rows.map(([l,k,u])=>`<tr data-detail-geo-key="${h(k)}"><th scope="row"><button type="button" data-detail-geo-measure="${h(k)}" aria-pressed="${geoKey===k}">${h(l)}</button></th>${sizes.map(size=>{const gv=getGeoVal(geom[size],k);return `<td ${selected===size?'class="selected"':''}>${available(gv)?h(String(gv)+u):'—'}</td>`;}).join('')}</tr>`).join('')}</tbody>
           </table></div></div>`:'<p class="bdg-bike-muted">尚無可核對的原廠幾何。</p>');
     };
     const overview = [
@@ -1915,6 +1944,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       { key: 'topTube', label: 'Top Tube 上管水平長', unit: ' mm' },
       { key: 'seatTube', label: 'Seat Tube 立管長', unit: ' mm' },
       { key: 'seatTubeAngle', label: 'Seat Tube Angle 座管角', unit: '°' },
+      { key: 'effectiveSeatTubeAngle', label: 'Effective STA 有效座管角', unit: '°' },
       { key: 'headTube', label: 'Head Tube 頭管長', unit: ' mm' },
       { key: 'headTubeAngle', label: 'Head Tube Angle 頭管角', unit: '°' },
       { key: 'bbDrop', label: 'BB Drop 五通下沉', unit: ' mm' },
@@ -1923,11 +1953,14 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       { key: 'chainstay', label: 'Chainstay 後下叉長 (RC)', unit: ' mm' },
       { key: 'wheelbase', label: 'Wheelbase 軸距', unit: ' mm' },
       { key: 'rake', label: 'Fork Rake 前叉偏移', unit: ' mm' },
+      { key: 'forkLength', label: 'Fork Length 前叉長度', unit: ' mm' },
       { key: 'trail', label: 'Trail 拖曳距', unit: ' mm' },
       { key: 'standover', label: 'Standover 跨高', unit: ' mm' },
       { key: 'stem', label: 'Stem 龍頭長', unit: ' mm' },
       { key: 'crank', label: 'Crank 曲柄長', unit: ' mm' },
-      { key: 'handlebar', label: 'Handlebar 車把寬', unit: ' mm' }
+      { key: 'handlebar', label: 'Handlebar 車把寬', unit: ' mm' },
+      { key: 'seatpostLength', label: 'Seatpost Length 座管長', unit: ' mm' },
+      { key: 'saddleWidth', label: 'Saddle Width 座墊寬', unit: ' mm' }
     ];
 
     const specSections = [
@@ -1937,6 +1970,9 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
           { label: 'Frame 車架', k: 'frame' },
           { label: 'Fork 前叉', k: 'fork' },
           { label: 'Shock 後避震', k: 'shock' },
+          { label: 'Shock Fit 後避震安裝尺寸', k: 'shockFit' },
+          { label: 'Headset 頭碗', k: 'headset' },
+          { label: 'Derailleur Hanger 勾爪/吊耳', k: 'derailleurHanger' },
           { label: 'Stem 龍頭', k: 'stem' },
           { label: 'Handlebar 車把', k: 'handlebar' },
           { label: 'Saddle 座墊', k: 'saddle' },
@@ -1947,32 +1983,80 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
       {
         title: 'Groupset 變速與煞車系統',
         rows: [
+          { label: 'Front Derailleur 前變', k: 'frontDerailleur' },
           { label: 'Rear Derailleur 後變', k: 'rearDerailleur' },
           { label: 'Crank 曲柄大盤', k: 'crank' },
+          { label: 'Chainrings 齒盤', k: 'chainrings' },
+          { label: 'Chain Guide 導鏈器', k: 'chainGuide' },
           { label: 'Shifters 變把', k: 'shifters' },
           { label: 'Cassette 飛輪', k: 'cassette' },
-          { label: 'Chain / Belt 鏈條/皮帶', k: 'chain' },
-          { label: 'Brakes 煞車卡鉗', k: 'brakes' }
+          { label: 'Chain 鏈條', k: 'chain' },
+          { label: 'Belt 皮帶', k: 'belt' },
+          { label: 'Brakes 煞車卡鉗', k: 'brakes' },
+          { label: 'Rear Brake 後煞車', k: 'rearBrake' },
+          { label: 'Brake Levers 煞把', k: 'brakeLevers' },
+          { label: 'Disc Rotors 碟盤', k: 'rotors' },
+          { label: 'Bottom Bracket 五通', k: 'bb' },
+          { label: 'Pedals 踏板', k: 'pedals' }
         ]
       },
       {
         title: 'Wheels 輪組與外胎',
         rows: [
           { label: 'Rims / Wheelset 輪組', k: 'rims' },
+          { label: 'Front Wheel 前輪組', k: 'frontWheel' },
+          { label: 'Rear Wheel 後輪組', k: 'rearWheel' },
+          { label: 'Hubs 花鼓', k: 'hubs' },
+          { label: 'Front Hub 前花鼓', k: 'frontHub' },
+          { label: 'Rear Hub 後花鼓', k: 'rearHub' },
+          { label: 'Spokes 輻條', k: 'spokes' },
           { label: 'Tires 外胎', k: 'tires' },
-          { label: 'Disc Rotors 碟盤', k: 'rotors' }
+          { label: 'Front Tire 前外胎', k: 'frontTire' },
+          { label: 'Rear Tire 後外胎', k: 'rearTire' },
+          { label: 'Tubes 內胎', k: 'tubes' },
+          { label: 'Axles 貫通軸', k: 'axles' }
         ]
       },
       {
         title: 'Electric Components 電控系統',
         rows: [
           { label: 'Motor 馬達', k: 'motor' },
+          { label: 'Motor Torque 標準扭矩', k: 'motorTorqueStandard' },
+          { label: 'Motor Torque 可選扭矩', k: 'motorTorqueOptional' },
           { label: 'Battery 電池', k: 'battery' },
           { label: 'Display 顯示器', k: 'display' },
-          { label: 'Charger 充電器', k: 'charger' }
+          { label: 'Controller 控制器', k: 'controller' },
+          { label: 'Charger 充電器', k: 'charger' },
+          { label: 'Wiring Harness 線束', k: 'wiringHarness' },
+          { label: 'Connectivity 連線功能', k: 'connectivity' }
+        ]
+      },
+      {
+        title: 'Accessories 其他配備',
+        rows: [
+          { label: 'Rack 貨架', k: 'rack' },
+          { label: 'Fenders 泥除', k: 'fenders' },
+          { label: 'Kickstand 停車柱', k: 'kickstand' },
+          { label: 'Front Light 前燈', k: 'frontLight' },
+          { label: 'Rear Light 後燈', k: 'rearLight' },
+          { label: 'Accessories 配件', k: 'accessories' },
+          { label: 'Extras 附屬配備', k: 'extras' }
         ]
       }
     ];
+    const cmpSpecAlias = { shock: ['shock', 'rearShock'], bb: ['bb', 'bottomBracket'], grips: ['grips', 'barTape'], chainrings: ['chainrings', 'chainring'], rims: ['rims', 'wheels'] };
+    const cmpGetSpec = (b, k) => {
+      const d = b.detailedSpecs || {};
+      for (const ak of (cmpSpecAlias[k] || [k])) {
+        if (available(d[ak])) return d[ak];
+      }
+      return '—';
+    };
+    const cmpKnownKeys = new Set(specSections.flatMap(sec => sec.rows.flatMap(r => cmpSpecAlias[r.k] || [r.k])));
+    const cmpExtraKeys = [...new Set(bikes.flatMap(b => Object.keys(b.detailedSpecs || {})))].filter(k => !cmpKnownKeys.has(k));
+    if (cmpExtraKeys.length) {
+      specSections[specSections.length - 1].rows.push(...cmpExtraKeys.map(k => ({ label: k, k })));
+    }
 
     // Auto-generated side-by-side insight banner
     const priceBikes=bikes.filter(usdPrice).sort(F.compareUsd);
@@ -2146,8 +2230,10 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
                   const vals = bikes.map(b => {
                     const g = (b.geometry && b.geometry[getSelectedSize(b)]) || {};
                     if (r.key === 'stackReach') return g.stack && g.reach ? (g.stack / g.reach).toFixed(2) : '—';
-                    return g[r.key] != null ? `${g[r.key]}${r.unit}` : '—';
+                    const gv = r.key === 'rake' ? (g.rake != null ? g.rake : g.forkOffset) : g[r.key];
+                    return gv != null && String(gv).trim() !== '' ? `${gv}${r.unit}` : '—';
                   });
+                  if (vals.every(v => v === '—')) return '';
                   if (uiState.onlyDiff && bikes.length > 1 && new Set(vals).size <= 1) return '';
                   return `
                     <tr class="geo-hover-row ${uiState.hoverGeoKey === r.key ? 'active-geo-row' : ''}" data-geo-key="${r.key}" data-geo-label="${r.label}" data-geo-unit="${r.unit}">
@@ -2188,9 +2274,9 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
             <tbody>
               ${specSections.map(sec => {
                 const rows = sec.rows.filter(r => {
-                  const vals = bikes.map(b => (b.detailedSpecs && b.detailedSpecs[r.k]) || '—');
+                  const vals = bikes.map(b => cmpGetSpec(b, r.k));
                   if (vals.every(v => v === '—' || v === 'None' || v === '無')) return false;
-                  if (uiState.onlyDiff && bikes.length > 1 && new Set(vals.map(v => v.toLowerCase())).size <= 1) return false;
+                  if (uiState.onlyDiff && bikes.length > 1 && new Set(vals.map(v => String(v).toLowerCase())).size <= 1) return false;
                   return true;
                 });
                 if (!rows.length) return '';
@@ -2201,7 +2287,7 @@ window.BIKE_GUIDE_VIEWS.market = (function () {
                   ${rows.map(r => `
                     <tr>
                       <td class="cmp-row-lbl">${r.label}</td>
-                      ${bikes.map(b => `<td>${(b.detailedSpecs && b.detailedSpecs[r.k]) || '—'}</td>`).join('')}
+                      ${bikes.map(b => `<td>${cmpGetSpec(b, r.k)}</td>`).join('')}
                     </tr>
                   `).join('')}
                 `;

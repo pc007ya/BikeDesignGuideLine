@@ -65,6 +65,7 @@
     'data/market-bikes-canyon-2020-2021-r3.js',
     'data/market-bikes-cube-stereo-attain-2020.js',
     'data/market-bikes-orbea-occam-oiz-wild-2021.js',
+    'data/market-bikes-99spokes-2025-06-11.js',
   ]);
   if (typeof module !== 'undefined' && module.exports) module.exports = files;
   else window.BIKE_MARKET_DATA_FILES = files;
