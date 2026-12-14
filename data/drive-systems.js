@@ -156,6 +156,13 @@ window.BIKE_GUIDE_DATA.driveSystems = {
       rearOld: '135 mm (螺帽/快拆) 或 142/148 × 12 mm',
       chainline: '45.5 – 50.0 mm (IGH/皮帶) · 50 – 53 mm (中置馬達外變)',
       notes: '設計皮帶車架時，務必由「後花鼓 Beltline」反推「中置馬達前齒盤 Offset」，確保前後誤差 ≤ ±0.5 mm！'
+    },
+    {
+      category: 'Shimano 內變速花鼓 IGH (Alfine / Nexus 鏈條對齊)',
+      categories: ['etrekking', 'urban'],
+      rearOld: '135 mm（勾爪厚度 4.0–7.5 mm，槽寬 10 mm）',
+      chainline: '41.7 – 45.5 mm（鏈條允許偏差 |A - B| ≤ 5 mm；≤ 24" 輪徑須 ≤ 3 mm）',
+      notes: '鏈條版容許前後鏈線差 ≤ 5 mm（小輪徑 ≤ 3 mm）；若改搭 Gates CDX 皮帶則須收嚴至 ±0.5 mm（±0.3°），並驗證防轉華司 ± 雙向反扭力強度。'
     }
   ],
   tensionDesign: {

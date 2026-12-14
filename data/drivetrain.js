@@ -21,7 +21,8 @@ window.BIKE_GUIDE_DATA.drivetrain = {
       warnings: [
         '【官方 C-558 標註 *3】新款 9-45T 飛輪 (CS-M9200-12 / CS-M8200-12) 與 WH-M9200 標註「Do not use for E-BIKE」，E-MTB 必須選用 10-51T！',
         '【官方 C-558 標註 *2】RD-M9260-12 / M8260-12 / M6260-12 / M8150-12 僅供 E-Bike 由主電池供電（支援 FREE SHIFT / AUTO SHIFT）。',
-        '必須使用 Micro Spline 棘輪座（無法直上傳統 HG 或 SRAM XD）。'
+        '必須使用 Micro Spline 棘輪座（無法直上傳統 HG 或 SRAM XD）。',
+        '【吊耳車架公差】傳統直鎖 MTB 吊耳材質硬度須達 HRB ≥ 78，驅動側 O.L.D. 端面至後變鎖附面為 4.5 ± 1 mm（E-THRU）/ 8 ± 1 mm（QR），L = 29 ± 1 mm、X = 8 ± 2 mm、θ = 27.5° ± 2.5°。'
       ],
       status: '2026 主流標準'
     },

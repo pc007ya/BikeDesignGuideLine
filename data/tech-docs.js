@@ -319,6 +319,91 @@ window.BIKE_GUIDE_DATA.techDocs = {
         '注意 Beltline 差異：Shimano Di2 IGH 為 41.7 mm、機械 IGH / Enviolo 135-142 為 45.5 mm、Enviolo Boost 148 為 48.7 mm、Rohloff 為 54.7 mm。',
         '高扭力 E-Bike 僅限使用 CDX 等級（CDC 僅核准 ≤ 50 Nm，CDN 完全禁用）。'
       ]
+    },
+    {
+      id: 'shimano-bb-bsa-cad',
+      brand: 'Shimano',
+      module: 'standards',
+      docCode: 'Shimano Frame Spec · BB Shell',
+      title: 'Shimano BSA 螺紋五通殼倒角公差與端面規範 CAD',
+      image: 'assets/docs/shimano_bb_bsa_cad.png',
+      sourceUrl: 'https://si.shimano.com/',
+      summary: 'BSA 英牙五通殼 45° 端面倒角上限（≤ Ø37 mm）與殼寬公差（±0.5 mm），防止卡式五通與外掛培林過深壓入導致鏈線偏移。',
+      takeaways: [
+        '五通端面內倒角（45°）直徑不得超過 Ø37 mm，超過會造成卡式五通過度旋入並帶偏 Chainline。',
+        '五通殼寬公差須管控在 ±0.5 mm 內（68 mm / 73 mm）。'
+      ]
+    },
+    {
+      id: 'shimano-bb-pf86-cad',
+      brand: 'Shimano',
+      module: 'standards',
+      docCode: 'Shimano Frame Spec · Press-Fit BB86',
+      title: 'Shimano Press-Fit BB86 對稱五通殼寬與組裝剖面 CAD',
+      image: 'assets/docs/shimano_bb_pf86_cad.png',
+      sourceUrl: 'https://si.shimano.com/',
+      summary: '公路／礫石車壓入式 PF41（BB86）對稱車架規範：殼寬 86.5 ± 0.5 mm、左右對稱 LL = LR = 43.25 mm，適用 SM-BB92/72/71-41B 與 BB-RS500-PB。',
+      takeaways: [
+        'BB86 限用對稱五通殼（Symmetric frame only），殼寬 86.5 ± 0.5 mm（LL = LR = 43.25 mm），無需 2.5 mm 墊片。',
+        '壓入式五通內孔若車架開有走線孔，必須安裝內襯防塵套筒防止泥水侵入培林。'
+      ]
+    },
+    {
+      id: 'shimano-mtb-dropout-cad',
+      brand: 'Shimano',
+      module: 'drivetrain',
+      docCode: 'Shimano Frame Spec · MTB Hanger',
+      title: 'Shimano MTB 後變吊耳幾何尺寸、偏移與硬度規範 CAD',
+      image: 'assets/docs/shimano_mtb_dropout_cad.png',
+      sourceUrl: 'https://si.shimano.com/',
+      summary: '定義 Shimano INDEX SYSTEM 登山車標準吊耳（QR 與 E-THRU）對 Line D 的距離、角度、螺紋與硬度要求。',
+      takeaways: [
+        '驅動側 O.L.D. 端面至後變鎖附面距離：QR 為 8 ± 1 mm，E-THRU 貫通軸為 4.5 ± 1 mm。',
+        '吊耳材質硬度須達 HRB ≥ 78，鎖附螺紋為 M10 × 1.0-6H，L = 29 ± 1 mm、X = 8 ± 2 mm、θ = 27.5° ± 2.5°。'
+      ]
+    },
+    {
+      id: 'shimano-igh-chainline',
+      brand: 'Shimano',
+      module: 'driveSystems',
+      docCode: 'Shimano Frame Spec · IGH Chainline',
+      title: 'Shimano 內變速花鼓（Alfine / Nexus）前後鏈線對齊公差圖',
+      image: 'assets/docs/shimano_igh_chainline.png',
+      sourceUrl: 'https://si.shimano.com/',
+      summary: '內變速花鼓前齒盤實際鏈線 (A) 與後飛輪實際鏈線 (B) 的容許偏差規範，避免跳鏈、偏磨與異常噪音。',
+      takeaways: [
+        '一般輪徑（> 24"）：|A - B| ≤ 5 mm；小輪徑（≤ 24"）：因後下叉較短，要求更嚴格 |A - B| ≤ 3 mm。',
+        '若搭配皮帶驅動（Gates CDX），對齊公差須進一步收嚴至 ±0.5 mm（±0.3°）。'
+      ]
+    },
+    {
+      id: 'shimano-igh-dropout-cad',
+      brand: 'Shimano',
+      module: 'driveSystems',
+      docCode: 'Shimano Frame Spec · IGH Dropout',
+      title: 'Shimano Alfine / Nexus 內變速勾爪開槽、厚度與反扭力規範 CAD',
+      image: 'assets/docs/shimano_igh_dropout_cad.png',
+      sourceUrl: 'https://si.shimano.com/',
+      summary: '內變速花鼓專用勾爪槽寬（10 mm）、斜角（20°–38°）、勾爪厚度（4–7.5 mm / 張力器 5–9 mm）與反扭力承載設計要點。',
+      takeaways: [
+        '標準斜勾爪（20° ≤ D ≤ 38°）與水平反勾爪（BMX 型）槽寬皆為 10 mm，勾爪厚度須為 4 mm ≤ t ≤ 7.5 mm。',
+        '若搭配 CT-S500 鏈條張力器，吊耳厚度須為 5–9 mm、硬度 HRB ≥ 78（L = 24/26 mm、θ = 30°–35°）。',
+        '踩踏時防轉華司（Non-turn washer）會對勾爪開槽施加 ± 雙向反扭力；貫通軸版則全數由左側扭力臂與止轉銷承受，須進行疲勞強度驗證。'
+      ]
+    },
+    {
+      id: 'shimano-igh-frame-matrix',
+      brand: 'Shimano',
+      module: 'driveSystems',
+      docCode: 'Shimano Frame Spec · IGH Matrix',
+      title: 'Shimano Alfine / Nexus 勾爪型式（A/B/C/D/T）與大盤鏈條選型對照',
+      image: 'assets/docs/shimano_igh_frame_matrix.png',
+      sourceUrl: 'https://si.shimano.com/',
+      summary: '系統化分類內變速車架 5 種勾爪結構（A 反勾爪、B 標準斜勾爪、C 滑動碟煞座/EBB、D 垂直勾爪+吊耳、T 貫通軸）與對應曲柄／鏈條選型。',
+      takeaways: [
+        'A/B 型勾爪可直接靠後軸位移調整鏈條張力；C 型（滑動勾爪/EBB）適合碟煞車與皮帶車；D 型垂直勾爪須搭配張力器。',
+        '鏈條依單速／E-Bike 系統分別對應 CN-NX10、CN-HG71/40 或強化 E-Bike 鏈條 CN-E6070-9 / CN-E6090-10。'
+      ]
     }
   ]
 };

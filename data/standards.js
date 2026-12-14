@@ -12,11 +12,11 @@ window.BIKE_GUIDE_DATA.standards = {
         {
           name: 'BSA (英牙螺紋)',
           type: '螺紋 (左正牙 / 右反牙)',
-          width: '68 mm (Road/Gravel/Urban) / 73 mm (MTB)',
-          bore: '1.37" × 24 TPI (≈ Ø34.8 mm)',
+          width: '68 mm (Road/Gravel/Urban) / 73 mm (MTB) · 公差 ±0.5 mm',
+          bore: '1.37" × 24 TPI (≈ Ø34.8 mm) · 45° 端面內倒角 ≤ Ø37 mm',
           spindle: '24 mm (Shimano) / 28.99 mm (SRAM DUB) / 30 mm (極窄培林)',
           categories: ['road', 'gravel', 'mtb', 'urban'],
-          notes: '【最推薦】維修最友善、零異音、全球備料充足。現代 Road/Gravel/MTB 強勢回歸的主流。'
+          notes: '【最推薦】維修最友善、零異音、全球備料充足。45° 端面倒角若超過 Ø37 mm 會造成卡式五通旋入過深導致鏈線偏移。'
         },
         {
           name: 'T47 Internal (內鎖式 · SRAM Spec p.58)',
@@ -38,12 +38,12 @@ window.BIKE_GUIDE_DATA.standards = {
         },
         {
           name: 'BB86 / BB92 (PF41)',
-          type: '壓入式 (Press-Fit)',
-          width: '86.5 mm (Road/Gravel) · 92 mm (MTB)',
+          type: '壓入式 (Press-Fit · Road 限對稱殼)',
+          width: '86.5 ± 0.5 mm (LL = LR = 43.25 mm) · MTB 89.5/92 mm',
           bore: 'Ø41.0 mm (公差建議 +0 / -0.05 mm)',
           spindle: '24 mm (最佳) / 28.99 mm DUB（30 mm 培林珠極小不建議）',
           categories: ['road', 'gravel', 'mtb'],
-          notes: '量產碳車常用，成本低且重量輕；但內孔同軸度與圓度公差管控若不佳容易產生異音。'
+          notes: '量產碳車常用，成本低且重量輕；若五通內有走線開孔須加裝防塵內套筒，且同軸度與圓度須嚴格管控防異音。'
         },
         {
           name: 'PF30 / BB386EVO',
@@ -186,10 +186,10 @@ window.BIKE_GUIDE_DATA.standards = {
         {
           name: '後輪 內變速花鼓 (IGH / 皮帶車)',
           type: '135 mm (部分 Rohloff 支援 142/148)',
-          width: 'M10 實心軸螺帽鎖固 (或 10×135 滑動勾爪)',
-          bore: 'Sliding Dropout / Horizontal Dropout + Frame Split',
+          width: 'M10 實心軸槽寬 10 mm · 勾爪厚度 4.0–7.5 mm（CT-S500 需 5.0–9.0 mm）',
+          bore: 'Sliding / Horizontal (20°–38° 斜勾爪) + Frame Split',
           categories: ['etrekking', 'urban'],
-          notes: 'Shimano Alfine/Nexus 與 Enviolo 皆為 135 mm O.L.D.，須預留防轉華司 (Anti-Rotation Washer) 與皮帶張力調整行程 (±10–15 mm)。'
+          notes: 'Shimano Alfine/Nexus 勾爪須承受防轉華司 ± 雙向反扭力（貫通軸版全由左側扭力臂與止轉銷承載）；另須預留皮帶張力行程（±10–15 mm）。'
         }
       ]
     },
