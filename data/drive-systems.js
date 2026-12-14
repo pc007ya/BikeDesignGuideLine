@@ -253,8 +253,8 @@ window.BIKE_GUIDE_DATA.driveSystems = {
       }
     ],
     avinoxCaseStudy: {
-      title: '實戰案例分析：DJI Avinox（105–120 Nm）+ 55T 前齒盤 + 122T 皮帶（22T vs. 25T）',
-      subtitle: '以 Gates CDX 55T（CT11554AA，OD 190.7 mm / 節圓半徑 96.29 mm）與 122T 皮帶（11M-122T-12CT，總長 1,342 mm）實算比較兩種後齒比對拉力、花鼓耐扭與車架滑動勾爪的影響',
+      title: '自研皮帶車架案例：DJI Avinox 馬達（105–120 Nm）+ 55T 前齒盤 + 122T 皮帶（22T vs. 25T）',
+      subtitle: '此為採用 DJI Avinox 中置馬達之「新開模皮帶車架」試算（非 Amflow PL / PX / PR 市售鏈條車）；以 Gates CDX 55T（CT11554AA，OD 190.7 mm / 節圓半徑 96.29 mm）與 122T 皮帶（1,342 mm）實算比較兩種後齒比對拉力、花鼓耐扭與滑動勾爪的影響',
       forceReduction: [
         { teeth: '39T', radius: '68.3 mm', forceN: '3,222 N', forceKgf: '328.6 kgf', delta: '基準（極易跳齒）' },
         { teeth: '46T', radius: '80.5 mm', forceN: '2,732 N', forceKgf: '278.6 kgf', delta: '-15.2%' },
@@ -330,9 +330,9 @@ window.BIKE_GUIDE_DATA.driveSystems = {
           text: '追求 120 Nm Boost 全功率耐久性、標準料號與較高極速（> 35 km/h）→ 優先選 55T / 22T（花鼓扭力 88–96 Nm 餘裕足、現貨全支援）。若偏向重度爬坡與增加後輪嚙合齒數防跳齒 → 實務建議改用 Gates 現貨 24T（RC 450.5 mm、齒比 2.29）或 26T（RC 445.4 mm），並強制搭 Rohloff（130 Nm）+ Snubber（1.0–1.5 mm）與止退頂絲！'
         },
         {
-          title: '實車對照：Amflow TL Carbon（官方全尺碼 RC = 470 mm · Avinox M2 110/125 Nm）',
+          title: '實車對照：Amflow TL Carbon（RC = 470 mm · 勿與其他 Amflow 鏈條車混用）',
           level: 'warn',
-          text: '依 Amflow TL Carbon 官方規格，S–XL 全尺碼後下叉長皆為 470 mm（全避震 190×45 mm、原廠 38T 鏈條傳動、12×148 mm 貫通軸）。若以 RC = 470 mm 評估 55T 皮帶改裝，122T 皮帶太短（短 14.4–22.1 mm），須改用 Gates 125T（1,375 mm）：55T/22T 名義 RC = 472.2 mm（+2.2 mm）、55T/24T 現貨 = 467.1 mm（-2.9 mm）、55T/25T = 464.5 mm（-5.5 mm）；且因全避震壓縮時 RC 會動態變化，須搭配全避震專用皮帶張力輪並確認後三角開口。'
+          text: 'Amflow TL Carbon 官方全尺碼後下叉長為 470 mm（Avinox M2 110/125 Nm、全避震 190×45 mm）；若針對 RC = 470 mm 評估 55T 皮帶，須改用 Gates 125T（55T/22T = 472.2 mm、55T/24T = 467.1 mm、55T/25T = 464.5 mm）並搭全避震張力輪。其餘 Amflow 市售 E-MTB（PL / PX / PR）皆為純鏈條車架，請勿混用皮帶車架參數；Amflow 原廠唯一量產皮帶車為 UE Carbon Pro（RC 427 mm / Gates CDX 111T）。'
         }
       ]
     }

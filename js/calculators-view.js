@@ -388,9 +388,6 @@ window.BIKE_GUIDE_VIEWS.calculators = (function () {
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;">
               <button type="button" class="cat-pill" data-belt-preset="55,22,24,470,225,706,rohloff,sliding">Amflow TL 實車 RC 470 (125T)</button>
-              <button type="button" class="cat-pill" data-belt-preset="55,22,25,456,220,722,rohloff,sliding">DJI Avinox 55T/22T+25T (122T)</button>
-              <button type="button" class="cat-pill" data-belt-preset="55,25,0,448,220,722,rohloff,horizontal">Avinox 55T/25T 水平勾爪</button>
-              <button type="button" class="cat-pill" data-belt-preset="55,24,22,450,220,744,rohloff,sliding">Avinox 現貨 55T/24T+22T</button>
               <button type="button" class="cat-pill" data-belt-preset="50,22,0,450,185,722,enviolo,sliding">Bosch CX E-Trekking 50T/22T</button>
               <button type="button" class="cat-pill" data-belt-preset="46,22,0,430,110,698,singlespeed,horizontal">Urban 單速 46T/22T 水平勾爪</button>
             </div>
