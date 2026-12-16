@@ -499,10 +499,14 @@ window.BIKE_GUIDE_VIEWS.ebike = (function () {
       <div class="stack-md">
         <!-- Quick Jump Pills -->
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="#eb-sec-configurator" class="icon-btn" style="text-decoration:none;border-color:var(--accent-primary);color:var(--accent-primary);font-weight:700;">★ 防呆選擇矩陣（即時有線/無線示意圖）</a>
           <a href="#eb-sec-tiers" class="icon-btn" style="text-decoration:none;">① 品牌高低階與用途排序</a>
-          <a href="#eb-sec-cables" class="icon-btn" style="text-decoration:none;">② Display / Remote / Connect Cable Map</a>
+          <a href="#eb-sec-cables" class="icon-btn" style="text-decoration:none;">② Cable Map 完整架構與色碼</a>
           <a href="#eb-sec-compare" class="icon-btn" style="text-decoration:none;">③ 主力電機卡片與並排比較</a>
         </div>
+
+        <!-- Section 0: Interactive Foolproof Configurator -->
+        <section id="eb-sec-configurator"></section>
 
         <!-- Section 1: Brand Tier Hierarchy -->
         <section id="eb-sec-tiers">
@@ -548,6 +552,10 @@ window.BIKE_GUIDE_VIEWS.ebike = (function () {
         </section>
       </div>
     `;
+
+    if (window.BIKE_GUIDE_EBIKE_CFG) {
+      window.BIKE_GUIDE_EBIKE_CFG.render(container.querySelector('#eb-sec-configurator'));
+    }
 
     container.querySelectorAll('[data-tier-brand]').forEach(btn => {
       btn.addEventListener('click', () => {

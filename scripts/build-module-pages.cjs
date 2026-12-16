@@ -8,7 +8,7 @@ const marketData = require('../js/market-data-files.js');
 const modules = {
   geometry: ['geometry', '車架幾何互動圖解', ['data/geometry.js', 'js/geometry-view.js']],
   drivetrain: ['drivetrain', '變速器匹配 Map', ['data/drivetrain.js', ...docs, 'js/drivetrain-view.js']],
-  ebike: ['ebike', 'E-Bike 電機規格庫', ['data/ebike.js', 'js/ebike-view.js']],
+  ebike: ['ebike', 'E-Bike 電機規格庫', ['data/ebike.js', 'js/ebike-configurator.js', 'js/ebike-view.js']],
   driveSystems: ['drive-systems', '皮帶 vs. 鏈條驅動', ['data/drive-systems.js', ...docs, 'js/drive-view.js']],
   standards: ['standards', '車架介面標準速查', ['data/standards.js', ...docs, 'js/standards-view.js']],
   calculators: ['calculators', '工程試算小工具', ['js/calculators-view.js']],
