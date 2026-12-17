@@ -228,6 +228,9 @@ window.BIKE_GUIDE_VIEWS.driveSystems = (function () {
       </div>
 
       <div class="stack-md">
+        <!-- 3D Drivetrain & Multi-Speed Clearance Envelope CAD Generator (.STP / .STL) -->
+        <div id="drive-cad-mount"></div>
+
         <!-- Interactive Chainline / Beltline Cross-Section -->
         <div class="surface chainline-viz">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
@@ -382,6 +385,10 @@ window.BIKE_GUIDE_VIEWS.driveSystems = (function () {
         ${window.BIKE_GUIDE_VIEWS.techDocs ? window.BIKE_GUIDE_VIEWS.techDocs.buildInlineSection('driveSystems', 'Gates Carbon Drive 原廠技術手冊圖解 (張力行程 / 勾爪 / Snubber / E-Bike / 剛性與公差)') : ''}
       </div>
     `;
+
+    if (window.BIKE_GUIDE_DRIVETRAIN_CAD) {
+      window.BIKE_GUIDE_DRIVETRAIN_CAD.render(container.querySelector('#drive-cad-mount'));
+    }
 
     if (window.BIKE_GUIDE_VIEWS.techDocs) {
       window.BIKE_GUIDE_VIEWS.techDocs.initLightboxEvents();
