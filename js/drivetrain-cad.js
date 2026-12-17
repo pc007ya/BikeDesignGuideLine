@@ -103,36 +103,69 @@ window.BIKE_GUIDE_DRIVETRAIN_CAD = (function () {
     const zRearOut = zSmall + halfCh + latM;
     const zRearIn = zLarge - halfCh - latM;
 
-    // Upper chain swept wedge (8 vertices: Front [In/Out x Bot/Top], Rear [In/Out x Bot/Top])
-    // Note: outboard side follows smaller cog/outer ring; inboard side follows larger cog/inner ring!
-    const upperEnv = {
-      fInBot:  [0, minRing.rp - 4, zFrontIn],
-      fInTop:  [0, maxRing.rp + upS, zFrontIn],
-      fOutBot: [0, minRing.rp - 4, zFrontOut],
-      fOutTop: [0, maxRing.rp + upS, zFrontOut],
-      rInBot:  [-rcX, bbDrop + smallCog.rp - 4, zRearIn],
-      rInTop:  [-rcX, bbDrop + largeCog.rp + upS, zRearIn],
-      rOutBot: [-rcX, bbDrop + smallCog.rp - 4, zRearOut],
-      rOutTop: [-rcX, bbDrop + smallCog.rp + upS, zRearOut]
-    };
+    // Exact 6-point cross-sections for multi-speed swept clearance envelopes:
+    // Gives FULL chain width (chainW + 2*latM) at BOTH largest cog (52T) and smallest cog (10T),
+    // eliminating the zero-width knife edge on the largest cog while hugging the cassette cone!
+    const wHalf = halfCh + latM;
+    const zL_in = zLarge - wHalf, zL_out = Math.min(zSmall + wHalf, zLarge + wHalf);
+    const zS_in = Math.max(zLarge - wHalf, zSmall - wHalf), zS_out = zSmall + wHalf;
+    const zF_mid = (zFrontIn + zFrontOut) / 2;
 
-    const lowerEnv = {
-      fInBot:  [0, -maxRing.rp - loS, zFrontIn],
-      fInTop:  [0, -minRing.rp + 4, zFrontIn],
-      fOutBot: [0, -maxRing.rp - loS, zFrontOut],
-      fOutTop: [0, -minRing.rp + 4, zFrontOut],
-      rInBot:  [-rcX, bbDrop - largeCog.rp - loS, zRearIn],
-      rInTop:  [-rcX, bbDrop - smallCog.rp + 4, zRearIn],
-      rOutBot: [-rcX, bbDrop - smallCog.rp - loS, zRearOut],
-      rOutTop: [-rcX, bbDrop - smallCog.rp + 4, zRearOut]
-    };
+    const upperPolyFront = [
+      [0, minRing.rp - 4, zFrontIn],
+      [0, maxRing.rp + upS, zFrontIn],
+      [0, maxRing.rp + upS, zF_mid],
+      [0, maxRing.rp + upS, zFrontOut],
+      [0, minRing.rp - 4, zFrontOut],
+      [0, minRing.rp - 4, zF_mid]
+    ];
+    const upperPolyRear = nCogs > 1 ? [
+      [-rcX, bbDrop + largeCog.rp - 4, zL_in],
+      [-rcX, bbDrop + largeCog.rp + upS, zL_in],
+      [-rcX, bbDrop + largeCog.rp + upS, zL_out],
+      [-rcX, bbDrop + smallCog.rp + upS, zS_out],
+      [-rcX, bbDrop + smallCog.rp - 4, zS_out],
+      [-rcX, bbDrop + smallCog.rp - 4, zS_in]
+    ] : [
+      [-rcX, bbDrop + smallCog.rp - 4, zRearIn],
+      [-rcX, bbDrop + smallCog.rp + upS, zRearIn],
+      [-rcX, bbDrop + smallCog.rp + upS, (zRearIn + zRearOut) / 2],
+      [-rcX, bbDrop + smallCog.rp + upS, zRearOut],
+      [-rcX, bbDrop + smallCog.rp - 4, zRearOut],
+      [-rcX, bbDrop + smallCog.rp - 4, (zRearIn + zRearOut) / 2]
+    ];
+
+    const lowerPolyFront = [
+      [0, -maxRing.rp - loS, zFrontIn],
+      [0, -minRing.rp + 4, zFrontIn],
+      [0, -minRing.rp + 4, zF_mid],
+      [0, -minRing.rp + 4, zFrontOut],
+      [0, -maxRing.rp - loS, zFrontOut],
+      [0, -maxRing.rp - loS, zF_mid]
+    ];
+    const lowerPolyRear = nCogs > 1 ? [
+      [-rcX, bbDrop - largeCog.rp - loS, zL_in],
+      [-rcX, bbDrop - largeCog.rp + 4, zL_in],
+      [-rcX, bbDrop - smallCog.rp + 4, zS_in],
+      [-rcX, bbDrop - smallCog.rp + 4, zS_out],
+      [-rcX, bbDrop - smallCog.rp - loS, zS_out],
+      [-rcX, bbDrop - largeCog.rp - loS, zL_out]
+    ] : [
+      [-rcX, bbDrop - smallCog.rp - loS, zRearIn],
+      [-rcX, bbDrop - smallCog.rp + 4, zRearIn],
+      [-rcX, bbDrop - smallCog.rp + 4, (zRearIn + zRearOut) / 2],
+      [-rcX, bbDrop - smallCog.rp + 4, zRearOut],
+      [-rcX, bbDrop - smallCog.rp - loS, zRearOut],
+      [-rcX, bbDrop - smallCog.rp - loS, (zRearIn + zRearOut) / 2]
+    ];
 
     return {
       sp, rc, rcX, bbDrop, rearPos, zLock,
       rings, cogs, zSmall, zLarge, casCenterZ,
       angIn, angOut, halfCh, latM, radM, upS, loS,
       zFrontIn, zFrontOut, zRearIn, zRearOut,
-      upperEnv, lowerEnv
+      upperEnv: { front: upperPolyFront, rear: upperPolyRear },
+      lowerEnv: { front: lowerPolyFront, rear: lowerPolyRear }
     };
   }
 
@@ -179,28 +212,39 @@ window.BIKE_GUIDE_DRIVETRAIN_CAD = (function () {
     return { name, verts, tris: ensureOutwardMesh(verts, tris), color, alpha };
   }
 
-  function makeHexSolid(name, h, color, alpha) {
-    // 8 corners: 0:fInBot, 1:fOutBot, 2:fOutTop, 3:fInTop, 4:rInBot, 5:rOutBot, 6:rOutTop, 7:rInTop
-    const verts = [h.fInBot, h.fOutBot, h.fOutTop, h.fInTop, h.rInBot, h.rOutBot, h.rOutTop, h.rInTop];
-    // Strictly outward-pointing right-hand winding for (+X front, +Y top, +Z out)
-    const quads = [
-      [0, 3, 2, 1], // Front (+X)
-      [5, 6, 7, 4], // Rear (-X)
-      [3, 7, 6, 2], // Top (+Y)
-      [4, 0, 1, 5], // Bottom (-Y)
-      [1, 2, 6, 5], // Outboard (+Z)
-      [4, 7, 3, 0]  // Inboard (-Z)
+  // Loft a watertight closed solid between two N-vertex convex polygons (front at +X, rear at -X)
+  // Caps fan from each polygon's interior centroid so collinear edges never create zero-area triangles.
+  function makeLoftSolid(name, frontPts, rearPts, color, alpha) {
+    const n = frontPts.length;
+    const avg = pts => [
+      pts.reduce((s, p) => s + p[0], 0) / pts.length,
+      pts.reduce((s, p) => s + p[1], 0) / pts.length,
+      pts.reduce((s, p) => s + p[2], 0) / pts.length
     ];
+    const cF = 2 * n, cR = 2 * n + 1;
+    const verts = [...frontPts, ...rearPts, avg(frontPts), avg(rearPts)];
     const tris = [];
-    for (const [a, b, c, d] of quads) {
-      tris.push([a, b, c], [a, c, d]);
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      // Front cap
+      tris.push([cF, i, j]);
+      // Rear cap (reversed winding)
+      tris.push([cR, n + j, n + i]);
+      // Side walls
+      tris.push([i, n + i, n + j]);
+      tris.push([i, n + j, j]);
     }
     return { name, verts, tris: ensureOutwardMesh(verts, tris), color, alpha };
   }
 
+  function makeHexSolid(name, h, color, alpha) {
+    const front = [h.fInBot, h.fInTop, h.fOutTop, h.fOutBot];
+    const rear = [h.rInBot, h.rInTop, h.rOutTop, h.rOutBot];
+    return makeLoftSolid(name, front, rear, color, alpha);
+  }
+
   function makeChainRunSolid(name, x0, y0, z0, x1, y1, z1, hThick, wThick, color, alpha) {
     const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1;
-    // Ensure (nx, ny) points strictly upward (+Y) so Top is above Bot
     let nx = -dy / len * (hThick / 2), ny = dx / len * (hThick / 2);
     if (ny < 0) { nx = -nx; ny = -ny; }
     const hz = wThick / 2;
@@ -248,9 +292,9 @@ window.BIKE_GUIDE_DRIVETRAIN_CAD = (function () {
     });
 
     if (isClr) {
-      // Full 3D Multi-Speed Chain Spatial Clearance Envelopes (Upper & Lower)
-      solids.push(makeHexSolid('Chain_Upper_Clearance_Envelope', m.upperEnv, '#ef4444', 0.36));
-      solids.push(makeHexSolid('Chain_Lower_Clearance_Envelope', m.lowerEnv, '#ec4899', 0.32));
+      // Full 3D Multi-Speed Chain Spatial Clearance Envelopes (Upper & Lower, full width at largest cog!)
+      solids.push(makeLoftSolid('Chain_Upper_Clearance_Envelope', m.upperEnv.front, m.upperEnv.rear, '#ef4444', 0.36));
+      solids.push(makeLoftSolid('Chain_Lower_Clearance_Envelope', m.lowerEnv.front, m.lowerEnv.rear, '#ec4899', 0.32));
     } else {
       // Assembly preview: show extreme Outer-Gear & Inner-Gear chain runs
       const rOut = m.rings[0], rIn = m.rings[m.rings.length - 1];
@@ -519,16 +563,17 @@ window.BIKE_GUIDE_DRIVETRAIN_CAD = (function () {
 
     // Draw crisp wireframe outline of the Clearance Envelope when in clearance mode
     if (state.viewMode === 'clearance') {
-      const drawBoxWire = (h, col) => {
-        const edges = [
-          [h.fInBot, h.fOutBot], [h.fOutBot, h.fOutTop], [h.fOutTop, h.fInTop], [h.fInTop, h.fInBot],
-          [h.rInBot, h.rOutBot], [h.rOutBot, h.rOutTop], [h.rOutTop, h.rInTop], [h.rInTop, h.rInBot],
-          [h.fInBot, h.rInBot], [h.fOutBot, h.rOutBot], [h.fOutTop, h.rOutTop], [h.fInTop, h.rInTop]
-        ];
-        edges.forEach(([a, b]) => drawSeg(a, b, col, 1.5, null));
+      const drawLoftWire = (env, col) => {
+        const n = env.front.length;
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n;
+          drawSeg(env.front[i], env.front[j], col, 1.5, null);
+          drawSeg(env.rear[i], env.rear[j], col, 1.5, null);
+          drawSeg(env.front[i], env.rear[i], col, 1.5, null);
+        }
       };
-      drawBoxWire(m.upperEnv, '#f87171');
-      drawBoxWire(m.lowerEnv, '#f472b6');
+      drawLoftWire(m.upperEnv, '#f87171');
+      drawLoftWire(m.lowerEnv, '#f472b6');
     }
 
     // Labels in 3D space
