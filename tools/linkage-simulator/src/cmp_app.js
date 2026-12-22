@@ -168,10 +168,10 @@ $('cplay').addEventListener('click', () => {
   ctimer = setInterval(() => { ct += dir; if (ct >= 100) { ct = 100; dir = -1 } if (ct <= 0) { ct = 0; dir = 1 } $('ct').value = ct; drawBoth(); }, 40);
 });
 function route() {
-  const t = { '#library': 'library', '#compare': 'compare', '#guide': 'guide', '#reverse': 'reverse' }[location.hash] || 'sim';
-  ['sim', 'library', 'compare', 'guide', 'reverse'].forEach(v => $('view-' + v).hidden = t !== v);
+  const t = { '#pro': 'pro', '#library': 'library', '#compare': 'compare', '#guide': 'guide', '#reverse': 'reverse' }[location.hash] || 'sim';
+  ['sim', 'pro', 'library', 'compare', 'guide', 'reverse'].forEach(v => $('view-' + v).hidden = t !== v);
   document.querySelectorAll('[data-tab]').forEach(a => a.dataset.tab === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  if (t === 'library') requestAnimationFrame(() => window.__libRender && window.__libRender()); else if (t === 'compare') requestAnimationFrame(render); else if (t === 'guide') requestAnimationFrame(() => window.__wizRender && window.__wizRender()); else if (t === 'reverse') requestAnimationFrame(() => window.__revRender && window.__revRender()); else window.dispatchEvent(new Event('resize'));
+  if (t === 'pro') requestAnimationFrame(() => window.__proRender && window.__proRender()); else if (t === 'library') requestAnimationFrame(() => window.__libRender && window.__libRender()); else if (t === 'compare') requestAnimationFrame(render); else if (t === 'guide') requestAnimationFrame(() => window.__wizRender && window.__wizRender()); else if (t === 'reverse') requestAnimationFrame(() => window.__revRender && window.__revRender()); else window.dispatchEvent(new Event('resize'));
 }
 window.addEventListener('hashchange', route);
 const ro2 = new ResizeObserver(() => render()); ['k1', 'k2', 'k3', 'gk', 'ok'].forEach(i => ro2.observe($(i)));
