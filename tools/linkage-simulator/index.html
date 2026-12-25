@@ -53,7 +53,8 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .tabs a{flex:none;padding:12px 16px;min-height:44px;text-decoration:none;color:var(--mut);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
 .tabs a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
 </style>
-<nav class="tabs"><a href="#sim" data-tab="sim">連桿模擬</a><a href="#pro" data-tab="pro">全套運動學報告（12 頁＋照片拆件）</a><a href="#library" data-tab="library">機構圖鑑（6 大懸吊）</a><a href="#compare" data-tab="compare">競品分析：Orbea Wild LT</a><a href="#guide" data-tab="guide">指引式連桿分析</a><a href="#reverse" data-tab="reverse">逆向分析</a></nav>
+<nav class="tabs"><a href="#sim" data-tab="sim">連桿模擬</a><a href="#demo11" data-tab="demo11">DEMO 11 實照動態 (12 頁 R07)</a><a href="#pro" data-tab="pro">全套運動學報告（12 頁＋照片拆件）</a><a href="#library" data-tab="library">機構圖鑑（6 大懸吊）</a><a href="#compare" data-tab="compare">競品分析：Orbea Wild LT</a><a href="#guide" data-tab="guide">指引式連桿分析</a><a href="#reverse" data-tab="reverse">逆向分析</a></nav>
+<div id="view-demo11" hidden><section class="band" style="padding-top:10px"><div class="wrap"><div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="mut">Specialized DEMO 11 原廠照片拆件 12 頁動態分析（R07 完整版）</span><a href="demo11-r07.html" target="_blank" rel="noopener" style="font-size:13px;font-weight:700;color:#0f766e;text-decoration:none">↗ 新分頁全螢幕開啟</a></div><iframe id="demo11-frame" data-src="demo11-r07.html" title="DEMO 11 R07 實照運動學分析" style="width:100%;height:1260px;border:1px solid var(--rule);border-radius:12px;background:#fff;display:block"></iframe></div></section></div>
 <div id="view-pro" hidden></div>
 <div id="view-library" hidden></div>
 <div id="view-sim">
@@ -3991,10 +3992,11 @@ $('cplay').addEventListener('click', () => {
   ctimer = setInterval(() => { ct += dir; if (ct >= 100) { ct = 100; dir = -1 } if (ct <= 0) { ct = 0; dir = 1 } $('ct').value = ct; drawBoth(); }, 40);
 });
 function route() {
-  const t = { '#pro': 'pro', '#library': 'library', '#compare': 'compare', '#guide': 'guide', '#reverse': 'reverse' }[location.hash] || 'sim';
-  ['sim', 'pro', 'library', 'compare', 'guide', 'reverse'].forEach(v => $('view-' + v).hidden = t !== v);
+  const t = { '#demo11': 'demo11', '#pro': 'pro', '#library': 'library', '#compare': 'compare', '#guide': 'guide', '#reverse': 'reverse' }[location.hash] || 'sim';
+  ['sim', 'demo11', 'pro', 'library', 'compare', 'guide', 'reverse'].forEach(v => $('view-' + v).hidden = t !== v);
   document.querySelectorAll('[data-tab]').forEach(a => a.dataset.tab === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  if (t === 'pro') requestAnimationFrame(() => window.__proRender && window.__proRender()); else if (t === 'library') requestAnimationFrame(() => window.__libRender && window.__libRender()); else if (t === 'compare') requestAnimationFrame(render); else if (t === 'guide') requestAnimationFrame(() => window.__wizRender && window.__wizRender()); else if (t === 'reverse') requestAnimationFrame(() => window.__revRender && window.__revRender()); else window.dispatchEvent(new Event('resize'));
+  if (t === 'demo11') { const fr = $('demo11-frame'); if (fr && !fr.getAttribute('src')) fr.setAttribute('src', fr.dataset.src); }
+  else if (t === 'pro') requestAnimationFrame(() => window.__proRender && window.__proRender()); else if (t === 'library') requestAnimationFrame(() => window.__libRender && window.__libRender()); else if (t === 'compare') requestAnimationFrame(render); else if (t === 'guide') requestAnimationFrame(() => window.__wizRender && window.__wizRender()); else if (t === 'reverse') requestAnimationFrame(() => window.__revRender && window.__revRender()); else window.dispatchEvent(new Event('resize'));
 }
 window.addEventListener('hashchange', route);
 const ro2 = new ResizeObserver(() => render()); ['k1', 'k2', 'k3', 'gk', 'ok'].forEach(i => ro2.observe($(i)));
