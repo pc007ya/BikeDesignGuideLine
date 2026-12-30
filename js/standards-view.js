@@ -80,12 +80,18 @@ window.BIKE_GUIDE_VIEWS.standards = (function () {
         </div>
 
         ${window.BIKE_GUIDE_VIEWS.techDocs ? window.BIKE_GUIDE_VIEWS.techDocs.buildInlineSection('standards', 'SRAM 原廠 Frame Fit 工程藍圖截圖 (UDH / T-Type 間隙 / T47 五通 / Flat Mount 碟煞)') : ''}
+
+        ${window.BIKE_GUIDE_TIRE_CAD ? window.BIKE_GUIDE_TIRE_CAD.buildHTML() : ''}
       </div>
     `;
 
     if (window.BIKE_GUIDE_VIEWS.techDocs) {
       window.BIKE_GUIDE_VIEWS.techDocs.initLightboxEvents();
       window.BIKE_GUIDE_VIEWS.techDocs.bindDocCards(container);
+    }
+
+    if (window.BIKE_GUIDE_TIRE_CAD) {
+      window.BIKE_GUIDE_TIRE_CAD.mount(container);
     }
 
     container.querySelectorAll('[data-std-tab]').forEach(btn => {
