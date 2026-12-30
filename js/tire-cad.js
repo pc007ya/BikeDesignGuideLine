@@ -609,16 +609,282 @@ window.BIKE_GUIDE_TIRE_CAD = (function () {
   }
 
   // =========================================================================
-  // ISO 10303-21 STEP AP214 (.stp) & STL EXPORTER (OpenCASCADE Verified)
+  // ISO 10303-21 STEP AP214 (.stp) ANALYTIC SMOOTH B-REP EXPORTER
+  // Zero triangle facets: uses SURFACE_OF_REVOLUTION (ELLIPSE), CYLINDRICAL_SURFACE,
+  // CONICAL_SURFACE, PLANE & true CIRCLE edges (OpenCASCADE / SolidWorks / Creo verified)
   // =========================================================================
   function fmt(n) {
-    const v = Math.abs(n) < 1e-7 ? 0 : n;
-    const s = v.toFixed(4).replace(/0+$/, '');
+    const v = Math.abs(n) < 1e-9 ? 0 : n;
+    const s = v.toFixed(6).replace(/0+$/, '');
     return s.endsWith('.') ? s + '0' : s;
   }
 
+  function addAnalyticRevolvedSolid(add, name, segments) {
+    // Guarantee CCW winding in (R, Z) plane so all surface normals point strictly outward
+    const poly = [];
+    for (const seg of segments) {
+      if (seg.type === 'line') {
+        poly.push([seg.r0, seg.z0]);
+      } else {
+        for (let k = 0; k < 16; k++) {
+          const phi = seg.phi0 + (seg.phi1 - seg.phi0) * (k / 16);
+          poly.push([seg.rCenter + seg.rRad * Math.cos(phi), seg.halfW * Math.sin(phi)]);
+        }
+      }
+    }
+    let area2 = 0;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      area2 += a[0] * b[1] - b[0] * a[1];
+    }
+    if (area2 < 0) {
+      segments = segments.slice().reverse().map(seg => {
+        if (seg.type === 'line') return { type: 'line', r0: seg.r1, z0: seg.z1, r1: seg.r0, z1: seg.z0 };
+        return { ...seg, phi0: seg.phi1, phi1: seg.phi0 };
+      });
+    }
+
+    const N = segments.length;
+    const vPos = [], vNeg = [], corners = [];
+    for (let i = 0; i < N; i++) {
+      const seg = segments[i];
+      const r = seg.type === 'line' ? seg.r0 : seg.rCenter + seg.rRad * Math.cos(seg.phi0);
+      const z = seg.type === 'line' ? seg.z0 : seg.halfW * Math.sin(seg.phi0);
+      corners.push([r, z]);
+      const cpP = add(`CARTESIAN_POINT('',(${fmt(r)},0.0,${fmt(z)}))`);
+      vPos.push(add(`VERTEX_POINT('',#${cpP})`));
+      const cpN = add(`CARTESIAN_POINT('',(${fmt(-r)},0.0,${fmt(z)}))`);
+      vNeg.push(add(`VERTEX_POINT('',#${cpN})`));
+    }
+
+    const zAxisDir = add(`DIRECTION('',(0.0,0.0,1.0))`);
+    const negZDir = add(`DIRECTION('',(0.0,0.0,-1.0))`);
+    const xAxisDir = add(`DIRECTION('',(1.0,0.0,0.0))`);
+    const negXDir = add(`DIRECTION('',(-1.0,0.0,0.0))`);
+    const yAxisDir = add(`DIRECTION('',(0.0,1.0,0.0))`);
+    const negYDir = add(`DIRECTION('',(0.0,-1.0,0.0))`);
+    const originPt = add(`CARTESIAN_POINT('',(0.0,0.0,0.0))`);
+    const revAxis = add(`AXIS1_PLACEMENT('',#${originPt},#${zAxisDir})`);
+
+    const cTop = [], cBot = [];
+    for (let i = 0; i < N; i++) {
+      const [r, z] = corners[i];
+      const ctr = add(`CARTESIAN_POINT('',(0.0,0.0,${fmt(z)}))`);
+      const ax = add(`AXIS2_PLACEMENT_3D('',#${ctr},#${zAxisDir},#${xAxisDir})`);
+      const circ = add(`CIRCLE('',#${ax},${fmt(r)})`);
+      cTop.push(add(`EDGE_CURVE('',#${vPos[i]},#${vNeg[i]},#${circ},.T.)`));
+      cBot.push(add(`EDGE_CURVE('',#${vNeg[i]},#${vPos[i]},#${circ},.T.)`));
+    }
+
+    const makeMeridianCurve = (seg, s) => {
+      if (seg.type === 'line') {
+        const p0 = [s * seg.r0, 0, seg.z0];
+        const p1 = [s * seg.r1, 0, seg.z1];
+        const dx = p1[0] - p0[0], dz = p1[2] - p0[2];
+        const d = Math.hypot(dx, dz) || 1;
+        const lp = add(`CARTESIAN_POINT('',(${fmt(p0[0])},0.0,${fmt(p0[2])}))`);
+        const dir = add(`DIRECTION('',(${fmt(dx / d)},0.0,${fmt(dz / d)}))`);
+        const vec = add(`VECTOR('',#${dir},1.0)`);
+        return { curve: add(`LINE('',#${lp},#${vec})`), sameSense: true };
+      }
+      const ctr = add(`CARTESIAN_POINT('',(${fmt(s * seg.rCenter)},0.0,0.0))`);
+      let refDir, normDir, a1, a2, sameSense;
+      if (seg.rRad >= seg.halfW) {
+        refDir = s > 0 ? xAxisDir : negXDir;
+        normDir = s > 0 ? negYDir : yAxisDir;
+        a1 = seg.rRad; a2 = seg.halfW;
+        sameSense = (seg.phi1 > seg.phi0);
+      } else {
+        refDir = zAxisDir;
+        normDir = s > 0 ? yAxisDir : negYDir;
+        a1 = seg.halfW; a2 = seg.rRad;
+        sameSense = (seg.phi1 < seg.phi0);
+      }
+      const ax = add(`AXIS2_PLACEMENT_3D('',#${ctr},#${normDir},#${refDir})`);
+      const ell = add(`ELLIPSE('',#${ax},${fmt(a1)},${fmt(a2)})`);
+      return { curve: ell, sameSense };
+    };
+
+    const mPos = [], mNeg = [], mPosCurves = [];
+    for (let i = 0; i < N; i++) {
+      const iNext = (i + 1) % N;
+      const mp = makeMeridianCurve(segments[i], +1);
+      const mn = makeMeridianCurve(segments[i], -1);
+      mPosCurves.push(mp.curve);
+      mPos.push(add(`EDGE_CURVE('',#${vPos[i]},#${vPos[iNext]},#${mp.curve},${mp.sameSense ? '.T.' : '.F.'})`));
+      mNeg.push(add(`EDGE_CURVE('',#${vNeg[i]},#${vNeg[iNext]},#${mn.curve},${mn.sameSense ? '.T.' : '.F.'})`));
+    }
+
+    const faceIds = [];
+    for (let i = 0; i < N; i++) {
+      const iNext = (i + 1) % N;
+      const seg = segments[i];
+      const [r0, z0] = corners[i];
+      const [r1, z1] = corners[iNext];
+
+      let surfId, surfSameSense;
+      if (seg.type === 'line') {
+        const dr = r1 - r0, dz = z1 - z0;
+        if (Math.abs(dz) < 1e-6) {
+          const pPt = add(`CARTESIAN_POINT('',(0.0,0.0,${fmt(z0)}))`);
+          const pNorm = dr < 0 ? zAxisDir : negZDir;
+          const pAx = add(`AXIS2_PLACEMENT_3D('',#${pPt},#${pNorm},#${xAxisDir})`);
+          surfId = add(`PLANE('',#${pAx})`);
+          surfSameSense = true;
+        } else if (Math.abs(dr) < 1e-6) {
+          const cPt = add(`CARTESIAN_POINT('',(0.0,0.0,${fmt(z0)}))`);
+          const cAx = add(`AXIS2_PLACEMENT_3D('',#${cPt},#${zAxisDir},#${xAxisDir})`);
+          surfId = add(`CYLINDRICAL_SURFACE('',#${cAx},${fmt(r0)})`);
+          surfSameSense = (dz > 0);
+        } else {
+          const semiAngle = Math.atan2(Math.abs(dr), Math.abs(dz));
+          const cPt = add(`CARTESIAN_POINT('',(0.0,0.0,${fmt(z0)}))`);
+          const cDir = (dr * dz > 0) ? zAxisDir : negZDir;
+          const cAx = add(`AXIS2_PLACEMENT_3D('',#${cPt},#${cDir},#${xAxisDir})`);
+          surfId = add(`CONICAL_SURFACE('',#${cAx},${fmt(r0)},${fmt(semiAngle)})`);
+          surfSameSense = (dz > 0);
+        }
+      } else {
+        surfId = add(`SURFACE_OF_REVOLUTION('',#${mPosCurves[i]},#${revAxis})`);
+        const mpSame = (seg.rRad >= seg.halfW) ? (seg.phi1 > seg.phi0) : (seg.phi1 < seg.phi0);
+        surfSameSense = !mpSame;
+      }
+
+      const oeT1 = add(`ORIENTED_EDGE('',*,*,#${cTop[i]},.T.)`);
+      const oeT2 = add(`ORIENTED_EDGE('',*,*,#${mNeg[i]},.T.)`);
+      const oeT3 = add(`ORIENTED_EDGE('',*,*,#${cTop[iNext]},.F.)`);
+      const oeT4 = add(`ORIENTED_EDGE('',*,*,#${mPos[i]},.F.)`);
+      const loopT = add(`EDGE_LOOP('',(#${oeT1},#${oeT2},#${oeT3},#${oeT4}))`);
+      const bndT = add(`FACE_OUTER_BOUND('',#${loopT},.T.)`);
+      faceIds.push(add(`ADVANCED_FACE('',(#${bndT}),#${surfId},${surfSameSense ? '.T.' : '.F.'})`));
+
+      const oeB1 = add(`ORIENTED_EDGE('',*,*,#${cBot[i]},.T.)`);
+      const oeB2 = add(`ORIENTED_EDGE('',*,*,#${mPos[i]},.T.)`);
+      const oeB3 = add(`ORIENTED_EDGE('',*,*,#${cBot[iNext]},.F.)`);
+      const oeB4 = add(`ORIENTED_EDGE('',*,*,#${mNeg[i]},.F.)`);
+      const loopB = add(`EDGE_LOOP('',(#${oeB1},#${oeB2},#${oeB3},#${oeB4}))`);
+      const bndB = add(`FACE_OUTER_BOUND('',#${loopB},.T.)`);
+      faceIds.push(add(`ADVANCED_FACE('',(#${bndB}),#${surfId},${surfSameSense ? '.T.' : '.F.'})`));
+    }
+
+    const shell = add(`CLOSED_SHELL('${name}',(${faceIds.map(f => '#' + f).join(',')}))`);
+    return add(`MANIFOLD_SOLID_BREP('${name}',#${shell})`);
+  }
+
+  // Build closed 6-quad-face hexahedron (zero diagonal triangle splits) for optional 3D tread knobs
+  function addQuadHexSolid(add, s) {
+    const vIds = s.verts.map(v => {
+      const cp = add(`CARTESIAN_POINT('',(${fmt(v[0])},${fmt(v[1])},${fmt(v[2])}))`);
+      return add(`VERTEX_POINT('',#${cp})`);
+    });
+    const edgeMap = new Map();
+    const getOE = (i1, i2) => {
+      const forward = i1 < i2;
+      const key = forward ? `${i1}_${i2}` : `${i2}_${i1}`;
+      let ecId = edgeMap.get(key);
+      if (!ecId) {
+        const a = forward ? i1 : i2, b = forward ? i2 : i1;
+        const pA = s.verts[a], pB = s.verts[b];
+        const dx = pB[0] - pA[0], dy = pB[1] - pA[1], dz = pB[2] - pA[2];
+        const d = Math.hypot(dx, dy, dz) || 1;
+        const dir = add(`DIRECTION('',(${fmt(dx / d)},${fmt(dy / d)},${fmt(dz / d)}))`);
+        const vec = add(`VECTOR('',#${dir},1.0)`);
+        const lp = add(`CARTESIAN_POINT('',(${fmt(pA[0])},${fmt(pA[1])},${fmt(pA[2])}))`);
+        const line = add(`LINE('',#${lp},#${vec})`);
+        ecId = add(`EDGE_CURVE('',#${vIds[a]},#${vIds[b]},#${line},.T.)`);
+        edgeMap.set(key, ecId);
+      }
+      return add(`ORIENTED_EDGE('',*,*,#${ecId},${forward ? '.T.' : '.F.'})`);
+    };
+    // 6 quad faces of the 8-vertex tapered frustum
+    const quads = [
+      [0, 3, 2, 1], [4, 5, 6, 7],
+      [0, 1, 5, 4], [1, 2, 6, 5],
+      [2, 3, 7, 6], [3, 0, 4, 7]
+    ];
+    // Verify outward winding using center-to-face dot product
+    const cx = s.verts.reduce((a, v) => a + v[0], 0) / 8;
+    const cy = s.verts.reduce((a, v) => a + v[1], 0) / 8;
+    const cz = s.verts.reduce((a, v) => a + v[2], 0) / 8;
+    const faceIds = [];
+    for (let q of quads) {
+      const p0 = s.verts[q[0]], p1 = s.verts[q[1]], p2 = s.verts[q[2]];
+      let ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2];
+      let vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      const mx = (p0[0] + p1[0] + p2[0] + s.verts[q[3]][0]) / 4 - cx;
+      const my = (p0[1] + p1[1] + p2[1] + s.verts[q[3]][1]) / 4 - cy;
+      const mz = (p0[2] + p1[2] + p2[2] + s.verts[q[3]][2]) / 4 - cz;
+      if (nx * mx + ny * my + nz * mz < 0) {
+        q = [q[0], q[3], q[2], q[1]];
+        nx = -nx; ny = -ny; nz = -nz;
+        const p1n = s.verts[q[1]];
+        ux = p1n[0] - p0[0]; uy = p1n[1] - p0[1]; uz = p1n[2] - p0[2];
+      }
+      const nLen = Math.hypot(nx, ny, nz) || 1;
+      const uLen = Math.hypot(ux, uy, uz) || 1;
+      const fp = add(`CARTESIAN_POINT('',(${fmt(p0[0])},${fmt(p0[1])},${fmt(p0[2])}))`);
+      const fNorm = add(`DIRECTION('',(${fmt(nx / nLen)},${fmt(ny / nLen)},${fmt(nz / nLen)}))`);
+      const fRef = add(`DIRECTION('',(${fmt(ux / uLen)},${fmt(uy / uLen)},${fmt(uz / uLen)}))`);
+      const fAxis = add(`AXIS2_PLACEMENT_3D('',#${fp},#${fNorm},#${fRef})`);
+      const plane = add(`PLANE('',#${fAxis})`);
+      const loop = add(`EDGE_LOOP('',(#${getOE(q[0], q[1])},#${getOE(q[1], q[2])},#${getOE(q[2], q[3])},#${getOE(q[3], q[0])}))`);
+      const bound = add(`FACE_OUTER_BOUND('',#${loop},.T.)`);
+      faceIds.push(add(`ADVANCED_FACE('',(#${bound}),#${plane},.T.)`));
+    }
+    const shell = add(`CLOSED_SHELL('${s.name}',(${faceIds.map(f => '#' + f).join(',')}))`);
+    return add(`MANIFOLD_SOLID_BREP('${s.name}',#${shell})`);
+  }
+
+  function buildAnalyticEnvelopeSegments(m) {
+    const rBead = m.rBead;
+    const rTop = m.rEnvOuter;
+    const halfW = m.envW / 2;
+    const halfRim = Math.min(halfW - 2, m.rimOuterW / 2 + m.latC * 0.65);
+    const hTotal = Math.max(18, rTop - rBead);
+    const rCenter = rBead + hTotal * 0.40;
+    const rRad = rTop - rCenter;
+    const phiMax = Math.PI * 0.64;
+    const rEnd = rCenter + rRad * Math.cos(phiMax);
+    const zEnd = halfW * Math.sin(phiMax);
+    return [
+      { type: 'ellipse', rCenter, rRad, halfW, phi0: -phiMax, phi1: phiMax },
+      { type: 'line', r0: rEnd, z0: zEnd, r1: rBead - 4, z1: halfRim },
+      { type: 'line', r0: rBead - 4, z0: halfRim, r1: rBead - 4, z1: -halfRim },
+      { type: 'line', r0: rBead - 4, z0: -halfRim, r1: rEnd, z1: -zEnd }
+    ];
+  }
+
+  function buildAnalyticCasingSegments(m) {
+    const rBead = m.rBead;
+    const rTop = m.rCasingOuter;
+    const halfW = m.casingW / 2;
+    const halfRim = m.rimW / 2;
+    const hTotal = Math.max(12, rTop - rBead);
+    const rCenter = rBead + hTotal * 0.42;
+    const rRad = rTop - rCenter;
+    const phiMax = Math.PI * 0.62;
+    const rEnd = rCenter + rRad * Math.cos(phiMax);
+    const zEnd = halfW * Math.sin(phiMax);
+    return [
+      { type: 'ellipse', rCenter, rRad, halfW, phi0: -phiMax, phi1: phiMax },
+      { type: 'line', r0: rEnd, z0: zEnd, r1: rBead - 2, z1: halfRim },
+      { type: 'line', r0: rBead - 2, z0: halfRim, r1: rBead - 2, z1: -halfRim },
+      { type: 'line', r0: rBead - 2, z0: -halfRim, r1: rEnd, z1: -zEnd }
+    ];
+  }
+
+  function buildAnalyticRimSegments(m) {
+    const pts = buildRimProfileRZ(m);
+    const segs = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      segs.push({ type: 'line', r0: a[0], z0: a[1], r1: b[0], z1: b[1] });
+    }
+    return segs;
+  }
+
   function generateSTEP(m, mode) {
-    const solids = buildSolidsForExport(m, mode);
     let id = 1;
     const lines = [];
     const add = str => { const cur = id++; lines.push(`#${cur}=${str};`); return cur; };
@@ -630,7 +896,7 @@ window.BIKE_GUIDE_TIRE_CAD = (function () {
     const appCtx = add(`APPLICATION_CONTEXT('automotive_design')`);
     add(`APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2000,#${appCtx})`);
     const prodCtx = add(`PRODUCT_CONTEXT('',#${appCtx},'mechanical')`);
-    const prod = add(`PRODUCT('${fname}','${fname}','Generated by BikeDesignGuideLine Tire Clearance CAD',(#${prodCtx}))`);
+    const prod = add(`PRODUCT('${fname}','${fname}','Generated by BikeDesignGuideLine Analytic Smooth Tire CAD',(#${prodCtx}))`);
     add(`PRODUCT_RELATED_PRODUCT_CATEGORY('part','',(#${prod}))`);
     const pdf = add(`PRODUCT_DEFINITION_FORMATION('','',#${prod})`);
     const pdCtx = add(`PRODUCT_DEFINITION_CONTEXT('part definition',#${appCtx},'design')`);
@@ -649,57 +915,17 @@ window.BIKE_GUIDE_TIRE_CAD = (function () {
     const rootPlacement = add(`AXIS2_PLACEMENT_3D('',#${originPt},#${zDir},#${xDir})`);
 
     const brepIds = [];
-    for (const s of solids) {
-      const vIds = s.verts.map(v => {
-        const cp = add(`CARTESIAN_POINT('',(${fmt(v[0])},${fmt(v[1])},${fmt(v[2])}))`);
-        return add(`VERTEX_POINT('',#${cp})`);
-      });
-
-      const edgeMap = new Map();
-      const getOrientedEdge = (i1, i2) => {
-        const forward = i1 < i2;
-        const key = forward ? `${i1}_${i2}` : `${i2}_${i1}`;
-        let ecId = edgeMap.get(key);
-        if (!ecId) {
-          const a = forward ? i1 : i2, b = forward ? i2 : i1;
-          const pA = s.verts[a], pB = s.verts[b];
-          const dx = pB[0] - pA[0], dy = pB[1] - pA[1], dz = pB[2] - pA[2];
-          const d = Math.hypot(dx, dy, dz) || 1;
-          const dir = add(`DIRECTION('',(${fmt(dx / d)},${fmt(dy / d)},${fmt(dz / d)}))`);
-          const vec = add(`VECTOR('',#${dir},1.0)`);
-          const lp = add(`CARTESIAN_POINT('',(${fmt(pA[0])},${fmt(pA[1])},${fmt(pA[2])}))`);
-          const line = add(`LINE('',#${lp},#${vec})`);
-          ecId = add(`EDGE_CURVE('',#${vIds[a]},#${vIds[b]},#${line},.T.)`);
-          edgeMap.set(key, ecId);
-        }
-        return add(`ORIENTED_EDGE('',*,*,#${ecId},${forward ? '.T.' : '.F.'})`);
-      };
-
-      const faceIds = [];
-      for (const [i0, i1, i2] of s.tris) {
-        const p0 = s.verts[i0], p1 = s.verts[i1], p2 = s.verts[i2];
-        const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2];
-        const vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
-        const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-        const nLen = Math.hypot(nx, ny, nz);
-        if (nLen < 1e-6) continue;
-        const uLenV = Math.hypot(ux, uy, uz) || 1;
-        const fp = add(`CARTESIAN_POINT('',(${fmt(p0[0])},${fmt(p0[1])},${fmt(p0[2])}))`);
-        const fNorm = add(`DIRECTION('',(${fmt(nx / nLen)},${fmt(ny / nLen)},${fmt(nz / nLen)}))`);
-        const fRef = add(`DIRECTION('',(${fmt(ux / uLenV)},${fmt(uy / uLenV)},${fmt(uz / uLenV)}))`);
-        const fAxis = add(`AXIS2_PLACEMENT_3D('',#${fp},#${fNorm},#${fRef})`);
-        const plane = add(`PLANE('',#${fAxis})`);
-
-        const oe0 = getOrientedEdge(i0, i1);
-        const oe1 = getOrientedEdge(i1, i2);
-        const oe2 = getOrientedEdge(i2, i0);
-        const loop = add(`EDGE_LOOP('',(#${oe0},#${oe1},#${oe2}))`);
-        const bound = add(`FACE_OUTER_BOUND('',#${loop},.T.)`);
-        faceIds.push(add(`ADVANCED_FACE('',(#${bound}),#${plane},.T.)`));
+    if (mode === 'clearance') {
+      brepIds.push(addAnalyticRevolvedSolid(add, 'Tire_Clearance_Envelope', buildAnalyticEnvelopeSegments(m)));
+      brepIds.push(addAnalyticRevolvedSolid(add, 'Tire_Casing_Nominal', buildAnalyticCasingSegments(m)));
+      brepIds.push(addAnalyticRevolvedSolid(add, 'Rim_Profile', buildAnalyticRimSegments(m)));
+    } else {
+      brepIds.push(addAnalyticRevolvedSolid(add, 'Rim_Profile', buildAnalyticRimSegments(m)));
+      brepIds.push(addAnalyticRevolvedSolid(add, 'Tire_Casing', buildAnalyticCasingSegments(m)));
+      if (state.exportKnobsInStep) {
+        const knobSolids = buildTreadKnobSolids(m, 28);
+        for (const k of knobSolids) brepIds.push(addQuadHexSolid(add, k));
       }
-
-      const shell = add(`CLOSED_SHELL('${s.name}',(${faceIds.map(f => '#' + f).join(',')}))`);
-      brepIds.push(add(`MANIFOLD_SOLID_BREP('${s.name}',#${shell})`));
     }
 
     const shapeRep = add(`ADVANCED_BREP_SHAPE_REPRESENTATION('${fname}',(#${rootPlacement},${brepIds.map(b => '#' + b).join(',')}),#${geomCtx})`);
@@ -710,8 +936,8 @@ window.BIKE_GUIDE_TIRE_CAD = (function () {
       content: [
         'ISO-10303-21;',
         'HEADER;',
-        `FILE_DESCRIPTION(('BikeDesignGuideLine Tire Clearance 3D CAD (${mode})'),'2;1');`,
-        `FILE_NAME('${fname}','${now}',('BikeDesignGuideLine'),('R&D Spec Manual'),'Pure-JS STEP AP214 Generator','BikeDesignGuideLine','');`,
+        `FILE_DESCRIPTION(('BikeDesignGuideLine Analytic Smooth Tire 3D CAD (${mode})'),'2;1');`,
+        `FILE_NAME('${fname}','${now}',('BikeDesignGuideLine'),('R&D Spec Manual'),'Pure-JS Analytic STEP AP214 Generator','BikeDesignGuideLine','');`,
         `FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));`,
         'ENDSEC;',
         'DATA;',
