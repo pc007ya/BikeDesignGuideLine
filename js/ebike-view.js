@@ -5,6 +5,8 @@ window.BIKE_GUIDE_VIEWS.ebike = (function () {
   let compareIds = ['bosch-cx-gen5', 'dji-avinox-m1', 'shimano-ep801'];
   let activeTierBrand = 'shimano';
   let activeCableBrand = 'bosch';
+  let activeBoschGuideTab = 'variants';
+  let boschGuideQuery = '';
 
   // Crisp inline SVG Cable Map diagram per brand
   function buildCableSvg(brand) {
@@ -389,6 +391,303 @@ window.BIKE_GUIDE_VIEWS.ebike = (function () {
     `;
   }
 
+  function buildBoschGuideBodyHtml(guide) {
+    const q = (boschGuideQuery || '').trim().toLowerCase();
+    const matchText = (...parts) => !q || parts.join(' ').toLowerCase().includes(q);
+
+    // When user types a search query, search across ALL 5 categories at once!
+    if (q) {
+      const hits = [];
+      guide.variants.forEach(r => {
+        if (matchText(r.metric, r.v1, r.v2, r.touring, r.note)) {
+          hits.push({ cat: '三版本規格', title: r.metric, val: `V1: ${r.v1} ｜ V2: ${r.v2} ｜ 巡航: ${r.touring}`, desc: r.note });
+        }
+      });
+      guide.mountingRules.forEach(r => {
+        if (matchText(r.category, r.spec, r.detail)) {
+          hits.push({ cat: '鎖點與鎖環', title: r.category, val: r.spec, desc: r.detail });
+        }
+      });
+      if (matchText('安裝角', guide.angleAndElectrical.angleRange, ...guide.angleAndElectrical.imuRules)) {
+        hits.push({ cat: '安裝角 / IMU', title: '核准安裝角度與 ABS IMU 校準', val: guide.angleAndElectrical.angleRange, desc: guide.angleAndElectrical.imuRules.join(' ') });
+      }
+      guide.angleAndElectrical.ports.forEach(p => {
+        if (matchText(p.name, p.v1, p.v2, p.note)) {
+          hits.push({ cat: '電氣埠位', title: `Port ${p.idx} · ${p.name}`, val: `V1: ${p.v1} ｜ V2: ${p.v2}`, desc: p.note });
+        }
+      });
+      guide.coolingRules.forEach(c => {
+        if (matchText(c.title, c.text)) {
+          hits.push({ cat: '散熱與法規', title: c.title, val: 'Thermal / Legal', desc: c.text });
+        }
+      });
+      guide.stiffnessAndTesting.duStiffness.forEach(s => {
+        if (matchText('剛性', 'stiffness', s.variant, s.longitudinal, s.torsHoriz, s.torsVert)) {
+          hits.push({ cat: '馬達剛性', title: s.variant, val: `縱向 ${s.longitudinal} · 水平扭轉 ${s.torsHoriz} · 垂直扭轉 ${s.torsVert}`, desc: '動態假馬達與 FEA 參考剛性值' });
+        }
+      });
+      guide.stiffnessAndTesting.frameDesignTips.forEach(t => {
+        if (matchText('剛性', 'BTSI', 'FEA', 'ISO 4210', t)) {
+          hits.push({ cat: '車架測試與剛性', title: t.slice(0, 26) + '…', val: 'BTSI / FEA / ISO 4210-6', desc: t });
+        }
+      });
+
+      if (!hits.length) {
+        return `<div class="callout" style="margin:0;">找不到符合「${boschGuideQuery}」的規範項目，請嘗試搜尋：150 Nm、60 Nm、30 Nm、Q-Factor、IMU、85°C、BTSI、M5、Narrow。</div>`;
+      }
+      return `
+        <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:8px;">跨分類即時檢索結果：共 <strong>${hits.length}</strong> 筆符合「${boschGuideQuery}」</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:10px;">
+          ${hits.map(h => `
+            <div class="card" style="padding:10px 12px;">
+              <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;margin-bottom:4px;">
+                <span class="badge badge-blue">${h.cat}</span>
+                <span class="mono" style="font-size:0.75rem;color:var(--accent-signal);font-weight:600;">${h.val}</span>
+              </div>
+              <div style="font-weight:700;font-size:0.86rem;margin-bottom:4px;">${h.title}</div>
+              <div style="font-size:0.8rem;color:var(--text-secondary);line-height:1.5;">${h.desc}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    if (activeBoschGuideTab === 'variants') {
+      return `
+        <div class="table-scroll">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th style="width:190px;">工程規格項目</th>
+                <th>V1 標準多介面版</th>
+                <th>V2 輕量緊湊窄軸版</th>
+                <th>輕量高扭巡航版</th>
+                <th>車架設計注意</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${guide.variants.map(r => `
+                <tr>
+                  <td><strong>${r.metric}</strong></td>
+                  <td class="mono">${r.v1}</td>
+                  <td class="mono" style="color:var(--accent-primary);font-weight:600;">${r.v2}</td>
+                  <td class="mono">${r.touring}</td>
+                  <td style="font-size:0.8rem;color:var(--text-secondary);">${r.note}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    if (activeBoschGuideTab === 'mounting') {
+      return `
+        <div class="table-scroll">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th style="width:210px;">介面 / 項目</th>
+                <th style="width:270px;">核心規範數值</th>
+                <th>車架與產線組裝重點</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${guide.mountingRules.map(r => `
+                <tr>
+                  <td><strong>${r.category}</strong></td>
+                  <td class="mono" style="color:var(--accent-primary);font-weight:600;">${r.spec}</td>
+                  <td style="font-size:0.82rem;color:var(--text-secondary);">${r.detail}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    if (activeBoschGuideTab === 'angle') {
+      const ae = guide.angleAndElectrical;
+      return `
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,1.25fr);gap:12px;margin-bottom:14px;">
+          <div class="card" style="padding:12px;">
+            <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;">核准安裝角度：${ae.angleRange}</div>
+            <svg viewBox="0 0 360 155" style="width:100%;height:auto;display:block;background:#0f172a;border-radius:8px;border:1px solid #1e293b;" role="img" aria-label="Motor Mounting Angle Range">
+              <line x1="30" y1="120" x2="330" y2="120" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 4"/>
+              <line x1="120" y1="140" x2="120" y2="18" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 4"/>
+              <!-- Approved sector -10 to +90 deg -->
+              <path d="M 120 120 L 208 135 A 90 90 0 0 0 120 30 Z" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="1.5"/>
+              <line x1="120" y1="120" x2="210" y2="120" stroke="#94a3b8" stroke-width="1.5"/>
+              <line x1="120" y1="120" x2="208" y2="135" stroke="#f59e0b" stroke-width="2"/>
+              <line x1="120" y1="120" x2="120" y2="30" stroke="#34d399" stroke-width="2"/>
+              <circle cx="120" cy="120" r="14" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/>
+              <text x="120" y="124" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="700">BB</text>
+              <text x="216" y="123" fill="#cbd5e1" font-size="10">0° 水平</text>
+              <text x="214" y="142" fill="#f59e0b" font-size="10" font-weight="700">-10° 下限</text>
+              <text x="126" y="26" fill="#34d399" font-size="10" font-weight="700">+90° 上限</text>
+              <text x="200" y="62" fill="#7dd3fc" font-size="10.5" font-weight="700">核准區間 -10° ~ +90°</text>
+              <text x="200" y="78" fill="#94a3b8" font-size="9.5">IMU 寫入誤差 ≤ ±3° (0% SAG)</text>
+            </svg>
+          </div>
+          <div class="card" style="padding:12px;">
+            <div style="font-weight:700;font-size:0.88rem;margin-bottom:6px;">ABS 內建 IMU 安裝角出廠校準規範</div>
+            <ul class="dt-warnings" style="margin:0;">
+              ${ae.imuRules.map(r => `<li>${r}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th style="width:52px;">埠號</th>
+                <th style="width:210px;">電氣介面名稱</th>
+                <th>V1 標準多介面版 (7 埠)</th>
+                <th>V2 輕量緊湊窄軸版 (4 埠)</th>
+                <th>設計說明</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${ae.ports.map(p => `
+                <tr>
+                  <td class="mono" style="text-align:center;font-weight:700;">#${p.idx}</td>
+                  <td><strong>${p.name}</strong></td>
+                  <td style="font-size:0.8rem;">${p.v1}</td>
+                  <td style="font-size:0.8rem;">${p.v2}</td>
+                  <td style="font-size:0.8rem;color:var(--text-secondary);">${p.note}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    if (activeBoschGuideTab === 'cooling') {
+      return `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:12px;">
+          ${guide.coolingRules.map(c => {
+            const border = c.level === 'warn' ? '#f59e0b' : (c.level === 'ok' ? '#10b981' : '#38bdf8');
+            return `
+              <div class="card" style="padding:12px;border-left:4px solid ${border};">
+                <div style="font-weight:700;font-size:0.88rem;margin-bottom:6px;">${c.title}</div>
+                <div style="font-size:0.81rem;color:var(--text-secondary);line-height:1.55;">${c.text}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="callout" style="margin:0;font-size:0.81rem;">
+          <strong>散熱設計檢核重點：</strong> 良好對流風道同時帶來兩大效益 — ① 延後熱降載起始時間 (tStartDerating)；② 減緩降載後的輸出功率衰減幅度。設計碳纖或塑件馬達護蓋時，務必在大盤側 (Drive Side) 與底部保留迎風進氣與後方排氣開口。
+        </div>
+      `;
+    }
+
+    // stiffness & testing
+    const st = guide.stiffnessAndTesting;
+    return `
+      <div class="table-scroll" style="margin-bottom:12px;">
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th>馬達版本 (FEA / 動態假馬達剛性基準)</th>
+              <th>縱向剛性 Longitudinal</th>
+              <th>水平扭轉 Torsional Horizontal</th>
+              <th>垂直扭轉 Torsional Vertical</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${st.duStiffness.map(s => `
+              <tr>
+                <td><strong>${s.variant}</strong></td>
+                <td class="mono">${s.longitudinal}</td>
+                <td class="mono">${s.torsHoriz}</td>
+                <td class="mono">${s.torsVert}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="card" style="padding:12px;">
+        <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;">車架結構防呆、BTSI 剛性實測、FEA 邊界條件與 ISO 4210-6 測試規範</div>
+        <ul class="dt-warnings" style="margin:0;">
+          ${st.frameDesignTips.map(t => `<li>${t}</li>`).join('')}
+        </ul>
+      </div>
+    `;
+  }
+
+  function renderBoschNextGenGuide(guide) {
+    if (!guide) return '';
+    const tabs = [
+      { id: 'variants', label: '① 三版本核心規格' },
+      { id: 'mounting', label: '② 鎖點 / 60Nm 鎖環 / 鏈蓋' },
+      { id: 'angle', label: '③ 安裝角 / IMU / 電氣埠位' },
+      { id: 'cooling', label: '④ 散熱流道與 85°C 法規' },
+      { id: 'stiffness', label: '⑤ 車架剛性 / FEA / 測試' }
+    ];
+    return `
+      <div class="surface surface-pad">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <div class="section-kicker" style="margin-bottom:2px;">NEXT-GEN HIGH-POWER MOTOR DESIGN GUIDE (ANONYMIZED)</div>
+            <div class="sub-heading" style="margin:0;">${guide.title}</div>
+            <p style="margin:4px 0 0;font-size:0.82rem;color:var(--text-secondary);line-height:1.5;">${guide.subtitle}</p>
+          </div>
+          <div style="min-width:240px;flex:0 1 300px;">
+            <input
+              type="text"
+              id="eb-bosch-guide-search"
+              class="input-field"
+              value="${boschGuideQuery}"
+              placeholder="🔍 搜尋規範：150 Nm、60 Nm、IMU、85°C、BTSI..."
+              style="width:100%;"
+            />
+          </div>
+        </div>
+
+        <div class="tabs-bar" style="margin-bottom:12px;">
+          ${tabs.map(t => `
+            <button type="button" class="tab-btn ${activeBoschGuideTab === t.id && !boschGuideQuery ? 'active' : ''}" data-bosch-guide-tab="${t.id}">
+              ${t.label}
+            </button>
+          `).join('')}
+        </div>
+
+        <div id="eb-bosch-guide-body">
+          ${buildBoschGuideBodyHtml(guide)}
+        </div>
+      </div>
+    `;
+  }
+
+  function bindBoschGuideEvents(container, guide) {
+    if (!guide) return;
+    const bodyEl = container.querySelector('#eb-bosch-guide-body');
+    const searchEl = container.querySelector('#eb-bosch-guide-search');
+    const tabBtns = container.querySelectorAll('[data-bosch-guide-tab]');
+
+    const refreshBody = () => {
+      if (bodyEl) bodyEl.innerHTML = buildBoschGuideBodyHtml(guide);
+      tabBtns.forEach(b => b.classList.toggle('active', b.dataset.boschGuideTab === activeBoschGuideTab && !boschGuideQuery.trim()));
+    };
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeBoschGuideTab = btn.dataset.boschGuideTab;
+        boschGuideQuery = '';
+        if (searchEl) searchEl.value = '';
+        refreshBody();
+      });
+    });
+
+    if (searchEl) {
+      searchEl.addEventListener('input', e => {
+        boschGuideQuery = e.target.value;
+        refreshBody();
+      });
+    }
+  }
+
   function render(container, activeCat, focusId) {
     const data = window.BIKE_GUIDE_DATA.ebike;
 
@@ -500,6 +799,7 @@ window.BIKE_GUIDE_VIEWS.ebike = (function () {
         <!-- Quick Jump Pills -->
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <a href="#eb-sec-configurator" class="icon-btn" style="text-decoration:none;border-color:var(--accent-primary);color:var(--accent-primary);font-weight:700;">★ 防呆選擇矩陣（即時有線/無線示意圖）</a>
+          <a href="#eb-sec-bosch-nextgen" class="icon-btn" style="text-decoration:none;border-color:#0ea5e9;color:#0ea5e9;font-weight:700;">★ Bosch 次世代馬達設計規範查詢</a>
           <a href="#eb-sec-tiers" class="icon-btn" style="text-decoration:none;">① 品牌高低階與用途排序</a>
           <a href="#eb-sec-cables" class="icon-btn" style="text-decoration:none;">② Cable Map 完整架構與色碼</a>
           <a href="#eb-sec-compare" class="icon-btn" style="text-decoration:none;">③ 主力電機卡片與並排比較</a>
@@ -507,6 +807,9 @@ window.BIKE_GUIDE_VIEWS.ebike = (function () {
 
         <!-- Section 0: Interactive Foolproof Configurator -->
         <section id="eb-sec-configurator"></section>
+
+        <!-- Section 0.5: Bosch Next-Gen High-Power Motor Design Guide Query -->
+        <section id="eb-sec-bosch-nextgen">${renderBoschNextGenGuide(data.boschNextGenGuide)}</section>
 
         <!-- Section 1: Brand Tier Hierarchy -->
         <section id="eb-sec-tiers">
@@ -556,6 +859,8 @@ window.BIKE_GUIDE_VIEWS.ebike = (function () {
     if (window.BIKE_GUIDE_EBIKE_CFG) {
       window.BIKE_GUIDE_EBIKE_CFG.render(container.querySelector('#eb-sec-configurator'));
     }
+
+    bindBoschGuideEvents(container, data.boschNextGenGuide);
 
     container.querySelectorAll('[data-tier-brand]').forEach(btn => {
       btn.addEventListener('click', () => {
