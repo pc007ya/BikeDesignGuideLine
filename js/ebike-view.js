@@ -798,21 +798,21 @@ window.BIKE_GUIDE_VIEWS.ebike = (function () {
       <div class="stack-md">
         <!-- Quick Jump Pills -->
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <a href="#eb-sec-configurator" class="icon-btn" style="text-decoration:none;border-color:var(--accent-primary);color:var(--accent-primary);font-weight:700;">★ 防呆選擇矩陣（即時有線/無線示意圖）</a>
-          <a href="#eb-sec-bosch-nextgen" class="icon-btn" style="text-decoration:none;border-color:#0ea5e9;color:#0ea5e9;font-weight:700;">★ Bosch 次世代馬達設計規範查詢</a>
-          <a href="#eb-sec-tiers" class="icon-btn" style="text-decoration:none;">① 品牌高低階與用途排序</a>
-          <a href="#eb-sec-cables" class="icon-btn" style="text-decoration:none;">② Cable Map 完整架構與色碼</a>
-          <a href="#eb-sec-compare" class="icon-btn" style="text-decoration:none;">③ 主力電機卡片與並排比較</a>
+          <a href="modules/ebike/#eb-sec-configurator" data-jump-sec="eb-sec-configurator" class="icon-btn" style="text-decoration:none;border-color:var(--accent-primary);color:var(--accent-primary);font-weight:700;">★ 防呆選擇矩陣（即時有線/無線示意圖）</a>
+          <a href="modules/ebike/#eb-sec-bosch-nextgen" data-jump-sec="eb-sec-bosch-nextgen" class="icon-btn" style="text-decoration:none;border-color:#0ea5e9;color:#0ea5e9;font-weight:700;">★ Bosch 次世代馬達設計規範查詢</a>
+          <a href="modules/ebike/#eb-sec-tiers" data-jump-sec="eb-sec-tiers" class="icon-btn" style="text-decoration:none;">① 品牌高低階與用途排序</a>
+          <a href="modules/ebike/#eb-sec-cables" data-jump-sec="eb-sec-cables" class="icon-btn" style="text-decoration:none;">② Cable Map 完整架構與色碼</a>
+          <a href="modules/ebike/#eb-sec-compare" data-jump-sec="eb-sec-compare" class="icon-btn" style="text-decoration:none;">③ 主力電機卡片與並排比較</a>
         </div>
 
         <!-- Section 0: Interactive Foolproof Configurator -->
-        <section id="eb-sec-configurator"></section>
+        <section id="eb-sec-configurator" style="scroll-margin-top:76px;"></section>
 
         <!-- Section 0.5: Bosch Next-Gen High-Power Motor Design Guide Query -->
-        <section id="eb-sec-bosch-nextgen">${renderBoschNextGenGuide(data.boschNextGenGuide)}</section>
+        <section id="eb-sec-bosch-nextgen" style="scroll-margin-top:76px;">${renderBoschNextGenGuide(data.boschNextGenGuide)}</section>
 
         <!-- Section 1: Brand Tier Hierarchy -->
-        <section id="eb-sec-tiers">
+        <section id="eb-sec-tiers" style="scroll-margin-top:76px;">
           <div class="surface surface-pad" style="padding-bottom:14px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
               <div>
@@ -837,12 +837,12 @@ window.BIKE_GUIDE_VIEWS.ebike = (function () {
         </section>
 
         <!-- Section 2: Display / Remote / Connect Cable Map -->
-        <section id="eb-sec-cables">
+        <section id="eb-sec-cables" style="scroll-margin-top:76px;">
           ${renderCableMapSection(data.cableMaps)}
         </section>
 
         <!-- Section 3: Motor Cards & Side-by-Side Comparison -->
-        <section id="eb-sec-compare" class="stack-md">
+        <section id="eb-sec-compare" class="stack-md" style="scroll-margin-top:76px;">
           <div class="ebike-grid">${cardsHtml}</div>
 
           <div class="surface surface-pad compare-tray">
@@ -861,6 +861,18 @@ window.BIKE_GUIDE_VIEWS.ebike = (function () {
     }
 
     bindBoschGuideEvents(container, data.boschNextGenGuide);
+
+    container.querySelectorAll('[data-jump-sec]').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        const targetId = link.dataset.jumpSec;
+        const targetEl = container.querySelector(`#${targetId}`);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          try { history.replaceState(null, '', `${window.location.pathname}#${targetId}`); } catch (_) {}
+        }
+      });
+    });
 
     container.querySelectorAll('[data-tier-brand]').forEach(btn => {
       btn.addEventListener('click', () => {
